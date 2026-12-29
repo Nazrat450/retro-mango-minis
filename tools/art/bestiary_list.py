@@ -348,6 +348,12 @@ VARIANTS = [
     ('Mummy Cat', 'Undead', 'tiny', 'side', 'cat', 'small cat wrapped in mummy bandages with glowing eyes'),
     ('Spectral Knight', 'Undead', 'medium', 'front', 'mannequin', 'ghostly green knight in spectral armor with a glowing sword'),
     ('Bone Dragon', 'Undead', 'huge', 'side', 'custom', 'skeletal dragon made of bones with green glowing eyes and tattered wings'),
+    # original animal-folk heroes (our own designs)
+    ('Toadfolk Pugilist', 'Humanoid', 'medium', 'front', 'mannequin', 'burly upright toad-person fighter with olive green warty skin, a wide grinning mouth, cloth hand wraps on big fists, a heavy leather belt with an iron buckle, boxing stance'),
+    ('Mantis Blademaster', 'Humanoid', 'medium', 'front', 'mannequin', 'tall upright praying mantis warrior ranger with green chitin, big compound eyes, both forearms ending in long steel sickle blades, a tattered brown hooded cloak, quiver on the back'),
+    ('Emberfox Sorcerer', 'Humanoid', 'medium', 'front', 'mannequin', 'upright fox-person sorcerer with orange fur, white chest, a big bushy tail with small flames dancing around it, long blue robes, fire glowing between its paws'),
+    ('Tortoise Oathkeeper', 'Humanoid', 'medium', 'front', 'mannequin', 'old wise upright tortoise-person paladin with a wrinkled green face, a heavy grey stone shell on its back, golden holy armor plates, holding a big warhammer'),
+    ('Stormhare Monk', 'Humanoid', 'medium', 'front', 'mannequin', 'lanky upright hare-person monk with grey fur and long ears, cloth wrapped fists, simple blue monk robes, crackling blue lightning sparks around its fists'),
 ]
 
 # Heroes: every SRD race with every class.

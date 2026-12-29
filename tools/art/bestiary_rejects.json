@@ -64,5 +64,17 @@
   "why": "messy, not SRD",
   "final": true,
   "open": true
+ },
+ "human-bard": {
+  "tries": 1,
+  "why": "face merged into hair",
+  "final": false,
+  "open": false
+ },
+ "elf-bard": {
+  "tries": 1,
+  "why": "face merged into hair",
+  "final": false,
+  "open": false
  }
 }
