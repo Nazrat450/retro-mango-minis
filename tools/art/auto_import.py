@@ -106,7 +106,7 @@ def components(grid):
     return sorted(comps, key=len, reverse=True)
 
 
-def convert(sid, views=('south', 'north'), slots=None, dark=32, lw=0.4, src=None, prefer=None):
+def convert(sid, views=('south', 'north'), slots=None, dark=32, lw=0.4, src=None, prefer=None, lift=False):
     src = src or os.path.join(ROOT, 'aseprite', 'pixellab', sid)
     A = Image.open(os.path.join(src, f'{views[0]}.png')).convert('RGBA')
     B = Image.open(os.path.join(src, f'{views[1]}.png')).convert('RGBA')
@@ -114,8 +114,11 @@ def convert(sid, views=('south', 'north'), slots=None, dark=32, lw=0.4, src=None
     by_id = {f['id']: f for f in fils}
     slots = slots or pick_palette(colour_counts([A, B]), fils, dark, lw)
     hexes = [by_id[s]['hex'] for s in slots]
-    F = quantize(A, hexes, dark, prefer or {}, lw)
-    N = quantize(B, hexes, dark, prefer or {}, lw)
+    # lift: only pixels darker than `dark` become outline; every other shade must pick slot 1-3
+    # (for black-scaled creatures that would otherwise print as one recessed silhouette)
+    qhex = ['ff00ff'] + hexes[1:] if lift else hexes
+    F = quantize(A, qhex, dark, prefer or {}, lw)
+    N = quantize(B, qhex, dark, prefer or {}, lw)
     # drop specks / small detached bits on the front (the silhouette that gets printed)
     comps = components(F)
     keep = max(12, len(comps[0]) // 10)                # ground shadows / specks are dropped, real parts flagged

@@ -46,5 +46,23 @@
   "why": "one head",
   "final": false,
   "open": false
+ },
+ "warhorse-skeleton": {
+  "tries": 1,
+  "why": "unclear",
+  "final": false,
+  "open": false
+ },
+ "stirge": {
+  "tries": 1,
+  "why": "unclear",
+  "final": false,
+  "open": false
+ },
+ "couatl-hatchling": {
+  "tries": 3,
+  "why": "messy, not SRD",
+  "final": true,
+  "open": true
  }
 }

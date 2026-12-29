@@ -1,7 +1,7 @@
 """Batch pipeline for the bestiary (PixelLab monsters + heroes -> Retro Mango Minis).
 
   py -3 tools/bestiary_run.py gen [--workers 6] [--limit N] [--ids a,b] [--reserve 4]
-  py -3 tools/bestiary_run.py import [--ids a,b] [--force]
+  py -3 tools/bestiary_run.py import [--ids a,b] [--force] [--slots f1,f2,f3] [--dark 32] [--lift]
   py -3 tools/bestiary_run.py sheet <out.png> [--ids a,b | --from N --count 24]
   py -3 tools/bestiary_run.py approve
   py -3 tools/bestiary_run.py reject <id> [<id> ...] [--why "reason"]
@@ -162,6 +162,8 @@ def cmd_import(a):
     from auto_import import convert, entry_for
     ids = set(a[a.index('--ids') + 1].split(',')) if '--ids' in a else None
     force = '--force' in a
+    slots = (['charcoal'] + a[a.index('--slots') + 1].split(',')) if '--slots' in a else None
+    dark = float(a[a.index('--dark') + 1]) if '--dark' in a else 32
     n = 0
     for e in entries():
         d = os.path.join(GEN, e['id'])
@@ -172,7 +174,7 @@ def cmd_import(a):
         if os.path.exists(os.path.join(d, 'locked')):           # hand-fixed: keep its pixels
             continue
         try:
-            slots, qa = convert(e['id'], views(e))
+            slots_used, qa = convert(e['id'], views(e), slots, dark, lift='--lift' in a)
         except Exception as ex:  # noqa: BLE001
             log(f"import: FAIL {e['id']}: {ex}")
             continue
@@ -180,7 +182,7 @@ def cmd_import(a):
         meta['tags'] = [t for t in (e.get('category'), e.get('race'), e.get('class'), e['size'].title()) if t]
         if e['kind'] == 'hero':
             meta.pop('category', None)
-        ent = entry_for(meta, slots, qa)
+        ent = entry_for(meta, slots_used, qa)
         json.dump(ent, open(os.path.join(d, 'entry.json'), 'w'), indent=1)
         n += 1
         if qa['flags']:

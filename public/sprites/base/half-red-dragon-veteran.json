@@ -1,0 +1,240 @@
+{
+ "id": "half-red-dragon-veteran",
+ "name": "Half-Red Dragon Veteran",
+ "category": "Humanoid",
+ "size": "medium",
+ "tags": [
+  "Humanoid",
+  "Medium"
+ ],
+ "order": 163,
+ "slots": [
+  "charcoal",
+  "crimson",
+  "steel",
+  "amber"
+ ],
+ "themes": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "slots": [
+    "charcoal",
+    "crimson",
+    "steel",
+    "amber"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "crimson",
+    "filament_2": "steel",
+    "filament_3": "amber",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "stone",
+   "name": "Stone Statue",
+   "slots": [
+    "charcoal",
+    "stone-gray",
+    "ash-gray",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "stone-gray",
+    "filament_2": "ash-gray",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "slots": [
+    "charcoal",
+    "bronze",
+    "gold",
+    "bone-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "bronze",
+    "filament_2": "gold",
+    "filament_3": "bone-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "infernal",
+   "name": "Infernal",
+   "slots": [
+    "charcoal",
+    "wine",
+    "scarlet",
+    "amber"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "wine",
+    "filament_2": "scarlet",
+    "filament_3": "amber",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "frost",
+   "name": "Frostbound",
+   "slots": [
+    "charcoal",
+    "navy",
+    "sky-blue",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "navy",
+    "filament_2": "sky-blue",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "id": "outline",
+   "key": "#",
+   "label": "Outline & shading",
+   "slot": 0,
+   "color": "charcoal"
+  },
+  {
+   "id": "filament_1",
+   "key": "a",
+   "label": "Crimson",
+   "slot": 1,
+   "color": "crimson"
+  },
+  {
+   "id": "filament_2",
+   "key": "b",
+   "label": "Steel Blue Gray",
+   "slot": 2,
+   "color": "steel"
+  },
+  {
+   "id": "filament_3",
+   "key": "c",
+   "label": "Amber",
+   "slot": 3,
+   "color": "amber"
+  }
+ ],
+ "baseSlot": 0,
+ "baseColor": "charcoal",
+ "width": 38,
+ "height": 49,
+ "front": [
+  "......................................",
+  "..............#........#..............",
+  ".............#c#......#c#.............",
+  ".............#c#..#...#c#.............",
+  ".............#cc#.##.#cc#.............",
+  ".............#cca#aa#acc#.............",
+  "...........###caaaaaaaac###...........",
+  "...........#a##aaaaaaaa##a#...........",
+  "............#aaaaaaaaaaaa#............",
+  "............##a#aaaaaa#a##............",
+  "............#cab##aa##bac#............",
+  ".............#aaaaaaaaaa#.............",
+  ".............##aaaaaaaa##.............",
+  "...........##.#ca#aa#ac#.##...........",
+  "..........##b####aaaa####b##..........",
+  ".........#bbb##a#b##b#a##bbb#.........",
+  "........#bbbbb##a####a##bbbbb#........",
+  ".......#bbbbbb#b#cccc#b#bbbbbb#.......",
+  ".......#bbbbbb#bb####bb#bbbbbb#.......",
+  ".......##bbbbb#bbbbbbbb#bbbbb##.......",
+  ".......#bb#bb#bbbbbbbbbb#bb#bb#.......",
+  "....##.##bb###bbbbbbbbbb###bb##.......",
+  "...#cc##aaaa#bbbbbbbbbbbb#aaaa#.......",
+  "...#cc#b#aaa#bbbb####bbbb#aaaa###.....",
+  "....#a#bb#a######bbbb######aa#bb#.....",
+  "...#####bb##.#bbbbbbbbbb#..##bbb#.....",
+  "...#aa#a#b#..###bbbbbb###..#bbbb#.....",
+  "...#aa#a##...#aaaccccaaa#..##bbb#.....",
+  "...#aa##....####acccca####..#bbb#.....",
+  "..#######..#bbbb######bbbb#.#####.....",
+  ".#ccccccc#.#bbbb#bbbb#bbbb##aaaa#.....",
+  ".###bcb####bbbb#bbbbb##bbbb#a#aa#.....",
+  "...#bbb#..#bbb##bbbbbb##bbb##aaa#.....",
+  "...#bbb#.#bbbb##bbbbbb##bbbb####......",
+  "...#bbb#.#bbb#a#bbbbbb#a#bbb#.....##..",
+  "...#bbb#..###aaa#bbbb#aaa###......#a#.",
+  "...#bbb#..####aaa#bb#aaa####......#a#.",
+  "...#bbb#..#bbb#a#a##a#a#bbb#.....#aa#.",
+  "...#bbb#..#bbb##.#aaaa##bbb##....#aa#.",
+  "...#bbb#..#bbb##..#cca##bbb#a####aaa#.",
+  "...#bbb#..####b#...#cc#b####aaaaaaa#..",
+  "...#bbb#..#bbbb#....#c#bbbb#aaaaaa#...",
+  "...#bbb#..#bbb##.....###bbb#cccc##....",
+  "...#bbb#..#bbb#........#bbb#####......",
+  "...#bbb#.#aa###........###aa#.........",
+  "...#bbb##aaaaa#........#aaaaa#........",
+  "....#b##cc#ca##........##ac#cc#.......",
+  ".....#.#######..........#######.......",
+  "......................................"
+ ],
+ "back": [
+  "......................................",
+  "..............#........#..............",
+  ".............###......#b#.............",
+  ".............###...#..#c#.............",
+  ".............#c##.##.#cc#.............",
+  ".............#c#a#aa##cc#.............",
+  "...........##caaaaaaaaac###...........",
+  "...........#a#aaaaaaaaa#aa#...........",
+  "............#aaaaaaaaaaaa#............",
+  "............#aaaaaaaaaaa##............",
+  "............#aaaaaaaaaaac#............",
+  ".............#aaaaaaaaaa#.............",
+  ".............##aaaaaa####.............",
+  "...........##.########c#.##...........",
+  "..........#b###aaaaaaa######..........",
+  ".........#bb###aaaaaa###bbb##.........",
+  "........#bbbb#b######bb#bbbb##........",
+  ".......#bbbbb#bbbbbbbbb#bbbbb##.......",
+  ".......#bbbbb#bbbbbbbbb#bbbbb##.......",
+  ".......#bbbbb#bbbbbbbbb#bbbbb##.......",
+  ".......##bbb#bbbbbbbbbb#bbb####.......",
+  ".......#b####bbbbbbbbbbb###bb##.##....",
+  ".......#aaaa#bbbbbbbbbbb#aaa####a##...",
+  ".....###aaaa##bbbbbbbbbb#aaa#bb#a##...",
+  ".....#b#aaa###bbbbbbbb####aa#bb###....",
+  ".....#bb###..#bbbbbbb####.##bbb#a##...",
+  ".....#bbbb#..############..#bbb#a##...",
+  ".....#bbb##..#aaaccaaaa##...#######...",
+  ".....#bbb#..#b#########b##....#####...",
+  ".....#####.#bbbb#aaa#bbbb##..#ccccc#..",
+  ".....#aaaa#bbbb#aaaaabbbb##.###bcb###.",
+  ".....#aa#a#bbbb#aaaaa#bbbb#####bbb###.",
+  ".....#aaa##bbb##aaaaa#bbbb##..#bbb#...",
+  "......####bbb#a#aaaaa###bbb##.#bbb#...",
+  "..##.....#bb#aa#aaaaa#a##bb##.#bbb#...",
+  ".#a#......##aaa#aaaaa#aaa###..#bbb#...",
+  ".#a#......###aa#aaaaa#aa#b##..#bbb#...",
+  ".#aa#.....#b#aa#aaaaa#aa#b##..#bbb#...",
+  ".#aa#....##b####aaaa#.###b##..#bbb#...",
+  ".#aaa####a##bbb#aaa#..#bb###..#bbb#...",
+  "..#aaaaaaa##bbb#aa#...#bbb##..#bbb#...",
+  "...#aaaaaa#abb##a#....#bbb##..#bbb#...",
+  "....##cccc#a#b###.....#bbb##..##b##...",
+  "......#####a#b#........#bb##..#b#b#...",
+  ".........##aa##........###aa#.#bbb#...",
+  "........#aaaaa#........#aaa#a##bbb#...",
+  ".......#####aa#........#####cc##b#....",
+  ".......#######..........#######.#.....",
+  "......................................"
+ ]
+}
