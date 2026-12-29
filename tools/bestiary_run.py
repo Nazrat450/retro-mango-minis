@@ -25,6 +25,7 @@ GEN = os.path.join(ROOT, 'aseprite', 'pixellab')
 WORK = os.path.join(ROOT, 'aseprite', 'work')
 BESTIARY = os.path.join(HERE, 'art', 'bestiary.json')
 REJECTS = os.path.join(HERE, 'art', 'bestiary_rejects.json')
+REVIEWED = os.path.join(HERE, 'art', 'bestiary_reviewed.json')   # ids looked at on a review sheet
 LOG = os.path.join(GEN, 'bestiary-run.log')
 
 HERO_STYLE = ('pixel art character with realistic heroic adult proportions, small head about one sixth of the body '
@@ -220,11 +221,12 @@ def cmd_sheet(a):
 
 def cmd_approve(a):
     rejects = load(REJECTS, {})
+    reviewed = set(load(REVIEWED, []))
     out = []
     for e in entries():
         p = os.path.join(GEN, e['id'], 'entry.json')
         r = rejects.get(e['id'], {})
-        if os.path.exists(p) and not (r.get('open') or r.get('final')) and os.path.exists(os.path.join(WORK, f"{e['id']}.pixels.json")):
+        if e['id'] in reviewed and os.path.exists(p) and not (r.get('open') or r.get('final')) and os.path.exists(os.path.join(WORK, f"{e['id']}.pixels.json")):
             ent = load(p, {})
             ent.pop('qa', None)
             out.append(ent)
@@ -261,6 +263,8 @@ def cmd_regen(a):
         if i in rejects:
             rejects[i]['open'] = False        # the next generation gets judged afresh; tries are kept
     json.dump(rejects, open(REJECTS, 'w'), indent=1)
+    reviewed = [x for x in load(REVIEWED, []) if x not in a]   # must be looked at again
+    json.dump(reviewed, open(REVIEWED, 'w'))
     print(f'cleared {a}')
 
 

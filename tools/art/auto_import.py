@@ -118,9 +118,10 @@ def convert(sid, views=('south', 'north'), slots=None, dark=32, lw=0.4, src=None
     N = quantize(B, hexes, dark, prefer or {}, lw)
     # drop specks / small detached bits on the front (the silhouette that gets printed)
     comps = components(F)
-    detached = sum(len(c) for c in comps[1:] if len(c) >= 12)
+    keep = max(12, len(comps[0]) // 10)                # ground shadows / specks are dropped, real parts flagged
+    detached = sum(len(c) for c in comps[1:] if len(c) >= keep)
     for c in comps[1:]:
-        if len(c) < 12:
+        if len(c) < keep:
             for x, y in c:
                 F[y][x] = '.'
     ys = [y for y, r in enumerate(F) if any(c != '.' for c in r)]
