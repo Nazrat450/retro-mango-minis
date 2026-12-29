@@ -2,6 +2,12 @@
 
 Turn 2D pixel-art sprites into printable 3D tabletop minis. Recolor every part, preview the mini in 3D, then send it straight to **Anycubic Slicer Next** with every color already on its own ACE Pro slot.
 
+![The eight base minis, front and back](docs/minis-front-back.png)
+
+| Pick a mini | Color it (4 filaments) | Print it |
+|---|---|---|
+| ![Pick a mini](docs/screenshots/1-pick-a-mini.png) | ![Colors step](docs/screenshots/2-colors.png) | ![Print step](docs/screenshots/3-print.png) |
+
 ## Start / stop
 
 | | |
