@@ -127,3 +127,17 @@ To change the 3MF printer profile, edit `public\templates\kobra3-project-setting
 3. Clean up in Aseprite (`aseprite/work/<id>.aseprite`, frame 1 front, frame 2 back), then
    `node tools/aseprite.mjs dump <id>` and `python tools/art/build.py <module>`.
 4. `node tools/check-meshes.mjs` checks every mini is watertight, 4 colours and support-free.
+
+### Bestiary (monsters and heroes in bulk)
+
+`tools/art/bestiary_list.py` lists every creature to make (Monster Manual size and type, front or side view).
+`python tools/bestiary_run.py gen` generates them with PixelLab, `import` maps each one to its best 4 filaments
+(`tools/art/auto_import.py`), `sheet` renders review sheets, `reject` / `regen` redo bad ones, and `approve`
+writes `tools/art/bestiary.json`, which `tools/art/build.py` builds into the app.
+
+## Credits
+
+This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast
+LLC, available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the
+Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+Monster names and sizes come from the SRD; all sprite art is generated for this project.

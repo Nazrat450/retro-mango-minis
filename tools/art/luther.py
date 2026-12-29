@@ -1,9 +1,8 @@
-"""Luther - sly human rogue, original character concept. Generated with PixelLab (create-character-v3,
-south/north), mapped to the 4 filaments by tools/art/pixellab_import.py and cleaned up in Aseprite via
-the MCP (aseprite/work/luther.aseprite, frame 1 front, frame 2 back). Bald head, raised eyebrow, black
-curled handlebar moustache, ragged olive scarf, patchwork leather jerkin and pauldrons, crossed belts
-with buckle, sheathed sword at the hip, knee pads, wrapped shins, curled pointy boots. Part-coded
-drawing colours, see PALETTE."""
+"""Luther - sneaky human rogue, original character concept. Generated with PixelLab (create-character-v3,
+south/north), mapped to the 4 filaments by tools/art/auto_import.py with pinned glove/blade colours
+(aseprite/work/luther.pixels.json, frame 1 front, frame 2 back). Bald head, narrowed shifty eyes, black
+curled moustache, gloved finger to his lips, hunched tiptoe sneak, dagger held low behind him, ragged
+olive scarf trailing, patchwork leather, curled boots. Part-coded drawing colours, see PALETTE."""
 from canvas import from_aseprite, filament_parts, filament_palette
 
 SPRITE = {
@@ -13,20 +12,20 @@ SPRITE = {
     'class': 'Rogue',
     'size': 'medium',
     'order': 11,
-    'tags': ['Hero', 'Rogue', 'Human', 'Moustache', 'Sword', 'Leather'],
-    'slots': ['charcoal', 'peach', 'latte', 'olive'],
+    'tags': ['Hero', 'Rogue', 'Human', 'Moustache', 'Dagger', 'Sneaky'],
+    'slots': ['charcoal', 'deep-brown', 'olive', 'peach'],
     'baseSlot': 0,
-    'parts': filament_parts(['Outline, moustache & dark leather', 'Skin & metal', 'Leather patches', 'Scarf & eyes']),
+    'parts': filament_parts(['Outline, moustache & shading', 'Leather & gloves', 'Scarf & sleeves', 'Skin & blade']),
     'themes': [
-        {'id': 'scoundrel', 'name': 'Scoundrel', 'slots': ['charcoal', 'peach', 'latte', 'olive']},
-        {'id': 'cutpurse', 'name': 'Cutpurse', 'slots': ['charcoal', 'tan', 'leather', 'forest']},
-        {'id': 'crimson', 'name': 'Crimson Knave', 'slots': ['charcoal', 'peach', 'sand', 'wine']},
-        {'id': 'night', 'name': 'Night Thief', 'slots': ['jet-black', 'porcelain', 'slate', 'plum']},
-        {'id': 'dandy', 'name': 'Gilded Dandy', 'slots': ['dark-brown', 'peach', 'bronze', 'teal']},
+        {'id': 'scoundrel', 'name': 'Scoundrel', 'slots': ['charcoal', 'deep-brown', 'olive', 'peach']},
+        {'id': 'cutpurse', 'name': 'Cutpurse', 'slots': ['charcoal', 'dark-brown', 'forest', 'tan']},
+        {'id': 'crimson', 'name': 'Crimson Knave', 'slots': ['charcoal', 'chocolate', 'crimson', 'peach']},
+        {'id': 'night', 'name': 'Night Thief', 'slots': ['jet-black', 'slate', 'plum', 'porcelain']},
+        {'id': 'dandy', 'name': 'Gilded Dandy', 'slots': ['charcoal', 'leather', 'teal', 'peach']},
     ],
 }
 
-PALETTE = filament_palette(['232325', 'e8b48f', 'a9825d', '6b6b35'])
+PALETTE = filament_palette(['232325', '5a3826', '6b6b35', 'e8b48f'])
 
 
 front, back = from_aseprite('luther', PALETTE)

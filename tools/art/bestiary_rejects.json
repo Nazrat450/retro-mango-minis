@@ -1,0 +1,14 @@
+{
+ "flying-sword": {
+  "tries": 3,
+  "why": "PixelLab character model draws a body for objects",
+  "final": true,
+  "open": true
+ },
+ "rug-of-smothering": {
+  "tries": 3,
+  "why": "PixelLab character model draws a body for objects",
+  "final": true,
+  "open": true
+ }
+}

@@ -239,27 +239,40 @@ function cycleSprite(dir) {
 }
 
 // ---------------------------------------------------------------- rendering: sidebar
-const RACES = ['All', 'Human', 'Elf', 'Dwarf', 'Halfling', 'Custom'];
+// Heroes (player characters) vs monsters, which carry their creature type as `category`.
+const categoryOf = (s) => (s.source === 'custom' ? 'Custom' : s.category || 'Heroes');
 function filteredSprites() {
   const q = state.search.trim().toLowerCase();
   return state.sprites.filter((s) => {
-    if (state.filter === 'Custom' && s.source !== 'custom') return false;
-    if (state.filter !== 'All' && state.filter !== 'Custom' && s.race !== state.filter) return false;
+    if (state.filter !== 'All' && categoryOf(s) !== state.filter) return false;
     if (!q) return true;
-    return [s.name, s.race, s.class, ...(s.tags || [])].join(' ').toLowerCase().includes(q);
+    return [s.name, s.race, s.class, s.category, s.size, ...(s.tags || [])].join(' ').toLowerCase().includes(q);
   });
 }
 
 function renderFilters() {
-  $('#filters').innerHTML = RACES.filter((r) => r !== 'Custom' || state.sprites.some((s) => s.source === 'custom'))
-    .map((r) => `<button class="chip ${state.filter === r ? 'active' : ''}" data-f="${r}">${r}</button>`).join('');
+  const cats = [...new Set(state.sprites.map(categoryOf))];
+  const chips = ['All', ...['Heroes', ...cats.filter((c) => c !== 'Heroes' && c !== 'Custom').sort(), 'Custom'].filter((c) => cats.includes(c))];
+  $('#filters').innerHTML = chips.map((r) => `<button class="chip ${state.filter === r ? 'active' : ''}" data-f="${r}">${r}</button>`).join('');
 }
+
+// List thumbnails are drawn when they scroll into view (there can be hundreds of minis).
+const thumbObserver = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    thumbObserver.unobserve(e.target);
+    const s = state.sprites.find((x) => x.id === e.target.dataset.id);
+    if (!s) continue;
+    const listPlan = slotPlan(s, state.maxSlots, defaultThemeId(s));
+    drawSprite(e.target, s, s.id === state.spriteId ? state.colors : colorsFromSlots(s, listPlan.slots, listPlan.assign), 'front', { scale: 3 });
+  }
+}, { rootMargin: '300px' });
 
 function renderList() {
   const list = filteredSprites();
   const groups = new Map();
   for (const s of list) {
-    const g = s.source === 'custom' ? 'Your sprites' : s.race || 'Other';
+    const g = s.source === 'custom' ? 'Your sprites' : s.category || s.race || 'Other';
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(s);
   }
@@ -276,11 +289,11 @@ function renderList() {
       b.className = `mini-item ${s.id === state.spriteId ? 'active' : ''}`;
       b.dataset.id = s.id;
       const c = document.createElement('canvas');
-      const listPlan = slotPlan(s, state.maxSlots, defaultThemeId(s));
-      drawSprite(c, s, s.id === state.spriteId ? state.colors : colorsFromSlots(s, listPlan.slots, listPlan.assign), 'front', { scale: 3 });
+      c.dataset.id = s.id;
+      thumbObserver.observe(c);
       const size = sizeById(s.size || 'medium');
       b.appendChild(c);
-      b.insertAdjacentHTML('beforeend', `<div class="meta"><b>${esc(s.name)}</b><small>${esc([s.race, s.class].filter(Boolean).join(' · '))}</small></div>
+      b.insertAdjacentHTML('beforeend', `<div class="meta"><b>${esc(s.name)}</b><small>${esc([s.race || s.category, s.class].filter(Boolean).join(' · '))}</small></div>
         ${s.source === 'custom' ? '<span class="badge custom">Yours</span>' : ''}${size.id !== 'medium' ? `<span class="badge small-size">${size.label}</span>` : ''}`);
       el.appendChild(b);
     }
@@ -380,7 +393,7 @@ function renderSizeCard() {
     <small>${fmt(total)} mm tall with stand</small>`;
   const s = sprite();
   $('#mini-name').textContent = s.name;
-  $('#mini-sub').textContent = [s.race, s.class, mini.size.label].filter(Boolean).join(' · ');
+  $('#mini-sub').textContent = [s.race || s.category, s.class, mini.size.label].filter(Boolean).join(' · ');
 }
 
 function renderSizeSeg() {
@@ -1022,12 +1035,17 @@ async function loadSprites() {
   const res = await fetch('api/sprites').catch(() => null);
   let list = res && res.ok ? await res.json() : null;
   if (!list) {
-    // Opened without the server: fall back to the bundled index.
-    const idx = await fetch('sprites/index.json').then((r) => r.json()).catch(() => []);
-    list = await Promise.all(idx.map((f) => fetch(`sprites/base/${f}`).then((r) => r.json()).then((s) => ({ ...s, source: 'base' }))));
+    // Opened without the server (e.g. GitHub Pages): one bundle of every base sprite, else the index.
+    list = await fetch('sprites/all.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!list) {
+      const idx = await fetch('sprites/index.json').then((r) => r.json()).catch(() => []);
+      list = await Promise.all(idx.map((f) => fetch(`sprites/base/${f}`).then((r) => r.json())));
+    }
+    list = list.map((s) => ({ ...s, source: 'base' }));
   }
   const order = ['Human', 'Elf', 'Dwarf', 'Halfling'];
-  list.sort((a, b) => (a.source === 'custom') - (b.source === 'custom') || (order.indexOf(a.race) + 1 || 99) - (order.indexOf(b.race) + 1 || 99) || (a.order ?? 50) - (b.order ?? 50) || a.name.localeCompare(b.name));
+  const rank = (s) => (s.source === 'custom' ? 2 : s.category ? 1 : 0);
+  list.sort((a, b) => rank(a) - rank(b) || (a.category || '').localeCompare(b.category || '') || (order.indexOf(a.race) + 1 || 99) - (order.indexOf(b.race) + 1 || 99) || (a.order ?? 50) - (b.order ?? 50) || a.name.localeCompare(b.name));
   state.sprites = list;
 }
 

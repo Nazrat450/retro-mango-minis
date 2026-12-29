@@ -9,6 +9,7 @@
 export const NATIVE_PIXEL_MM = 0.8;
 
 export const SIZES = [
+  { id: 'tiny', label: 'Tiny', short: 'T', ratio: 0.5, baseMm: 25.6, baseHeightMm: 3.2, note: '1" square' },
   { id: 'small', label: 'Small', short: 'S', ratio: 0.75, baseMm: 25.6, baseHeightMm: 3.2, note: '1" square' },
   { id: 'medium', label: 'Medium', short: 'M', ratio: 1, baseMm: 25.6, baseHeightMm: 3.2, note: '1" square' },
   { id: 'large', label: 'Large', short: 'L', ratio: 2, baseMm: 51.2, baseHeightMm: 4.0, note: '2" square' },
