@@ -15,8 +15,9 @@ const state = {
   colors: {}, // derived: part -> colour, from slotColors + assign
   slotColors: [], // the loaded filaments (T1..Tn)
   assign: {}, // part id / base -> slot index
-  designs: [], // saved colour designs (server)
+  designs: [], // saved colour designs (server, or this browser when hosted)
   designId: null,
+  server: false, // local server (start.bat) reachable; false on a static host like GitHub Pages
   themeId: null,
   step: 'mini',
   build: { size: 'medium', scalePct: 100, mirror: false, coreVoxels: 4, reliefVoxels: 1, backReliefVoxels: 0, backLifts: false, colorDepth: 1, outlineMode: 'recessed', lifts: true },
@@ -699,6 +700,12 @@ async function doExport(kind) {
 async function openInSlicer(which = 'auto') {
   if (!mini) return;
   const only = which === 'stand' ? 'stand' : printsSeparately() ? 'figure' : 'all';
+  if (!state.server) {
+    // Static hosting: no local server to launch the slicer, so hand over the 3MF instead.
+    await doExport(only === 'all' ? '3mf' : `3mf-${only}`);
+    toast('Downloaded - open the .3mf in Anycubic Slicer Next', false, 5000);
+    return;
+  }
   const btn = $(only === 'stand' ? '#btn-open-slicer-stand' : '#btn-open-slicer');
   btn.disabled = true;
   try {
@@ -810,10 +817,14 @@ function bind() {
   const saveDesign = async () => {
     const name = $('#design-name').value.trim() || 'My design';
     const body = { spriteId: state.spriteId, name, slots: state.slotColors, assign: state.assign };
-    const res = await fetch('api/designs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
-    if (!res?.ok) { toast('Could not save - is the server running?', true); return; }
-    const d = await res.json();
+    let d = { id: Date.now().toString(36), ...body };
+    if (state.server) {
+      const res = await fetch('api/designs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+      if (!res?.ok) { toast('Could not save - is the server running?', true); return; }
+      d = await res.json();
+    }
     state.designs.push(d);
+    if (!state.server) localDesigns(state.designs);
     state.designId = d.id;
     state.themeId = null;
     $('#save-design-row').classList.add('hidden');
@@ -827,8 +838,9 @@ function bind() {
     const del = e.target.closest('[data-del-design]');
     if (del) {
       e.stopPropagation();
-      await fetch(`api/designs/${del.dataset.delDesign}`, { method: 'DELETE' }).catch(() => null);
+      if (state.server) await fetch(`api/designs/${del.dataset.delDesign}`, { method: 'DELETE' }).catch(() => null);
       state.designs = state.designs.filter((d) => d.id !== del.dataset.delDesign);
+      if (!state.server) localDesigns(state.designs);
       renderDesigns();
       return;
     }
@@ -1029,8 +1041,10 @@ async function boot() {
   }
   loadPrefs();
   bind();
+  const slicer = await fetch('api/slicer').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  state.server = !!slicer;
   await loadSprites();
-  state.designs = await fetch('api/designs').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  state.designs = state.server ? await fetch('api/designs').then((r) => (r.ok ? r.json() : [])).catch(() => []) : localDesigns();
   const q = readUrl();
   const s = state.sprites.find((x) => x.id === q.model) || state.sprites[0];
   if (!s) { toast('No sprites found', true); return; }
@@ -1053,10 +1067,24 @@ async function boot() {
     state.themeId = match?.id || null;
   }
   renderThemes();
-  // Warn early if the slicer can't be found.
-  fetch('api/slicer').then((r) => r.json()).then((j) => {
-    if (!j.found) $('#btn-open-slicer small').textContent = 'Slicer not found - set slicerPath in config.json';
-  }).catch(() => {});
+  // Warn early if the slicer can't be found; when hosted, the button downloads the 3MF instead.
+  if (!state.server) {
+    $('#btn-open-slicer small').textContent = 'Downloads the 3MF - open it in Anycubic Slicer Next';
+    $('#btn-open-folder').classList.add('hidden');
+  } else if (!slicer.found) {
+    $('#btn-open-slicer small').textContent = 'Slicer not found - set slicerPath in config.json';
+  }
+}
+
+// Saved designs in this browser, for when there is no local server (e.g. GitHub Pages).
+function localDesigns(list) {
+  const key = 'rmm.designs.v1';
+  try {
+    if (list) localStorage.setItem(key, JSON.stringify(list));
+    return JSON.parse(localStorage.getItem(key) || '[]');
+  } catch {
+    return list || [];
+  }
 }
 
 boot();

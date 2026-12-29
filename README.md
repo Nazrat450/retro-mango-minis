@@ -8,6 +8,9 @@ Turn 2D pixel-art sprites into printable 3D tabletop minis. Recolor every part, 
 |---|---|---|
 | ![Pick a mini](docs/screenshots/1-pick-a-mini.png) | ![Colors step](docs/screenshots/2-colors.png) | ![Print step](docs/screenshots/3-print.png) |
 
+**Try it online:** https://nazrat450.github.io/retro-mango-minis/
+The online version runs entirely in your browser. "Open in Anycubic Slicer" downloads the 3MF for you to open yourself, and saved designs stay in that browser. Run it locally (below) to launch the slicer directly and save custom sprites.
+
 ## Start / stop
 
 | | |

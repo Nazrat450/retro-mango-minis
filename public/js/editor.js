@@ -585,7 +585,8 @@ class Workshop {
     const sprite = this.toSprite();
     sprite.id = sprite.id && this.opts.isCustom ? sprite.id : (sprite.name || 'my-sprite').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const res = await fetch('api/sprites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sprite) }).catch(() => null);
-    const j = res ? await res.json() : { error: 'Server not reachable - is start.bat running?' };
+    const offline = { error: 'Saving needs the local app (start.bat) - use Download instead' };
+    const j = res ? await res.json().catch(() => offline) : offline;
     if (!res?.ok) { alertToast(j.error || 'Save failed'); return; }
     sprite.id = j.id;
     this.close();
