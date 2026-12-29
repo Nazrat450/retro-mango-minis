@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 from pixellab_import import quantize, lab, luma, hx  # noqa: E402
 
 CHARCOAL = 'charcoal'
+SKINS = {'porcelain', 'peach', 'tan', 'umber', 'deep-brown'}
 THEMES = [  # slot 1..3 sorted dark -> light
     ('stone', 'Stone Statue', ['stone-gray', 'ash-gray', 'snow-white']),
     ('gilded', 'Gilded', ['bronze', 'gold', 'bone-white']),
@@ -43,7 +44,7 @@ def colour_counts(images):
     return cnt
 
 
-def pick_palette(cnt, fils, dark=32, lw=0.4):
+def pick_palette(cnt, fils, dark=32, lw=0.4, need=None):
     by_id = {f['id']: f for f in fils}
     cands = [f for f in fils if luma(hx(f['hex'])) >= 40]
     cols = [c for c in cnt if luma(c) >= dark]
@@ -59,6 +60,9 @@ def pick_palette(cnt, fils, dark=32, lw=0.4):
     D = dist(CL[:, None, :], FL[None, :, :])               # colours x filaments
     DK = dist(CL, KL[None, :])
     combos = np.array(list(itertools.combinations(range(len(cands)), 3)))
+    if need:                                              # e.g. heroes must keep a skin filament
+        want = [i for i, f in enumerate(cands) if f['id'] in need]
+        combos = combos[np.isin(combos, want).any(1)]
     best = []
     for chunk in np.array_split(combos, max(1, len(combos) // 3000)):
         M = np.minimum(np.minimum(D[:, chunk[:, 0]], D[:, chunk[:, 1]]), D[:, chunk[:, 2]])
@@ -106,13 +110,13 @@ def components(grid):
     return sorted(comps, key=len, reverse=True)
 
 
-def convert(sid, views=('south', 'north'), slots=None, dark=32, lw=0.4, src=None, prefer=None, lift=False):
+def convert(sid, views=('south', 'north'), slots=None, dark=32, lw=0.4, src=None, prefer=None, lift=False, need=None):
     src = src or os.path.join(ROOT, 'aseprite', 'pixellab', sid)
     A = Image.open(os.path.join(src, f'{views[0]}.png')).convert('RGBA')
     B = Image.open(os.path.join(src, f'{views[1]}.png')).convert('RGBA')
     fils = filaments()
     by_id = {f['id']: f for f in fils}
-    slots = slots or pick_palette(colour_counts([A, B]), fils, dark, lw)
+    slots = slots or pick_palette(colour_counts([A, B]), fils, dark, lw, need)
     hexes = [by_id[s]['hex'] for s in slots]
     # lift: only pixels darker than `dark` become outline; every other shade must pick slot 1-3
     # (for black-scaled creatures that would otherwise print as one recessed silhouette)

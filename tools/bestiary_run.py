@@ -174,7 +174,9 @@ def cmd_import(a):
         if os.path.exists(os.path.join(d, 'locked')):           # hand-fixed: keep its pixels
             continue
         try:
-            slots_used, qa = convert(e['id'], views(e), slots, dark, lift='--lift' in a)
+            from auto_import import SKINS
+            need = SKINS if e['kind'] in ('hero', 'npc') else None
+            slots_used, qa = convert(e['id'], views(e), slots, dark, lift='--lift' in a, need=need)
         except Exception as ex:  # noqa: BLE001
             log(f"import: FAIL {e['id']}: {ex}")
             continue

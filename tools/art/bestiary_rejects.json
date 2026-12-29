@@ -76,5 +76,53 @@
   "why": "face merged into hair",
   "final": false,
   "open": false
+ },
+ "dwarf-paladin": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "dwarf-warlock": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "elf-fighter": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "dwarf-bard": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "halfling-barbarian": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "halfling-wizard": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "half-elf-bard": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "half-elf-druid": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
  }
 }
