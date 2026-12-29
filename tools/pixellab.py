@@ -55,7 +55,8 @@ def save_images(obj, out_dir, prefix=''):
 
 def download(obj, out_dir):
     """Fetch the rotation PNGs listed in last_response.storage_urls."""
-    urls = (obj.get('last_response') or {}).get('storage_urls') or {}
+    # GET /characters/{id} lists them as rotation_urls instead
+    urls = (obj.get('last_response') or {}).get('storage_urls') or obj.get('rotation_urls') or {}
     saved = []
     for name, url in urls.items():
         path = os.path.join(out_dir, f'{name}.png')
@@ -109,7 +110,7 @@ def main():
         resp = call('GET', f'/characters/{cid}')
         with open(os.path.join(out_dir, 'character.json'), 'w') as f:
             json.dump(resp, f, indent=1, default=lambda o: str(o)[:200])
-        print('\n'.join(save_images(resp, out_dir)))
+        print('\n'.join(save_images(resp, out_dir) + download(resp, out_dir)))
 
 
 if __name__ == '__main__':

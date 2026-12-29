@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 from canvas import save  # noqa: E402
 
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'public', 'sprites', 'base'))
-MODULES = ['human_fighter', 'elf_wizard', 'dwarf_cleric', 'halfling_rogue', 'elf_ranger', 'rove_r', 'inmate_45', 'log_elf_rogue']
+MODULES = ['human_fighter', 'elf_wizard', 'dwarf_cleric', 'halfling_rogue', 'elf_ranger', 'rove_r', 'inmate_45', 'log_elf_rogue', 'lana', 'horse_puncher', 'luther']
 
 names = sys.argv[1:] or MODULES
 built = []

@@ -125,6 +125,11 @@ def main():
             sx, sy = x + x0 - 1 + dx, y - off_y + y0 + dy
             n = N[sy][sx] if 0 <= sy < len(N) and 0 <= sx < len(N[0]) else '.'
             back[y][x] = n if n != '.' else mirror[y][x]
+            # keep the outline closed: wherever the front has outline on the silhouette edge, so does the back
+            edge = any(not (0 <= x + ex < W and 0 <= y + ey < H) or mirror[y + ey][x + ex] == '.'
+                       for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge and mirror[y][x] == '#':
+                back[y][x] = '#'
     legend = {'#': '#' + slots[0].lstrip('#'), 'a': '#' + slots[1].lstrip('#'), 'b': '#' + slots[2].lstrip('#'), 'c': '#' + slots[3].lstrip('#')}
     res = {'width': W, 'height': H, 'front': [''.join(r) for r in front], 'back': [''.join(r) for r in back], 'legend': legend, 'align': best}
     with open(os.path.join(src, 'sprite.json'), 'w') as f:
