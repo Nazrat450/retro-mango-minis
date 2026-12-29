@@ -1,0 +1,243 @@
+{
+ "id": "inmate-45",
+ "name": "Inmate #45",
+ "race": "Dragonborn",
+ "class": "Prisoner",
+ "size": "small",
+ "order": 7,
+ "tags": [
+  "Hero",
+  "Dragonborn",
+  "Baby",
+  "Prisoner",
+  "Small",
+  "Silver"
+ ],
+ "slots": [
+  "charcoal",
+  "silver",
+  "stone-gray",
+  "snow-white"
+ ],
+ "baseSlot": 0,
+ "parts": [
+  {
+   "id": "outline",
+   "key": "#",
+   "label": "Outline & shading",
+   "slot": 0,
+   "color": "charcoal"
+  },
+  {
+   "id": "filament_1",
+   "key": "a",
+   "label": "Silver scales",
+   "slot": 1,
+   "color": "silver"
+  },
+  {
+   "id": "filament_2",
+   "key": "b",
+   "label": "Dark stripes",
+   "slot": 2,
+   "color": "stone-gray"
+  },
+  {
+   "id": "filament_3",
+   "key": "c",
+   "label": "Light stripes, patch & claws",
+   "slot": 3,
+   "color": "snow-white"
+  }
+ ],
+ "themes": [
+  {
+   "id": "cellblock",
+   "name": "Cell Block",
+   "slots": [
+    "charcoal",
+    "silver",
+    "stone-gray",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "silver",
+    "filament_2": "stone-gray",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "county",
+   "name": "County Orange",
+   "slots": [
+    "charcoal",
+    "silver",
+    "orange",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "silver",
+    "filament_2": "orange",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "gold",
+   "name": "Gold Wyrmling",
+   "slots": [
+    "charcoal",
+    "gold",
+    "slate",
+    "bone-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "gold",
+    "filament_2": "slate",
+    "filament_3": "bone-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "red",
+   "name": "Red Wyrmling",
+   "slots": [
+    "charcoal",
+    "crimson",
+    "stone-gray",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "crimson",
+    "filament_2": "stone-gray",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "bronze",
+   "name": "Bronze Wyrmling",
+   "slots": [
+    "dark-brown",
+    "bronze",
+    "stone-gray",
+    "bone-white"
+   ],
+   "colors": {
+    "outline": "dark-brown",
+    "filament_1": "bronze",
+    "filament_2": "stone-gray",
+    "filament_3": "bone-white",
+    "base": "dark-brown"
+   }
+  }
+ ],
+ "baseColor": "charcoal",
+ "width": 32,
+ "height": 48,
+ "front": [
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  ".....##.............##..........",
+  "....#a#......#......#a#.........",
+  "....#c#.....#a#.....#c#.........",
+  "....#cc#..##bcb##..#cc#.........",
+  "....#aca##b#aca#b##aca#.........",
+  "....#bccb#bbacabb#bccb#.........",
+  ".##.#bacababbcbbabacab#.##......",
+  ".#c###babaaababaaabab###c#......",
+  ".#bca#bbaacccbcccaabb#acb#......",
+  ".#bbcbbaaacccccccaaabbcbb#......",
+  "..#bbbbacccccccccccabbbb#.......",
+  "..#b#bbbbacacccacabbbb#b#.......",
+  ".#cabbb###aacccaa###bbbac#......",
+  "..#bbb#ac##aaaaa#c#a#bbb#.......",
+  "...##b#c###aaaaa###c#b##........",
+  "..#cbbacb##accca##bcabbc#.......",
+  "..#bbbcabbbcccccbbbacbbb#.......",
+  "...##bbccaa#ccc#aaccbb##........",
+  ".....#bba#aaaaaaa#abb#..........",
+  "......#bba#bbbbb#abb#...........",
+  ".......##bbbaaabbb##............",
+  ".....###a##bbbbb##a###.....##...",
+  "....#ac###a#bbb#a###ca#....##...",
+  "...###ca###a###a###ac###..##c##.",
+  "..#ac##aacccccccccaa##ca#.#cac#.",
+  "..accc#########c#aa##ccca.#bab#.",
+  "..#b#ca#a######c####aa#b#..#a#..",
+  ".#aca#a#accccccccca#a#aca##ca#..",
+  ".#acab###############baca##cb#..",
+  "..#b###aa#########aa###b##ca#...",
+  "..#######aacccccaa#######cab#...",
+  ".....#aaa#########aaa#baabb#....",
+  ".....##ccabbbbbbbacc##bbbb#.....",
+  ".....#a#############a#bb##......",
+  "......####aa#.#aa#######........",
+  ".....#acabb#...#bbaca#..........",
+  "....#c#c#cb#...#bc#c#c#.........",
+  ".....######.....######..........",
+  "................................"
+ ],
+ "back": [
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "..........##.............##.....",
+  ".........#a#......#......#a#....",
+  ".........#c#.....#c#.....#c#....",
+  ".........#cc#..###ca##..#ca#....",
+  ".........#aca####bca####cca#....",
+  ".........#baca#aaaaaaaa#ccb#....",
+  "......##.#baabaaaaaaaaabbab#.##.",
+  "......#c###bbaaaccccccaaab###ca.",
+  "......#bca#baaaccccccccaab#acab.",
+  "......#bacbbbaaccccccccaabbcab#.",
+  ".......#bbbbaaaccccccccaabbbb#..",
+  ".......#bbbbaaaaccccccaaabbbb#..",
+  "......#ccabbaaaaaaaaaaaaabbaac#.",
+  ".......#bbbbabaaaaaaaaaabbbbb#..",
+  "........#bbbbaaaaaaaaaaabbbb#...",
+  ".......#cabbbbaaaaaaaaabbbbacc..",
+  ".......#bbbbbbbbbbbbabbbbbbbbb..",
+  "........###bbbbbbbbbbbbbbb###...",
+  "..........##bbbbbbbbbbbbb##.....",
+  "...........##bbbbbbbbbb###......",
+  "............#############.......",
+  "...##.....####ccaaaaaacc###.....",
+  "...##....##ac############ca#....",
+  ".##c##..####ccaccccccccacc###...",
+  ".#cac#.##ca##a#########bcc#ac#..",
+  ".#bab#.a#ccc##a###########ccc#..",
+  "..#a#..###ca##ccc#ac#cca##cc##..",
+  "..#ac###c##aa####cac#####ca##c#.",
+  "..#bc###ab#######baa########bb#.",
+  "...#ac#######accc#cb#ccca#####..",
+  "...#bac#####a##c##ca##a##a####..",
+  "....#bbaab##cc##a#ac#a##cc#.....",
+  ".....#bbbb#####b#aaa#bb####.....",
+  "......##bb#abbba#caa##bbaaa.....",
+  "........####bbbbaa.ba#bbaa......",
+  "..........##bbbb#...b#bbaa#.....",
+  ".........#c######...b#######....",
+  "..........######.....######.....",
+  "................................"
+ ]
+}

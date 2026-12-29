@@ -1,0 +1,659 @@
+// Sprite Workshop: draw or remix sprites (front + back), see them in 3D live,
+// and save them into your library (public/sprites/custom).
+import { Viewer } from './viewer.js';
+import { FILAMENTS, resolveColor, hexToRgb, colorDistance } from './core/palette.js';
+import { SIZES } from './core/sizes.js';
+import { assembleMini, defaultColors, slotPlan } from './core/mini.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const KEYS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVXYZ0123456789@$%&*+=?';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+let ws = null; // single open workshop
+
+function blankSprite() {
+  const w = 32, h = 48;
+  return {
+    id: '', name: 'New Hero', race: 'Human', class: 'Adventurer', size: 'medium', tags: ['Custom'], baseColor: 'charcoal',
+    width: w, height: h,
+    slots: ['charcoal', 'tan', 'forest', 'snow-white'],
+    baseSlot: 0,
+    parts: [
+      { id: 'outline', key: '#', label: 'Outline', slot: 0 },
+      { id: 'skin', key: 's', label: 'Skin', slot: 1, role: 'skin', group: 'Face' },
+      { id: 'eye_white', key: 'W', label: 'Eye whites', slot: 3, role: 'eyes', group: 'Face' },
+      { id: 'eye_color', key: 'E', label: 'Eye color', slot: 0, role: 'eyes', group: 'Face' },
+      { id: 'hair', key: 'h', label: 'Hair', slot: 0, group: 'Face' },
+      { id: 'clothes', key: 'o', label: 'Clothes', slot: 2 },
+      { id: 'boots', key: 'f', label: 'Boots', slot: 0 },
+    ],
+    front: Array.from({ length: h }, () => '.'.repeat(w)),
+    back: Array.from({ length: h }, () => '.'.repeat(w)),
+    themes: [],
+  };
+}
+
+function toGrid(rows, w, h) {
+  return Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => (rows?.[y]?.[x] ?? '.')));
+}
+
+export function openWorkshop({ sprite, sprites, onSaved, onDeleted }) {
+  if (ws) ws.close();
+  const src = sprite ? JSON.parse(JSON.stringify(sprite)) : blankSprite();
+  const isCustom = sprite?.source === 'custom';
+  if (sprite && !isCustom) {
+    src.id = `${sprite.id}-remix`;
+    src.name = `${sprite.name} (remix)`;
+  }
+  delete src.source;
+  ws = new Workshop(src, { sprites, onSaved, onDeleted, isCustom });
+}
+
+class Workshop {
+  constructor(sprite, opts) {
+    this.opts = opts;
+    this.s = sprite;
+    if (!sprite.slots || sprite.parts.some((p) => p.slot === undefined)) {
+      const plan = slotPlan(sprite, 4);
+      sprite.slots = plan.slots;
+      sprite.parts.forEach((p) => { p.slot = plan.assign[p.id] ?? 0; });
+      sprite.baseSlot = plan.assign.base ?? 0;
+    }
+    this.syncColors();
+    this.grids = { front: toGrid(sprite.front, sprite.width, sprite.height), back: toGrid(sprite.back?.length ? sprite.back : null, sprite.width, sprite.height) };
+    if (!sprite.back?.length) this.copySilhouette();
+    this.side = 'front';
+    this.tool = 'pencil';
+    this.part = sprite.parts.find((p) => p.id !== 'outline')?.key || '#';
+    this.zoom = 14;
+    this.mirrorDraw = false;
+    this.onion = true;
+    this.grid = true;
+    this.undoStack = [];
+    this.redoStack = [];
+    this.root = $('#workshop');
+    this.render();
+    this.root.classList.remove('hidden');
+    this._key = (e) => this.onKey(e);
+    window.addEventListener('keydown', this._key);
+    this.viewer = new Viewer($('#ws-preview', this.root), { compact: true });
+    this.viewer.setTable(false);
+    this.refresh(true);
+  }
+
+  // ------------------------------------------------------------ model
+  // Parts point at one of the 4 filament slots; keep their concrete colours in step.
+  syncColors() {
+    for (const p of this.s.parts) p.color = this.s.slots[p.slot ?? 0] || 'charcoal';
+    this.s.baseColor = this.s.slots[this.s.baseSlot ?? 0];
+    for (const t of this.s.themes || []) {
+      const ts = t.slots || this.s.slots;
+      t.colors = Object.fromEntries(this.s.parts.map((p) => [p.id, ts[t.assign?.[p.id] ?? p.slot ?? 0]]));
+      t.colors.base = ts[this.s.baseSlot ?? 0];
+    }
+  }
+  get w() { return this.s.width; }
+  get h() { return this.s.height; }
+  partByKey(k) { return this.s.parts.find((p) => p.key === k); }
+
+  snapshot() {
+    this.undoStack.push(JSON.stringify({ g: this.grids, p: this.s.parts, w: this.s.width, h: this.s.height, sl: this.s.slots }));
+    if (this.undoStack.length > 100) this.undoStack.shift();
+    this.redoStack.length = 0;
+  }
+  restore(json) {
+    const st = JSON.parse(json);
+    this.grids = st.g; this.s.parts = st.p; this.s.width = st.w; this.s.height = st.h; if (st.sl) this.s.slots = st.sl;
+    this.renderParts();
+    this.refresh(true);
+  }
+  undo() { if (!this.undoStack.length) return; this.redoStack.push(JSON.stringify({ g: this.grids, p: this.s.parts, w: this.s.width, h: this.s.height, sl: this.s.slots })); this.restore(this.undoStack.pop()); }
+  redo() { if (!this.redoStack.length) return; this.undoStack.push(JSON.stringify({ g: this.grids, p: this.s.parts, w: this.s.width, h: this.s.height, sl: this.s.slots })); this.restore(this.redoStack.pop()); }
+
+  toSprite() {
+    this.syncColors();
+    const rows = (g) => g.map((r) => r.join(''));
+    const themes = this.s.themes?.length ? this.s.themes : [{ id: 'default', name: 'Default', slots: this.s.slots.slice() }];
+    return { ...this.s, themes, front: rows(this.grids.front), back: rows(this.grids.back) };
+  }
+
+  copySilhouette() {
+    const f = this.grids.front, b = this.grids.back;
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      const mx = this.w - 1 - x;
+      if (f[y][x] !== '.' && b[y][mx] === '.') b[y][mx] = '#';
+    }
+  }
+
+  // ------------------------------------------------------------ UI
+  render() {
+    const s = this.s;
+    this.root.innerHTML = `
+      <div class="ws-top">
+        <h2>✎ Sprite Workshop</h2>
+        <input id="ws-name" class="ws-name" value="${esc(s.name)}" style="background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:220px" />
+        <span class="spacer"></span>
+        <button class="btn small" id="ws-download">⬇ JSON</button>
+        <button class="btn small" id="ws-png">⬇ PNG sheet</button>
+        ${this.opts.isCustom ? '<button class="btn small" id="ws-delete">🗑 Delete</button>' : ''}
+        <button class="btn mango small" id="ws-save">Save to library</button>
+        <button class="btn ghost small" id="ws-close">✕ Close</button>
+      </div>
+      <div class="ws-body">
+        <div class="ws-col">
+          <div class="ws-2">
+            <label class="ws-field">Race<input id="ws-race" value="${esc(s.race || '')}" list="ws-races" /></label>
+            <label class="ws-field">Class<input id="ws-class" value="${esc(s.class || '')}" /></label>
+          </div>
+          <datalist id="ws-races"><option>Human</option><option>Elf</option><option>Dwarf</option><option>Halfling</option><option>Gnome</option><option>Orc</option><option>Tiefling</option><option>Dragonborn</option></datalist>
+          <div class="ws-2">
+            <label class="ws-field">Drawn as<select id="ws-size">${SIZES.map((z) => `<option value="${z.id}" ${z.id === (s.size || 'medium') ? 'selected' : ''}>${z.label}</option>`).join('')}</select></label>
+            <label class="ws-field">Canvas<span class="row gap" style="margin:0"><input id="ws-w" type="number" min="8" max="96" value="${s.width}" style="width:52px" />×<input id="ws-h" type="number" min="8" max="128" value="${s.height}" style="width:52px" /></span></label>
+          </div>
+          <h3>Filaments <small class="muted">(max 4)</small></h3>
+          <div class="ws-slots" id="ws-slots"></div>
+          <h3>Parts <small class="muted">(click = brush)</small></h3>
+          <div id="ws-parts"></div>
+          <button class="btn small block" id="ws-add-part">＋ Add part</button>
+          <div id="ws-part-edit"></div>
+          <h3>Import</h3>
+          <p class="hint">PNG from Aseprite etc. Each colour becomes a part, the darkest becomes the outline.</p>
+          <div class="row gap">
+            <button class="btn small" data-import="front">Front PNG…</button>
+            <button class="btn small" data-import="back">Back PNG…</button>
+          </div>
+          <input type="file" id="ws-file" accept="image/png,image/gif,image/webp" class="hidden" />
+        </div>
+        <div class="ws-center">
+          <div class="ws-toolbar">
+            <div class="seg small" id="ws-side" style="margin:0"><button data-v="front">Front</button><button data-v="back">Back</button></div>
+            <span class="sep"></span>
+            <button class="ws-tool" data-tool="pencil" title="Pencil (B)">✏ Pencil</button>
+            <button class="ws-tool" data-tool="eraser" title="Eraser (E)">⌫ Erase</button>
+            <button class="ws-tool" data-tool="fill" title="Fill (G)">🪣 Fill</button>
+            <button class="ws-tool" data-tool="line" title="Line (L)">╱ Line</button>
+            <button class="ws-tool" data-tool="picker" title="Pick part (I)">💧 Pick</button>
+            <span class="sep"></span>
+            <button class="ws-tool" id="ws-mirror" title="Mirror drawing left/right (M)">⇋ Mirror draw</button>
+            <button class="ws-tool" id="ws-onion" title="Ghost the other side (O)">👻 Ghost</button>
+            <button class="ws-tool" id="ws-gridbtn" title="Pixel grid">▦ Grid</button>
+            <span class="sep"></span>
+            <button class="ws-tool" id="ws-silhouette" title="Make the back silhouette match the front">⧉ Match silhouette</button>
+            <button class="ws-tool" id="ws-copyfront" title="Start the back as a mirrored copy of the front">⇆ Back = front</button>
+            <span class="sep"></span>
+            <button class="ws-tool" data-shift="-1,0" title="Shift left">←</button>
+            <button class="ws-tool" data-shift="1,0" title="Shift right">→</button>
+            <button class="ws-tool" data-shift="0,-1" title="Shift up">↑</button>
+            <button class="ws-tool" data-shift="0,1" title="Shift down">↓</button>
+            <span class="sep"></span>
+            <button class="ws-tool" id="ws-undo" title="Undo (Ctrl+Z)">↶</button>
+            <button class="ws-tool" id="ws-redo" title="Redo (Ctrl+Y)">↷</button>
+            <button class="ws-tool" id="ws-zoomout">－</button>
+            <button class="ws-tool" id="ws-zoomin">＋</button>
+          </div>
+          <div class="ws-canvas-wrap"><canvas id="ws-canvas"></canvas></div>
+          <div class="ws-status"><span id="ws-pos">–</span><span id="ws-info"></span></div>
+        </div>
+        <div class="ws-col">
+          <h3 style="margin-top:0">Live 3D</h3>
+          <div class="ws-preview" id="ws-preview"></div>
+          <div class="viewdots" style="position:static;transform:none;margin:8px auto 0;width:max-content" id="ws-views">
+            <button data-view="front">Front</button><button data-view="right">Side</button><button data-view="back">Back</button>
+          </div>
+          <div id="ws-checks"></div>
+          <h3>Tips</h3>
+          <ul class="hint" style="padding-left:16px;margin:0">
+            <li>Keep the outline part (#) around the silhouette; the build fills a 45° dark web under anything that would print in mid-air.</li>
+            <li>Eyes look best as 2 px: eye-white outside, eye-color inside.</li>
+            <li>Give shields/books a front lift of 1 to stand them proud.</li>
+            <li>The back is drawn as seen from behind.</li>
+          </ul>
+        </div>
+      </div>`;
+    this.canvas = $('#ws-canvas', this.root);
+    this.ctx = this.canvas.getContext('2d');
+    this.renderParts();
+    this.renderToolbar();
+    this.bind();
+    this.draw();
+  }
+
+  renderToolbar() {
+    this.root.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.tool));
+    this.root.querySelectorAll('#ws-side button').forEach((b) => b.classList.toggle('active', b.dataset.v === this.side));
+    $('#ws-mirror', this.root).classList.toggle('on', this.mirrorDraw);
+    $('#ws-onion', this.root).classList.toggle('on', this.onion);
+    $('#ws-gridbtn', this.root).classList.toggle('on', this.grid);
+  }
+
+  renderSlots() {
+    const el = $('#ws-slots', this.root);
+    if (!el) return;
+    el.innerHTML = this.s.slots.map((ref, i) => `
+      <label class="ws-slot"><span class="sw" style="background:${resolveColor(ref).hex}"></span><b>T${i + 1}</b>
+        <select data-slot="${i}">${FILAMENTS.map((f) => `<option value="${f.id}" ${resolveColor(ref).hex === f.hex ? 'selected' : ''}>${f.name}</option>`).join('')}
+        ${FILAMENTS.some((f) => f.hex === resolveColor(ref).hex) ? '' : `<option value="${esc(ref)}" selected>${esc(resolveColor(ref).name)}</option>`}</select></label>`).join('');
+  }
+
+  renderParts() {
+    this.syncColors();
+    this.renderSlots();
+    const counts = {};
+    for (const side of ['front', 'back']) for (const row of this.grids[side]) for (const ch of row) counts[ch] = (counts[ch] || 0) + 1;
+    $('#ws-parts', this.root).innerHTML = this.s.parts.map((p) => `
+      <div class="ws-part ${p.key === this.part ? 'on' : ''}" data-key="${esc(p.key)}">
+        <span class="sw" style="background:${resolveColor(p.color).hex}"></span>
+        <span>${esc(p.label || p.id)} <small class="muted">${counts[p.key] || 0}px</small></span>
+        <span class="key">${esc(p.key)}</span>
+      </div>`).join('');
+    const p = this.partByKey(this.part);
+    if (!p) { $('#ws-part-edit', this.root).innerHTML = ''; return; }
+    $('#ws-part-edit', this.root).innerHTML = `
+      <div class="ws-part-edit">
+        <label class="ws-field">Name<input id="wp-label" value="${esc(p.label || p.id)}" ${p.id === 'outline' ? 'disabled' : ''} /></label>
+        <div class="ws-field">Filament
+          <div class="slotpick">${this.s.slots.map((ref, i) => `<button class="${(p.slot ?? 0) === i ? 'on' : ''}" data-part-slot="${i}"><i style="background:${resolveColor(ref).hex}"></i>T${i + 1}</button>`).join('')}</div>
+        </div>
+        <div class="ws-2">
+          <label class="ws-field">Front lift<select id="wp-lift">${[0, 1, 2].map((n) => `<option ${n === (p.liftFront | 0) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+          <label class="ws-field">Group<input id="wp-group" value="${esc(p.group || '')}" /></label>
+        </div>
+        ${p.id === 'outline' ? '' : '<button class="btn small" id="wp-delete">Delete part</button>'}
+      </div>`;
+  }
+
+  bind() {
+    const r = this.root;
+    $('#ws-close', r).onclick = () => this.close();
+    $('#ws-save', r).onclick = () => this.save();
+    $('#ws-download', r).onclick = () => this.download();
+    $('#ws-png', r).onclick = () => this.exportPng();
+    const del = $('#ws-delete', r);
+    if (del) del.onclick = () => this.remove();
+    $('#ws-name', r).oninput = (e) => { this.s.name = e.target.value; };
+    $('#ws-race', r).oninput = (e) => { this.s.race = e.target.value; };
+    $('#ws-class', r).oninput = (e) => { this.s.class = e.target.value; };
+    $('#ws-size', r).onchange = (e) => { this.s.size = e.target.value; this.refresh(); };
+    const resize = () => this.resize(+$('#ws-w', r).value, +$('#ws-h', r).value);
+    $('#ws-w', r).onchange = resize;
+    $('#ws-h', r).onchange = resize;
+    $('#ws-side', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { this.side = b.dataset.v; this.renderToolbar(); this.draw(); } };
+    r.querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => { this.tool = b.dataset.tool; this.renderToolbar(); }));
+    $('#ws-mirror', r).onclick = () => { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); };
+    $('#ws-onion', r).onclick = () => { this.onion = !this.onion; this.renderToolbar(); this.draw(); };
+    $('#ws-gridbtn', r).onclick = () => { this.grid = !this.grid; this.renderToolbar(); this.draw(); };
+    $('#ws-silhouette', r).onclick = () => { this.snapshot(); this.copySilhouette(); this.refresh(); };
+    $('#ws-copyfront', r).onclick = () => {
+      this.snapshot();
+      this.grids.back = this.grids.front.map((row) => row.slice().reverse());
+      this.side = 'back';
+      this.renderToolbar();
+      this.refresh();
+    };
+    r.querySelectorAll('[data-shift]').forEach((b) => (b.onclick = () => { const [dx, dy] = b.dataset.shift.split(',').map(Number); this.shift(dx, dy); }));
+    $('#ws-undo', r).onclick = () => this.undo();
+    $('#ws-redo', r).onclick = () => this.redo();
+    $('#ws-zoomin', r).onclick = () => { this.zoom = Math.min(32, this.zoom + 2); this.draw(); };
+    $('#ws-zoomout', r).onclick = () => { this.zoom = Math.max(4, this.zoom - 2); this.draw(); };
+    $('#ws-views', r).onclick = (e) => { const b = e.target.closest('[data-view]'); if (b) this.viewer.view(b.dataset.view); };
+
+    $('#ws-parts', r).onclick = (e) => { const el = e.target.closest('[data-key]'); if (el) { this.part = el.dataset.key; if (this.tool === 'eraser' || this.tool === 'picker') this.tool = 'pencil'; this.renderParts(); this.renderToolbar(); } };
+    $('#ws-add-part', r).onclick = () => this.addPart();
+    $('#ws-part-edit', r).oninput = (e) => this.editPart(e);
+    $('#ws-part-edit', r).onchange = (e) => this.editPart(e);
+    $('#ws-part-edit', r).onclick = (e) => {
+      if (e.target.id === 'wp-delete') this.deletePart();
+      const b = e.target.closest('[data-part-slot]');
+      if (b) { const p = this.partByKey(this.part); if (p) { this.snapshot(); p.slot = +b.dataset.partSlot; this.renderParts(); this.refresh(); } }
+    };
+    $('#ws-slots', r).onchange = (e) => {
+      const sel = e.target.closest('[data-slot]');
+      if (!sel) return;
+      this.snapshot();
+      this.s.slots[+sel.dataset.slot] = sel.value;
+      this.renderParts();
+      this.refresh();
+    };
+
+    let importSide = 'front';
+    r.querySelectorAll('[data-import]').forEach((b) => (b.onclick = () => { importSide = b.dataset.import; $('#ws-file', r).click(); }));
+    $('#ws-file', r).onchange = (e) => { const f = e.target.files[0]; if (f) this.importPng(f, importSide); e.target.value = ''; };
+
+    // painting
+    let painting = false, start = null, before = null;
+    const cell = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      return [Math.floor((e.clientX - rect.left) / this.zoom), Math.floor((e.clientY - rect.top) / this.zoom)];
+    };
+    this.canvas.onpointerdown = (e) => {
+      const [x, y] = cell(e);
+      if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+      const erase = e.button === 2 || this.tool === 'eraser';
+      if (this.tool === 'picker') { const k = this.grids[this.side][y][x]; if (k !== '.') { this.part = k; this.tool = 'pencil'; this.renderParts(); this.renderToolbar(); } return; }
+      this.snapshot();
+      if (this.tool === 'fill') { this.fill(x, y, erase ? '.' : this.part); this.refresh(); return; }
+      painting = true;
+      start = [x, y];
+      before = this.grids[this.side].map((row) => row.slice());
+      this.canvas.setPointerCapture(e.pointerId);
+      this.paintAt(x, y, erase ? '.' : this.part);
+      this._erase = erase;
+      this.draw();
+    };
+    this.canvas.onpointermove = (e) => {
+      const [x, y] = cell(e);
+      $('#ws-pos', r).textContent = x >= 0 && y >= 0 && x < this.w && y < this.h ? `x ${x}  y ${y}  ${this.partByKey(this.grids[this.side][y][x])?.label || 'empty'}` : '–';
+      if (!painting) return;
+      const ch = this._erase ? '.' : this.part;
+      if (this.tool === 'line') {
+        this.grids[this.side] = before.map((row) => row.slice());
+        this.line(start[0], start[1], x, y, ch);
+      } else {
+        this.line(this._last?.[0] ?? x, this._last?.[1] ?? y, x, y, ch);
+      }
+      this._last = [x, y];
+      this.draw();
+    };
+    this.canvas.onpointerup = () => { if (painting) { painting = false; this._last = null; this.refresh(); } };
+    this.canvas.oncontextmenu = (e) => e.preventDefault();
+  }
+
+  // ------------------------------------------------------------ editing ops
+  paintAt(x, y, ch) {
+    const g = this.grids[this.side];
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    g[y][x] = ch;
+    if (this.mirrorDraw) g[y][this.w - 1 - x] = ch;
+  }
+  line(x0, y0, x1, y1, ch) {
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      this.paintAt(x0, y0, ch);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  fill(x, y, ch) {
+    const g = this.grids[this.side];
+    const target = g[y][x];
+    if (target === ch) return;
+    const stack = [[x, y]];
+    while (stack.length) {
+      const [cx, cy] = stack.pop();
+      if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h || g[cy][cx] !== target) continue;
+      g[cy][cx] = ch;
+      if (this.mirrorDraw) g[cy][this.w - 1 - cx] = ch;
+      stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+    }
+  }
+  shift(dx, dy) {
+    this.snapshot();
+    for (const side of ['front', 'back']) {
+      const ddx = side === 'back' ? -dx : dx;
+      const g = this.grids[side];
+      this.grids[side] = Array.from({ length: this.h }, (_, y) => Array.from({ length: this.w }, (_, x) => g[y - dy]?.[x - ddx] ?? '.'));
+    }
+    this.refresh();
+  }
+  resize(w, h) {
+    w = Math.max(8, Math.min(96, w | 0));
+    h = Math.max(8, Math.min(128, h | 0));
+    if (w === this.w && h === this.h) return;
+    this.snapshot();
+    const ox = Math.floor((w - this.w) / 2), oy = h - this.h; // keep feet on the bottom, centred
+    for (const side of ['front', 'back']) {
+      const g = this.grids[side];
+      this.grids[side] = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => g[y - oy]?.[x - ox] ?? '.'));
+    }
+    this.s.width = w;
+    this.s.height = h;
+    this.refresh();
+  }
+  nextKey() { return [...KEYS].find((k) => !this.s.parts.some((p) => p.key === k)); }
+  addPart(slot = 2, label = null) {
+    const key = this.nextKey();
+    if (!key) return null;
+    this.snapshot();
+    let n = this.s.parts.length;
+    let id;
+    do { id = `part_${n++}`; } while (this.s.parts.some((p) => p.id === id));
+    const p = { id, key, label: label || `Part ${n}`, slot };
+    this.s.parts.push(p);
+    this.part = key;
+    this.renderParts();
+    return p;
+  }
+  editPart(e) {
+    const p = this.partByKey(this.part);
+    if (!p) return;
+    if (e.target.id === 'wp-label') { p.label = e.target.value; const slug = e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); if (slug && !this.s.parts.some((q) => q !== p && q.id === slug)) p.id = slug; }
+
+    if (e.target.id === 'wp-lift') { p.liftFront = +e.target.value; if (!p.liftFront) delete p.liftFront; }
+    if (e.target.id === 'wp-group') p.group = e.target.value || undefined;
+    if (e.type === 'change') { this.renderParts(); this.refresh(); }
+    else this.draw();
+  }
+  deletePart() {
+    const p = this.partByKey(this.part);
+    if (!p || p.id === 'outline') return;
+    this.snapshot();
+    for (const side of ['front', 'back']) for (const row of this.grids[side]) for (let x = 0; x < row.length; x++) if (row[x] === p.key) row[x] = '#';
+    this.s.parts = this.s.parts.filter((q) => q !== p);
+    this.part = '#';
+    this.renderParts();
+    this.refresh();
+  }
+
+  async importPng(file, side) {
+    const img = await createImageBitmap(file);
+    if (img.width > 96 || img.height > 128) { alertToast('That image is too big - max 96 × 128 px'); return; }
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const data = g.getImageData(0, 0, img.width, img.height).data;
+    this.snapshot();
+    if (img.width !== this.w || img.height !== this.h) {
+      this.s.width = img.width; this.s.height = img.height;
+      this.grids.front = toGrid(null, img.width, img.height);
+      this.grids.back = toGrid(null, img.width, img.height);
+    }
+    // Unique colours -> parts (darkest = outline, otherwise match existing parts by colour).
+    const colors = new Map();
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      const hex = `#${[data[i], data[i + 1], data[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+      colors.set(hex, (colors.get(hex) || 0) + 1);
+    }
+    const lum = (hex) => { const [r, gg, b] = hexToRgb(hex); return 0.2126 * r + 0.7152 * gg + 0.0722 * b; };
+    const darkest = [...colors.keys()].sort((a, b) => lum(a) - lum(b))[0];
+    // The image's main colours become the 4 filaments (darkest = T1 outline).
+    const byUse = [...colors.entries()].sort((a, b) => b[1] - a[1]).map(([h]) => h).filter((h) => h !== darkest);
+    const named = (hex) => FILAMENTS.find((f) => colorDistance(f.hex, hex) < 40)?.id || hex;
+    this.s.slots = [named(darkest), ...byUse.slice(0, 3).map(named)];
+    while (this.s.slots.length < 4) this.s.slots.push(['tan', 'forest', 'snow-white'][this.s.slots.length - 1]);
+    const nearestSlot = (hex) => {
+      let best = 0, bd = Infinity;
+      this.s.slots.forEach((ref, i) => { const d = colorDistance(resolveColor(ref).hex, hex); if (d < bd) { bd = d; best = i; } });
+      return best;
+    };
+    const keyFor = new Map();
+    for (const hex of colors.keys()) {
+      if (hex === darkest) { keyFor.set(hex, '#'); continue; }
+      let match = this.s.parts.find((p) => p.id !== 'outline' && p._src === hex);
+      if (!match) {
+        const nm = FILAMENTS.find((f) => colorDistance(f.hex, hex) < 40);
+        match = this.addPart(nearestSlot(hex), nm ? nm.name : `Color ${hex.toUpperCase()}`);
+        if (!match) break;
+        match._src = hex;
+      }
+      keyFor.set(hex, match.key);
+    }
+    this.s.parts.forEach((p) => delete p._src);
+    const grid = this.grids[side];
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+      const i = (y * img.width + x) * 4;
+      let ch = '.';
+      if (data[i + 3] >= 128) {
+        const hex = `#${[data[i], data[i + 1], data[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+        ch = keyFor.get(hex) || '#';
+      }
+      grid[y][x] = ch;
+    }
+    if (side === 'front' && this.grids.back.every((row) => row.every((c2) => c2 === '.'))) this.copySilhouette();
+    this.side = side;
+    this.renderParts();
+    this.renderToolbar();
+    this.refresh(true);
+  }
+
+  // ------------------------------------------------------------ drawing
+  draw() {
+    const z = this.zoom, w = this.w, h = this.h;
+    this.canvas.width = w * z;
+    this.canvas.height = h * z;
+    const g = this.ctx;
+    // checker background
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      g.fillStyle = (x + y) % 2 ? '#1d1a23' : '#221e29';
+      g.fillRect(x * z, y * z, z, z);
+    }
+    g.fillStyle = 'rgba(255,166,43,0.08)';
+    g.fillRect(Math.floor(w / 2) * z - 1, 0, 2, h * z);
+    const hexOf = new Map(this.s.parts.map((p) => [p.key, resolveColor(p.color).hex]));
+    if (this.onion) {
+      const other = this.grids[this.side === 'front' ? 'back' : 'front'];
+      g.globalAlpha = 0.18;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const k = other[y][w - 1 - x];
+        if (k !== '.' && this.grids[this.side][y][x] === '.') { g.fillStyle = hexOf.get(k) || '#f0f'; g.fillRect(x * z, y * z, z, z); }
+      }
+      g.globalAlpha = 1;
+    }
+    const grid = this.grids[this.side];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = grid[y][x];
+      if (k === '.') continue;
+      g.fillStyle = hexOf.get(k) || '#ff00ff';
+      g.fillRect(x * z, y * z, z, z);
+    }
+    if (this.grid && z >= 8) {
+      g.strokeStyle = 'rgba(255,255,255,0.06)';
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let x = 0; x <= w; x++) { g.moveTo(x * z + 0.5, 0); g.lineTo(x * z + 0.5, h * z); }
+      for (let y = 0; y <= h; y++) { g.moveTo(0, y * z + 0.5); g.lineTo(w * z, y * z + 0.5); }
+      g.stroke();
+    }
+  }
+
+  refresh(reframe = false) {
+    this.draw();
+    this.renderParts();
+    clearTimeout(this._t);
+    this._t = setTimeout(() => {
+      const sprite = this.toSprite();
+      try {
+        const mini = assembleMini({ sprite, colors: defaultColors(sprite), build: { size: sprite.size || 'medium' }, base: { style: 'stepped' } });
+        this.viewer.setMini(mini, { keepCamera: !reframe });
+        const checks = [];
+        if (!mini) checks.push('Draw something to see it in 3D.');
+        else {
+          const d = mini.vox.dims;
+          checks.push(`✓ ${d.widthMm.toFixed(1)} × ${d.heightMm.toFixed(1)} mm figure, ${mini.usedHexes().length} colors`);
+          if (mini.vox.patchedPixels) checks.push(`${mini.vox.patchedPixels} outline px added so it prints without supports`);
+          let mismatch = 0;
+          for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+            if ((this.grids.front[y][x] !== '.') !== (this.grids.back[y][this.w - 1 - x] !== '.')) mismatch++;
+          }
+          if (mismatch) checks.push(`⚠ Front and back silhouettes differ by ${mismatch} px (Match silhouette fixes it)`);
+        }
+        $('#ws-checks', this.root).innerHTML = checks.map((c) => `<p class="${c.startsWith('⚠') ? 'ws-warn' : 'hint'}">${esc(c)}</p>`).join('');
+        $('#ws-info', this.root).textContent = `${this.w} × ${this.h} px · ${this.side}`;
+      } catch (e) {
+        console.error(e);
+      }
+    }, reframe ? 0 : 120);
+  }
+
+  // ------------------------------------------------------------ io
+  async save() {
+    const sprite = this.toSprite();
+    sprite.id = sprite.id && this.opts.isCustom ? sprite.id : (sprite.name || 'my-sprite').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const res = await fetch('api/sprites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sprite) }).catch(() => null);
+    const j = res ? await res.json() : { error: 'Server not reachable - is start.bat running?' };
+    if (!res?.ok) { alertToast(j.error || 'Save failed'); return; }
+    sprite.id = j.id;
+    this.close();
+    this.opts.onSaved?.(sprite);
+  }
+  async remove() {
+    if (!this.opts.isCustom) return;
+    const res = await fetch(`api/sprites/${encodeURIComponent(this.s.id)}`, { method: 'DELETE' }).catch(() => null);
+    if (!res?.ok) { alertToast('Delete failed'); return; }
+    this.close();
+    this.opts.onDeleted?.();
+  }
+  download() {
+    const sprite = this.toSprite();
+    const blob = new Blob([JSON.stringify(sprite, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(sprite.name || 'sprite').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+    a.click();
+  }
+  exportPng() {
+    const sc = 1;
+    const c = document.createElement('canvas');
+    c.width = (this.w * 2 + 1) * sc; c.height = this.h * sc;
+    const g = c.getContext('2d');
+    const hexOf = new Map(this.s.parts.map((p) => [p.key, resolveColor(p.color).hex]));
+    ['front', 'back'].forEach((side, i) => {
+      const grid = this.grids[side];
+      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+        const k = grid[y][x];
+        if (k === '.') continue;
+        g.fillStyle = hexOf.get(k);
+        g.fillRect((x + i * (this.w + 1)) * sc, y * sc, sc, sc);
+      }
+    });
+    c.toBlob((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(this.s.name || 'sprite').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-front-back.png`;
+      a.click();
+    });
+  }
+
+  onKey(e) {
+    if (e.target.matches('input, select, textarea')) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); this.redo(); return; }
+    if (e.key === 'Escape') { this.close(); return; }
+    const tools = { b: 'pencil', e: 'eraser', g: 'fill', l: 'line', i: 'picker' };
+    if (tools[k]) { this.tool = tools[k]; this.renderToolbar(); }
+    if (k === 'm') { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); }
+    if (k === 'o') { this.onion = !this.onion; this.renderToolbar(); this.draw(); }
+    if (k === 'tab') { e.preventDefault(); this.side = this.side === 'front' ? 'back' : 'front'; this.renderToolbar(); this.draw(); }
+  }
+
+  close() {
+    window.removeEventListener('keydown', this._key);
+    this.viewer?.dispose();
+    this.root.classList.add('hidden');
+    this.root.innerHTML = '';
+    if (ws === this) ws = null;
+  }
+}
+
+function alertToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show', 'error');
+  setTimeout(() => t.classList.remove('show', 'error'), 4000);
+}

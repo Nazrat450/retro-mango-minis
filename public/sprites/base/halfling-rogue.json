@@ -1,0 +1,242 @@
+{
+ "id": "halfling-rogue",
+ "name": "Halfling Rogue",
+ "race": "Halfling",
+ "class": "Rogue",
+ "size": "small",
+ "order": 4,
+ "tags": [
+  "Hero",
+  "Stealth",
+  "Daggers",
+  "Thief",
+  "Small"
+ ],
+ "slots": [
+  "charcoal",
+  "tan",
+  "forest",
+  "silver"
+ ],
+ "baseSlot": 0,
+ "parts": [
+  {
+   "id": "outline",
+   "key": "#",
+   "label": "Outline, hair & vest",
+   "slot": 0,
+   "color": "charcoal"
+  },
+  {
+   "id": "filament_1",
+   "key": "a",
+   "label": "Skin & leather",
+   "slot": 1,
+   "color": "tan"
+  },
+  {
+   "id": "filament_2",
+   "key": "b",
+   "label": "Hood & capelet",
+   "slot": 2,
+   "color": "forest"
+  },
+  {
+   "id": "filament_3",
+   "key": "c",
+   "label": "Shirt & daggers",
+   "slot": 3,
+   "color": "silver"
+  }
+ ],
+ "themes": [
+  {
+   "id": "hedge",
+   "name": "Hedge Sneak",
+   "slots": [
+    "charcoal",
+    "tan",
+    "forest",
+    "silver"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "tan",
+    "filament_2": "forest",
+    "filament_3": "silver",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "night",
+   "name": "Night Cutpurse",
+   "slots": [
+    "jet-black",
+    "peach",
+    "slate",
+    "ash-gray"
+   ],
+   "colors": {
+    "outline": "jet-black",
+    "filament_1": "peach",
+    "filament_2": "slate",
+    "filament_3": "ash-gray",
+    "base": "jet-black"
+   }
+  },
+  {
+   "id": "crimson",
+   "name": "Crimson Knives",
+   "slots": [
+    "charcoal",
+    "tan",
+    "crimson",
+    "sand"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "tan",
+    "filament_2": "crimson",
+    "filament_3": "sand",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "meadow",
+   "name": "Meadow Wanderer",
+   "slots": [
+    "dark-brown",
+    "peach",
+    "sky-blue",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "dark-brown",
+    "filament_1": "peach",
+    "filament_2": "sky-blue",
+    "filament_3": "snow-white",
+    "base": "dark-brown"
+   }
+  },
+  {
+   "id": "plum",
+   "name": "Plum Shadow",
+   "slots": [
+    "charcoal",
+    "umber",
+    "plum",
+    "lavender"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "umber",
+    "filament_2": "plum",
+    "filament_3": "lavender",
+    "base": "charcoal"
+   }
+  }
+ ],
+ "baseColor": "charcoal",
+ "width": 36,
+ "height": 48,
+ "front": [
+  "....................................",
+  "....................................",
+  "....................................",
+  "....................................",
+  "....................................",
+  "...............######...............",
+  ".............##bbbbbb##.............",
+  "............#bbbbbbbbbb#............",
+  "...........#bbbbbbbbbbbb#...........",
+  "..........#bbbbbbbbbbbbbb#..........",
+  "..........#bbbbb####bbbbb#..........",
+  ".........#bbbbb#aaaa#bbbbb#.........",
+  ".........#bbb###aa#aa##bbb#.........",
+  ".........#bb##a##aa#aa#bbb#.........",
+  "........#bbb#a#aa##aa#a#bbb#........",
+  "........#bb#a#aaaaaaaa#a#bb#........",
+  ".......#bb#######aa#######bb#.......",
+  ".......#bb#a#ac#aaaa#ca#a#bb#.......",
+  ".......#bb###aaaaaaaaaa###bb#.......",
+  "........#bb###aaaaaaaa###bb#........",
+  ".........#bbb#aaaaaaaa##bb#.........",
+  "..........##bb##aaaa##bb##..........",
+  ".........#bbbbbb####bbbbbb#.........",
+  "........#bbbbbbbcbbcbbbbbbb#........",
+  ".......#b###bbbbc##cbbbb###b#.......",
+  ".......##ccc#####cc#####ccc##.......",
+  ".......#cccccaaaca#caaaccccc#.......",
+  "......####cc#aaa##a#aaa#cc####......",
+  "......#aaa#c#aaaac#aaaa#c#aaa#......",
+  "......#aaaa####a####a####aaaa#......",
+  "......#aaa###aaa#cc#aaa###aaa#......",
+  "......###########cc###########......",
+  "....#c#aa#c#aaaa####aaaa#c#aa#c#....",
+  "....##c#a###aaa#aaaa#aaa###a#c##....",
+  ".....##c#a####a#aaaa#a####a#c##.....",
+  "....#cc#c###aa#aa##aa#aa###c#cc#....",
+  "...#ccc##bb#aaaaa##aaaaa#bb##ccc#...",
+  "..#ccc###b##aaaa#bb#aaaa##b###ccc#..",
+  "..#cc##b#b#a#####bb#####a#b#b##cc#..",
+  ".#cc#.#b###aaaaa####aaaaa###b#.#cc#.",
+  ".###..#b#..#####....#####..#b#..###.",
+  ".......##..#aaa#....#aaa#..##.......",
+  "...........#####....#####...........",
+  "..........#aaaa#....#aaaa#..........",
+  ".........#aaaa#......#aaaa#.........",
+  ".........#aaa#........#aaa#.........",
+  "..........###..........###..........",
+  "...................................."
+ ],
+ "back": [
+  "....................................",
+  "....................................",
+  "....................................",
+  "....................................",
+  "....................................",
+  "...............######...............",
+  ".............##########.............",
+  "............##bbbbbbb###............",
+  "...........##bbbbbbbbbb##...........",
+  "..........##bbbbbbbbbbbb##..........",
+  "..........#bbbbbbbbbbbbbb#..........",
+  ".........#bbbbbbbbbbbbbbbb#.........",
+  ".........#bbbbbbbbbbbbbbbb#.........",
+  ".........#bbbbbbbbbbbbbbbb#.........",
+  "........#bbbbbbbbbbbbbbbbbb#........",
+  "........#bbbbbbbbbbbbbbbbbb#........",
+  ".......#bbbbbbbbbbbbbbbbbbbb#.......",
+  ".......#bbbbbbbbbbbbbbbbbbbb#.......",
+  ".......#bbbbbbbbbbbbbbbbbbbb#.......",
+  "........#bbbbbbbbbbbbbbbbbb#........",
+  ".........#bbbbbbbbbbbbbbbb#.........",
+  "..........##bbbbbbbbbbbb##..........",
+  ".........#bb##bbbbbbbb##bb#.........",
+  "........#bbbb##bbbbbb##bbbb#........",
+  ".......#bbbbbbb######bbbbbbb#.......",
+  ".......##bbbbbbbbbbbbbbbbbb##.......",
+  ".......##bbbbbbbbbbbbbbbbbb##.......",
+  "......###bbbbbbbbbbbbbbbbbb###......",
+  "......#a#bbbbbbbbbbbbbbbbbb#a#......",
+  "......#a#bbbbbbbbbbbbbbbbbb#a#......",
+  "......#a#bbbbbbbbbbbbbbbbbb#a#......",
+  "......###bbbbbbbbbbbbbbbbbb###......",
+  "....###a#bbbbbbbbbbbbbbbbbb#a###....",
+  "....#caa#bbbbbbbbbbbbbbbbbb#aa#c....",
+  ".....c#a#bbbbbbbbbbbbbbbbbb#a#c.....",
+  "....cc###bbbbbbbbbbbbbbbbbb###cc....",
+  "...cc#c##bbbbbbbbbbbbbbbbbb##c#cc...",
+  "..###c###bbbbbbbbbbbbbbbbbb###c###..",
+  "..#cc##b#bbbbbbbbbbbbbbbbbb#b##cc#..",
+  ".#cc#.#b#bbbbbbbbbbbbbbbbbb#b#.#cc#.",
+  ".###..#b#..#####....####b..#b#..###.",
+  ".......##..#aaa#....#aaa#..##.......",
+  "...........#####....#####...........",
+  "..........#aaaa#....#aaaa#..........",
+  ".........#aaaaa......aaaaa#.........",
+  ".........#####........#####.........",
+  "..........###..........###..........",
+  "...................................."
+ ]
+}

@@ -1,0 +1,27 @@
+# --- secrets & personal / machine-specific (never commit) ---
+.pixellab-token
+.env
+.env.*
+config.json
+.mcp.json
+
+# --- runtime & user data ---
+.server.pid
+logs/
+exports/
+data/
+public/sprites/custom/*
+!public/sprites/custom/.gitkeep
+
+# --- generation caches (contain service job ids / account-specific download links) ---
+aseprite/pixellab/
+
+# --- legacy / generated ---
+aseprite/*.aseprite
+aseprite/previews/
+tools/blender/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1062 @@
+import { Viewer } from './viewer.js';
+import { drawSprite, spriteHeightPx } from './render2d.js';
+import { FILAMENTS, resolveColor, setCustomFilaments, getCustomFilaments } from './core/palette.js';
+import { SIZES, sizeById } from './core/sizes.js';
+import { assembleMini, defaultColors, planFilaments, export3mf, exportStl, exportStlZip, BASE_KEY, slotPlan, fitSlots, colorsFromSlots } from './core/mini.js';
+import { makeZip } from './core/zip.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const LS_KEY = 'rmm.prefs.v1';
+
+const state = {
+  sprites: [],
+  spriteId: null,
+  colors: {}, // derived: part -> colour, from slotColors + assign
+  slotColors: [], // the loaded filaments (T1..Tn)
+  assign: {}, // part id / base -> slot index
+  designs: [], // saved colour designs (server)
+  designId: null,
+  themeId: null,
+  step: 'mini',
+  build: { size: 'medium', scalePct: 100, mirror: false, coreVoxels: 4, reliefVoxels: 1, backReliefVoxels: 0, backLifts: false, colorDepth: 1, outlineMode: 'recessed', lifts: true },
+  base: { style: 'stepped', magnet: false, magnetMode: 'sealed', magnetDiameter: 8.3, magnetDepth: 3.2, clearance: 0.1 },
+  separate: false,
+  layFlat: true,
+  maxSlots: 4,
+  slotOverrides: {},
+  queue: [],
+  exportPlate: false,
+  filter: 'All',
+  search: '',
+  selectedPart: null,
+  paintSlot: null,
+  pickMode: false,
+  table: true,
+  die: false,
+  previewPrinted: true,
+  spin: false,
+  explode: false,
+};
+let mini = null;
+let template = null;
+const history = { undo: [], redo: [] };
+
+// ---------------------------------------------------------------- persistence
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    for (const k of ['separate', 'layFlat', 'maxSlots', 'table', 'die', 'queue']) if (k in p) state[k] = p[k];
+    if (p.base) {
+      // Old defaults (6x2 mm open pocket, 0.15 mm peg fit) -> 8x3 mm sealed magnets, snug peg.
+      if (p.base.magnetDiameter === 6.2 && p.base.magnetDepth === 2.2) Object.assign(p.base, { magnetDiameter: 8.3, magnetDepth: 3.2 });
+      if (p.base.clearance === 0.15) p.base.clearance = 0.1;
+      Object.assign(state.base, p.base);
+    }
+    if (p.build) Object.assign(state.build, { ...p.build, size: state.build.size, mirror: false, scalePct: 100 });
+    setCustomFilaments(p.spools || []);
+  } catch { /* first run */ }
+}
+function savePrefs() {
+  const { build, base, separate, layFlat, maxSlots, table, die, queue } = state;
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ build, base, separate, layFlat, maxSlots, table, die, queue, spools: getCustomFilaments() }));
+  } catch { /* storage full / private mode */ }
+}
+
+const sprite = () => state.sprites.find((s) => s.id === state.spriteId);
+
+// ---------------------------------------------------------------- URL state
+function writeUrl() {
+  const s = sprite();
+  if (!s) return;
+  const q = new URLSearchParams();
+  q.set('model', s.id);
+  if (state.build.size !== (s.size || 'medium')) q.set('size', state.build.size);
+  if (state.build.mirror) q.set('mirror', '1');
+  if (state.separate) q.set('separate', '1');
+  q.set('slots', state.slotColors.join(','));
+  q.set('a', [...s.parts.map((p) => state.assign[p.id] ?? 0), state.assign[BASE_KEY] ?? 0].map((i) => i.toString(36)).join(''));
+  q.set('step', state.step);
+  window.history.replaceState(null, '', `?${q.toString()}`);
+}
+function readUrl() {
+  const q = new URLSearchParams(location.search);
+  return Object.fromEntries(q.entries());
+}
+
+// ---------------------------------------------------------------- toast
+let toastTimer;
+function toast(msg, error = false, ms = 3200) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.toggle('error', error);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ---------------------------------------------------------------- viewer
+const viewer = new Viewer($('#viewer'));
+window.__rmm = { viewer }; // handy for debugging in the console
+viewer.onPick = (partId, e) => onModelPick(partId, e);
+viewer.onHover = (partId) => {
+  const s = sprite();
+  const label = partId === 'base' ? 'Stand' : s?.parts.find((p) => p.id === partId)?.label;
+  const key = partId === 'base' ? BASE_KEY : partId;
+  $('#hover-hint').textContent = label ? `${label} · T${(state.assign[key] ?? 0) + 1} ${resolveColor(state.colors[key]).name}` : state.pickMode ? (state.paintSlot !== null ? 'Click parts to give them the picked filament · Esc to stop' : 'Click a part to pick its filament') : 'Click the mini to color it';
+  $$('.part').forEach((el) => el.classList.toggle('hover', el.dataset.part === partId));
+};
+
+function rebuild({ keepCamera = false } = {}) {
+  const s = sprite();
+  if (!s) return;
+  mini = assembleMini({ sprite: s, colors: state.colors, build: state.build, base: state.base, separate: state.separate, layFlat: state.layFlat });
+  viewer.explode = state.explode ? (state.separate ? 14 : 8) : 0;
+  viewer.setMini(mini, { keepCamera });
+  viewer.setSelected(state.selectedPart);
+  pushViewerColors();
+  renderSizeCard();
+  renderPrintability();
+  renderSlots();
+}
+
+function applyColors() {
+  const s = sprite();
+  if (!s || !mini) return;
+  if (mini.sprite === s) mini.setColors(state.colors);
+  else mini = assembleMini({ sprite: s, colors: state.colors, build: state.build, base: state.base, separate: state.separate, layFlat: state.layFlat });
+  pushViewerColors();
+  renderParts();
+  renderThemes();
+  renderDesigns();
+  renderArt();
+  renderSlots();
+  refreshActiveThumb();
+  writeUrlSoon();
+}
+
+function syncColors() {
+  const s = sprite();
+  if (s) state.colors = colorsFromSlots(s, state.slotColors, state.assign);
+}
+
+function setPlan(plan, { record = true, themeId = null, designId = null } = {}) {
+  if (record) pushHistory();
+  const fitted = fitSlots(plan, state.maxSlots);
+  state.slotColors = fitted.slots;
+  state.assign = fitted.assign;
+  state.themeId = themeId;
+  state.designId = designId;
+  syncColors();
+}
+
+// Give a part (or the stand) one of the loaded filaments.
+function assignPart(partId, slot) {
+  const key = partId === 'base' ? BASE_KEY : partId;
+  if (state.assign[key] === slot) return;
+  pushHistory();
+  state.assign[key] = slot;
+  state.themeId = null;
+  state.designId = null;
+  syncColors();
+  applyColors();
+}
+
+// Change the colour of a loaded filament: every part on that slot follows.
+function setSlotColor(slot, ref) {
+  if (state.slotColors[slot] === ref) return;
+  pushHistory();
+  state.slotColors[slot] = ref;
+  state.themeId = null;
+  state.designId = null;
+  syncColors();
+  applyColors();
+}
+
+function snapshotColors() { return JSON.stringify({ s: state.slotColors, a: state.assign }); }
+function restoreColors(json) {
+  const v = JSON.parse(json);
+  state.slotColors = v.s;
+  state.assign = v.a;
+  state.themeId = null;
+  state.designId = null;
+  syncColors();
+}
+function pushHistory() {
+  history.undo.push(snapshotColors());
+  if (history.undo.length > 200) history.undo.shift();
+  history.redo.length = 0;
+  updateUndoButtons();
+}
+function undo() {
+  if (!history.undo.length) return;
+  history.redo.push(snapshotColors());
+  restoreColors(history.undo.pop());
+  applyColors();
+  updateUndoButtons();
+}
+function redo() {
+  if (!history.redo.length) return;
+  history.undo.push(snapshotColors());
+  restoreColors(history.redo.pop());
+  applyColors();
+  updateUndoButtons();
+}
+function updateUndoButtons() {
+  $('#t-undo').disabled = !history.undo.length;
+  $('#t-redo').disabled = !history.redo.length;
+}
+
+// ---------------------------------------------------------------- sprite selection
+function defaultThemeId(s) { return s.themes?.[0]?.id || null; }
+
+function selectSprite(id, { plan = null, keepSize = false } = {}) {
+  const s = state.sprites.find((x) => x.id === id) || state.sprites[0];
+  if (!s) return;
+  state.spriteId = s.id;
+  if (plan) setPlan(plan, { record: false });
+  else setPlan(slotPlan(s, state.maxSlots, defaultThemeId(s)), { record: false, themeId: defaultThemeId(s) });
+  if (!keepSize) state.build.size = s.size || 'medium';
+  state.build.mirror = false;
+  state.build.scalePct = 100;
+  state.selectedPart = null;
+  history.undo.length = 0;
+  history.redo.length = 0;
+  updateUndoButtons();
+  closePopover();
+  rebuild();
+  renderAll();
+  writeUrl();
+}
+
+function cycleSprite(dir) {
+  const list = filteredSprites();
+  if (!list.length) return;
+  const i = list.findIndex((s) => s.id === state.spriteId);
+  selectSprite(list[(i + dir + list.length) % list.length].id);
+}
+
+// ---------------------------------------------------------------- rendering: sidebar
+const RACES = ['All', 'Human', 'Elf', 'Dwarf', 'Halfling', 'Custom'];
+function filteredSprites() {
+  const q = state.search.trim().toLowerCase();
+  return state.sprites.filter((s) => {
+    if (state.filter === 'Custom' && s.source !== 'custom') return false;
+    if (state.filter !== 'All' && state.filter !== 'Custom' && s.race !== state.filter) return false;
+    if (!q) return true;
+    return [s.name, s.race, s.class, ...(s.tags || [])].join(' ').toLowerCase().includes(q);
+  });
+}
+
+function renderFilters() {
+  $('#filters').innerHTML = RACES.filter((r) => r !== 'Custom' || state.sprites.some((s) => s.source === 'custom'))
+    .map((r) => `<button class="chip ${state.filter === r ? 'active' : ''}" data-f="${r}">${r}</button>`).join('');
+}
+
+function renderList() {
+  const list = filteredSprites();
+  const groups = new Map();
+  for (const s of list) {
+    const g = s.source === 'custom' ? 'Your sprites' : s.race || 'Other';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(s);
+  }
+  const el = $('#mini-list');
+  el.innerHTML = '';
+  if (!list.length) el.innerHTML = '<p class="hint">No minis match that search.</p>';
+  for (const [g, items] of groups) {
+    const lab = document.createElement('div');
+    lab.className = 'group-label';
+    lab.textContent = g;
+    el.appendChild(lab);
+    for (const s of items) {
+      const b = document.createElement('button');
+      b.className = `mini-item ${s.id === state.spriteId ? 'active' : ''}`;
+      b.dataset.id = s.id;
+      const c = document.createElement('canvas');
+      const listPlan = slotPlan(s, state.maxSlots, defaultThemeId(s));
+      drawSprite(c, s, s.id === state.spriteId ? state.colors : colorsFromSlots(s, listPlan.slots, listPlan.assign), 'front', { scale: 3 });
+      const size = sizeById(s.size || 'medium');
+      b.appendChild(c);
+      b.insertAdjacentHTML('beforeend', `<div class="meta"><b>${esc(s.name)}</b><small>${esc([s.race, s.class].filter(Boolean).join(' · '))}</small></div>
+        ${s.source === 'custom' ? '<span class="badge custom">Yours</span>' : ''}${size.id !== 'medium' ? `<span class="badge small-size">${size.label}</span>` : ''}`);
+      el.appendChild(b);
+    }
+  }
+}
+
+// Only the selected mini's thumbnail changes when recoloring.
+function refreshActiveThumb() {
+  const c = document.querySelector(`.mini-item[data-id="${state.spriteId}"] canvas`);
+  if (c) drawSprite(c, sprite(), state.colors, 'front', { scale: 3 });
+}
+
+let urlTimer;
+function writeUrlSoon() {
+  clearTimeout(urlTimer);
+  urlTimer = setTimeout(writeUrl, 250);
+}
+
+function renderThemes() {
+  const s = sprite();
+  const el = $('#themes');
+  const themes = s?.themes || [];
+  el.innerHTML = themes.map((t) => {
+    const plan = slotPlan(s, state.maxSlots, t.id);
+    return `<button class="theme ${state.themeId === t.id ? 'active' : ''}" data-theme="${t.id}"><b>${esc(t.name)}</b><span class="dots">${plan.slots.map((c) => `<i style="background:${resolveColor(c).hex}"></i>`).join('')}</span></button>`;
+  }).join('') || '<p class="hint">No preset themes for this sprite.</p>';
+}
+
+function slotUsers(slot) {
+  const s = sprite();
+  if (!s || !mini || mini.sprite !== s) return []; // mini not rebuilt yet for this sprite
+  const used = new Set([...mini.vox.used].map((i) => s.parts[i].id));
+  const out = s.parts.filter((p) => used.has(p.id) && (state.assign[p.id] ?? 0) === slot).map((p) => p.label || p.id);
+  if (mini.hasBase && (state.assign[BASE_KEY] ?? 0) === slot) out.push('Stand');
+  return out;
+}
+
+function renderSlotBar() {
+  const bar = $('#slotbar');
+  bar.innerHTML = state.slotColors.map((ref, i) => {
+    const c = resolveColor(ref);
+    const n = slotUsers(i).length;
+    return `<button class="slotbtn ${popMode === 'slot' && popSlot === i ? 'active' : ''}" data-slot="${i}" title="T${i + 1}: ${esc(c.name)} - ${n} part${n === 1 ? '' : 's'}">
+      <span class="big-sw" style="background:${c.hex}"></span><b>T${i + 1}</b><small>${esc(c.name)}</small></button>`;
+  }).join('');
+  const used = new Set(Object.entries(state.assign).filter(([k]) => k === BASE_KEY || sprite()?.parts.some((p) => p.id === k)).map(([, v]) => v)).size;
+  $('#color-count').textContent = `${used} of ${state.maxSlots} slots used`;
+}
+
+function renderDesigns() {
+  const s = sprite();
+  const mine = state.designs.filter((d) => d.spriteId === s?.id);
+  $('#designs').innerHTML = mine.length
+    ? mine.map((d) => `<div class="design ${state.designId === d.id ? 'active' : ''}" data-design="${d.id}"><span class="dots">${d.slots.slice(0, state.maxSlots).map((c) => `<i style="background:${resolveColor(c).hex}"></i>`).join('')}</span><span>${esc(d.name)}</span><button class="x" data-del-design="${d.id}" title="Delete design">✕</button></div>`).join('')
+    : '<p class="hint">Recolor the mini, then save it here to keep your own designs. The originals are always one click away.</p>';
+}
+
+function renderParts() {
+  const s = sprite();
+  if (!s || !mini) return;
+  const used = new Set([...mini.vox.used].map((i) => s.parts[i].id));
+  const chips = (key) => state.slotColors.map((ref, i) => `<i class="chip-sw ${(state.assign[key] ?? 0) === i ? 'on' : ''}" data-chip="${i}" title="T${i + 1} ${esc(resolveColor(ref).name)}" style="background:${resolveColor(ref).hex}"></i>`).join('');
+  const rows = [];
+  let lastGroup = null;
+  for (const p of s.parts) {
+    if (!used.has(p.id)) continue;
+    if (p.group && p.group !== lastGroup) { rows.push(`<div class="part-group">${esc(p.group)}</div>`); lastGroup = p.group; }
+    const c = resolveColor(state.colors[p.id]);
+    rows.push(`<div class="part ${state.selectedPart === p.id ? 'active' : ''}" data-part="${p.id}" role="button" tabindex="0">
+      <span class="sw" style="background:${c.hex}"></span><b>${esc(p.label || p.id)}</b><span class="chips">${chips(p.id)}</span></div>`);
+  }
+  if (mini.hasBase) {
+    const c = resolveColor(state.colors[BASE_KEY]);
+    rows.push(`<div class="part-group">Stand</div><div class="part ${state.selectedPart === 'base' ? 'active' : ''}" data-part="base" role="button" tabindex="0">
+      <span class="sw" style="background:${c.hex}"></span><b>Base</b><span class="chips">${chips(BASE_KEY)}</span></div>`);
+  }
+  $('#parts').innerHTML = rows.join('');
+  renderSlotBar();
+}
+
+function renderArt() {
+  const s = sprite();
+  if (!s) return;
+  const hl = state.selectedPart && state.selectedPart !== 'base' ? state.selectedPart : null;
+  drawSprite($('#art-front'), s, state.colors, 'front', { scale: 4, mirror: state.build.mirror, highlight: hl });
+  drawSprite($('#art-back'), s, state.colors, 'back', { scale: 4, mirror: state.build.mirror, highlight: hl });
+}
+
+function renderSizeCard() {
+  if (!mini) return;
+  const d = mini.vox.dims;
+  const total = d.heightMm + (mini.hasBase ? mini.baseTop : 0);
+  $('#size-card').innerHTML = `<div class="cls">${mini.size.label} base</div>
+    <div class="big">${mini.hasBase ? `Ø ${fmt(mini.size.baseMm)} mm` : 'No base'}</div>
+    <div class="big">↕ ${fmt(d.heightMm)} mm</div>
+    <small>${fmt(mini.vox.pixelMm, 2)} mm / pixel</small>
+    <small>${fmt(total)} mm tall with stand</small>`;
+  const s = sprite();
+  $('#mini-name').textContent = s.name;
+  $('#mini-sub').textContent = [s.race, s.class, mini.size.label].filter(Boolean).join(' · ');
+}
+
+function renderSizeSeg() {
+  $('#size-seg').innerHTML = SIZES.map((z) => `<button data-v="${z.id}" class="${state.build.size === z.id ? 'active accent' : ''}" title="${z.note}">${z.label}<small>Ø${fmt(z.baseMm)}</small></button>`).join('');
+}
+
+function currentPlan(minis = mini ? [mini] : []) {
+  const hexes = minis.flatMap((m) => m.usedHexes());
+  const weights = {};
+  for (const m of minis) for (const [hex, n] of Object.entries(m.colorAreas())) weights[hex] = (weights[hex] || 0) + n;
+  const overrides = {};
+  if (minis.length === 1 && minis[0] === mini) state.slotColors.forEach((ref, i) => { overrides[resolveColor(ref).hex] = i + 1; });
+  return planFilaments(hexes, { maxSlots: state.maxSlots, overrides, weights });
+}
+
+// What the viewer shows: the chosen colours, or (when colours were merged to
+// fit the printer's slots) exactly what will come out of the printer.
+function displayHex(hex, plan) {
+  if (!state.previewPrinted || !plan.merged.length) return hex;
+  return plan.filaments[plan.map[hex] - 1]?.hex || hex;
+}
+
+function pushViewerColors() {
+  const s = sprite();
+  if (!s || !mini) return;
+  const plan = currentPlan();
+  const partHex = {};
+  for (const p of s.parts) partHex[p.id] = displayHex(resolveColor(state.colors[p.id]).hex, plan);
+  viewer.setColors(partHex, displayHex(resolveColor(state.colors[BASE_KEY]).hex, plan));
+}
+
+function renderSlots() {
+  if (!mini) return;
+  const minis = state.exportPlate && state.queue.length ? exportMinis() : [mini];
+  const plan = currentPlan(minis);
+  let html;
+  if (minis.length === 1) {
+    html = state.slotColors.map((ref, i) => {
+      const c = resolveColor(ref);
+      const users = slotUsers(i);
+      return `<div class="slot"><span class="n">${i + 1}</span><span class="sw" style="background:${users.length ? c.hex : 'transparent'}"></span>
+        <div class="info"><b>${users.length ? esc(c.name) : `${esc(c.name)} (unused)`}</b><small>${esc(users.join(', ') || '—')}</small></div></div>`;
+    }).join('');
+    html += '<p class="hint">Change filaments in step 2 (Colors). Load your ACE slots in this order.</p>';
+  } else {
+    html = plan.filaments.map((f) => `<div class="slot"><span class="n">${f.slot}</span><span class="sw" style="background:${f.unused ? 'transparent' : f.hex}"></span><div class="info"><b>${f.unused ? 'Empty' : esc(f.name)}</b><small>plate</small></div></div>`).join('');
+    if (plan.merged.length) html += `<div class="merge-note">The minis on this plate use more than ${state.maxSlots} colors together, so these print in the nearest loaded color: ${plan.merged.map((m) => `${esc(resolveColor(m.from).name)} → ${esc(resolveColor(m.into).name)}`).join(', ')}.</div>`;
+  }
+  $('#slots').innerHTML = html;
+}
+
+function renderPrintability() {
+  if (!mini) return;
+  const el = $('#printability');
+  const issues = [];
+  if (mini.vox.overhangs.length) issues.push(`${mini.vox.overhangs.length} pixel${mini.vox.overhangs.length > 1 ? 's' : ''} hang in mid-air when printed standing (consider supports, or edit the sprite)`);
+  if (mini.vox.pixelMm < 0.6) issues.push('Pixels under 0.6 mm are below what a 0.4 mm nozzle draws crisply');
+  const d = mini.vox.dims;
+  const ok = !issues.length;
+  el.className = `printability ${ok ? '' : 'warn'}`;
+  el.innerHTML = ok
+    ? `✓ Prints standing up without supports. ${fmt(d.widthMm)} × ${fmt(d.depthMm)} × ${fmt(d.heightMm)} mm figure.`
+    : `⚠ ${issues.join('<br>⚠ ')}`;
+}
+
+function renderPrintPanel() {
+  renderSizeSeg();
+  $('#scale').value = state.build.scalePct;
+  $('#scale-out').textContent = `${state.build.scalePct}%`;
+  $$('#base-style button').forEach((b) => b.classList.toggle('active', b.dataset.v === state.base.style));
+  $$('#print-mode button').forEach((b) => b.classList.toggle('active', (b.dataset.v === 'separate') === state.separate));
+  $('#separate-hint').classList.toggle('hidden', !state.separate);
+  const twoJobs = printsSeparately();
+  $('#open-slicer-label').textContent = twoJobs ? 'Open figure in Anycubic Slicer' : 'Open in Anycubic Slicer';
+  $('#btn-open-slicer-stand').classList.toggle('hidden', !twoJobs);
+  if (state.step === 'print') $('#btn-next-step').textContent = twoJobs ? 'Open figure in Anycubic Slicer' : 'Open in Anycubic Slicer';
+  $('[data-export="3mf"]').classList.toggle('hidden', twoJobs);
+  $('[data-export="3mf-figure"]').classList.toggle('hidden', !twoJobs);
+  $('[data-export="3mf-stand"]').classList.toggle('hidden', !twoJobs);
+  const standNote = state.base.magnet && state.base.magnetMode !== 'open' ? 'Its own print job · magnet pause included' : 'Its own print job';
+  $('#open-stand-note').textContent = standNote;
+  $('#dl-stand-note').textContent = `Kobra 3 project, ${standNote.toLowerCase()}`;
+  $('#lay-flat-row').classList.toggle('hidden', !state.separate);
+  $('#flat-tip').classList.toggle('hidden', state.separate && state.layFlat);
+  $('#lay-flat').checked = state.layFlat;
+  $$('#back-mode button').forEach((b) => b.classList.toggle('active', (b.dataset.v === 'raised') === (state.build.backReliefVoxels > 0)));
+  $('#magnet').checked = state.base.magnet;
+  $('#magnet-fields').classList.toggle('hidden', !state.base.magnet);
+  $('#magnet-d').value = state.base.magnetDiameter;
+  $('#magnet-h').value = state.base.magnetDepth;
+  $$('#magnet-mode button').forEach((b) => b.classList.toggle('active', b.dataset.v === (state.base.magnetMode || 'sealed')));
+  const pz = mini?.base?.pauseZ;
+  $('#magnet-hint').innerHTML = !state.base.magnet ? ''
+    : pz ? `⏸ Pause at <b>Z ${fmt(pz, 1)} mm</b> (already set in the 3MF), drop the magnet in, resume. Stand ${fmt(mini.baseTop, 1)} mm tall.`
+    : 'Pocket opens underneath: glue the magnet in after printing.';
+  $('#core').value = state.build.coreVoxels;
+  $('#core-out').textContent = `${fmt(state.build.coreVoxels * (mini?.vox.depthMm || 0.8))} mm`;
+  $('#relief').value = state.build.reliefVoxels;
+  $('#relief-out').textContent = `${fmt(state.build.reliefVoxels * (mini?.vox.depthMm || 0.8))} mm`;
+  $('#color-depth').value = state.build.colorDepth;
+  $('#color-depth-out').textContent = `${state.build.colorDepth} px`;
+  $$('#outline-mode button').forEach((b) => b.classList.toggle('active', b.dataset.v === state.build.outlineMode));
+  $('#lifts').checked = state.build.lifts;
+  $('#clearance').value = state.base.clearance;
+  $('#clearance-out').textContent = `${fmt(state.base.clearance, 2)} mm`;
+  $('#slots-count').value = String(state.maxSlots);
+  $('#export-plate').checked = state.exportPlate;
+  renderQueue();
+}
+
+function renderQueue() {
+  const el = $('#queue');
+  if (!state.queue.length) { el.innerHTML = '<div class="queue-empty">Plate is empty - exports use the current mini.</div>'; return; }
+  el.innerHTML = '';
+  state.queue.forEach((q, i) => {
+    const s = state.sprites.find((x) => x.id === q.spriteId);
+    if (!s) return;
+    const row = document.createElement('div');
+    row.className = 'queue-item';
+    const c = document.createElement('canvas');
+    drawSprite(c, s, q.colors, 'front', { scale: 1 });
+    row.appendChild(c);
+    row.insertAdjacentHTML('beforeend', `<span>${esc(s.name)} <small class="muted">${sizeById(q.build.size).label}${q.separate ? ' · separate' : ''}</small></span><button data-load="${i}" title="Load into editor">✎</button><button data-del="${i}" title="Remove">✕</button>`);
+    el.appendChild(row);
+  });
+}
+
+function renderSteps() {
+  $$('.step').forEach((b) => b.classList.toggle('active', b.dataset.step === state.step));
+  $$('.panel').forEach((p) => p.classList.toggle('active', p.dataset.panel === state.step));
+  const next = { mini: 'Pick colors →', colors: 'Print it →', print: printsSeparately() ? 'Open figure in Anycubic Slicer' : 'Open in Anycubic Slicer' };
+  $('#btn-next-step').textContent = next[state.step];
+}
+
+function renderTools() {
+  $('#t-table').classList.toggle('on', state.table);
+  $('#t-die').classList.toggle('on', state.die);
+  $('#t-spin').classList.toggle('on', state.spin);
+  $('#t-explode').classList.toggle('on', state.explode);
+  $('#t-mirror').classList.toggle('on', state.build.mirror);
+  $('#t-pick').classList.toggle('on', state.pickMode);
+  $('#t-pick i').style.background = state.pickMode && state.paintSlot !== null ? resolveColor(state.slotColors[state.paintSlot]).hex : '';
+  viewer.setTable(state.table);
+  viewer.setDie(state.die);
+  viewer.turntable = state.spin;
+}
+
+function renderAll() {
+  renderSteps();
+  renderFilters();
+  renderList();
+  renderThemes();
+  renderDesigns();
+  renderParts();
+  renderArt();
+  renderPrintPanel();
+  renderTools();
+  renderSizeCard();
+  renderSlots();
+}
+
+// ---------------------------------------------------------------- color popover
+let popPart = null;
+let popSlot = null;
+let popMode = null; // 'part' | 'slot'
+
+function openPopover(partId) {
+  popMode = 'part';
+  popPart = partId;
+  const key = partId === 'base' ? BASE_KEY : partId;
+  popSlot = state.assign[key] ?? 0;
+  state.selectedPart = partId;
+  viewer.setSelected(partId);
+  fillPopover();
+}
+
+function openSlotPopover(slot) {
+  popMode = 'slot';
+  popPart = null;
+  popSlot = slot;
+  state.selectedPart = null;
+  viewer.setSelected(null);
+  fillPopover();
+}
+
+function fillPopover() {
+  const s = sprite();
+  const cur = resolveColor(state.slotColors[popSlot]);
+  const others = slotUsers(popSlot);
+  if (popMode === 'part') {
+    const label = popPart === 'base' ? 'Stand' : s.parts.find((p) => p.id === popPart)?.label || popPart;
+    $('#pop-title').innerHTML = `${esc(label)} <small>· T${popSlot + 1} ${esc(cur.name)}</small>`;
+    $('#pop-slots-wrap').classList.remove('hidden');
+    $('#pop-slots').innerHTML = state.slotColors.map((ref, i) => `<button class="${i === popSlot ? 'on' : ''}" data-pick-slot="${i}"><i style="background:${resolveColor(ref).hex}"></i>T${i + 1}</button>`).join('');
+  } else {
+    $('#pop-title').innerHTML = `Filament T${popSlot + 1} <small>· ${esc(cur.name)}</small>`;
+    $('#pop-slots-wrap').classList.add('hidden');
+  }
+  $('#pop-change-title').textContent = `Change T${popSlot + 1} (${cur.name})`;
+  $('#pop-change-hint').textContent = others.length ? `Also changes: ${others.join(', ')}` : 'Nothing uses this filament yet.';
+  const sw = (c) => `<button class="swatch ${c.hex === cur.hex ? 'active' : ''}" data-color="${c.id}" title="${esc(c.name)}" style="background:${c.hex}"></button>`;
+  $('#pop-palette').innerHTML = FILAMENTS.map(sw).join('');
+  const spools = getCustomFilaments();
+  $('#pop-spools-wrap').classList.toggle('hidden', !spools.length);
+  $('#pop-spools').innerHTML = spools.map(sw).join('');
+  $('#pop-custom').value = cur.hex;
+  const pop = $('#color-pop');
+  pop.classList.remove('hidden');
+  const stage = $('#stage').getBoundingClientRect();
+  const h = pop.offsetHeight;
+  pop.style.left = `${Math.max(60, stage.width - pop.offsetWidth - 180)}px`;
+  pop.style.top = `${Math.max(64, Math.min(stage.height - h - 12, stage.height / 2 - h / 2))}px`;
+  renderParts();
+  renderArt();
+}
+
+function closePopover() {
+  $('#color-pop').classList.add('hidden');
+  popPart = null;
+  popMode = null;
+  popSlot = null;
+  if ($('#slotbar')) renderSlotBar();
+}
+
+function onModelPick(partId) {
+  if (state.pickMode) {
+    if (!partId) return;
+    const key = partId === 'base' ? BASE_KEY : partId;
+    if (state.paintSlot === null) {
+      state.paintSlot = state.assign[key] ?? 0;
+      toast(`Picked T${state.paintSlot + 1} ${resolveColor(state.slotColors[state.paintSlot]).name} - click parts to use it`);
+    } else {
+      assignPart(partId, state.paintSlot);
+    }
+    renderTools();
+    return;
+  }
+  if (!partId) { closePopover(); state.selectedPart = null; viewer.setSelected(null); renderParts(); renderArt(); return; }
+  if (state.step === 'mini') { state.step = 'colors'; renderSteps(); writeUrl(); }
+  openPopover(partId);
+}
+
+// ---------------------------------------------------------------- exports
+async function loadTemplate() {
+  if (!template) template = await fetch('templates/kobra3-project-settings.json').then((r) => r.json());
+  return template;
+}
+
+function exportMinis() {
+  if (state.exportPlate && state.queue.length) {
+    return state.queue.map((q) => {
+      const s = state.sprites.find((x) => x.id === q.spriteId);
+      return s && assembleMini({ sprite: s, colors: q.colors, build: q.build, base: q.base, separate: q.separate, layFlat: q.layFlat });
+    }).filter(Boolean);
+  }
+  return [mini];
+}
+
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function exportName(minis) {
+  return minis.length > 1 ? `retro-mango-plate-${minis.length}-minis` : `${slug(minis[0].sprite.name)}-${minis[0].size.id}${minis[0].separate ? '-separate' : ''}`;
+}
+
+function download(bytes, filename, type = 'application/octet-stream') {
+  const blob = new Blob([bytes], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+
+// Figure and stand are separate print jobs whenever a mini is printed in two pieces.
+function printsSeparately() {
+  return state.exportPlate && state.queue.length ? state.queue.some((q) => q.separate) : state.separate;
+}
+
+async function build3mfBytes(kind = '3mf', only = 'all') {
+  const minis = exportMinis();
+  const plan = currentPlan(minis);
+  const thumb = await viewer.snapshot(512).catch(() => null);
+  const tpl = kind === '3mf' ? await loadTemplate() : null;
+  return { bytes: export3mf(minis, plan, { template: tpl, thumbnailPng: thumb, colored: state.maxSlots > 1, only }), minis, plan };
+}
+
+async function doExport(kind) {
+  if (!mini) return;
+  try {
+    const minis = exportMinis();
+    const name = exportName(minis);
+    if (kind === '3mf-figure' || kind === '3mf-stand') {
+      const only = kind === '3mf-figure' ? 'figure' : 'stand';
+      const { bytes } = await build3mfBytes('3mf', only);
+      download(bytes, `${name}-${only}.3mf`, 'model/3mf');
+    } else if (kind === '3mf' || kind === '3mf-plain') {
+      const { bytes } = await build3mfBytes(kind);
+      download(bytes, `${name}${kind === '3mf-plain' ? '-geometry' : ''}.3mf`, 'model/3mf');
+    } else if (kind === 'stl-zip') {
+      download(exportStlZip(minis, currentPlan(minis)), `${name}-stl-set.zip`, 'application/zip');
+    } else {
+      const which = kind === 'stl-figure' ? 'figure' : kind === 'stl-base' ? 'base' : 'all';
+      if (which === 'base' && minis.every((m) => !m.hasBase)) return toast('This mini has no base - pick a stand style first.', true);
+      if (minis.length === 1) {
+        download(exportStl(minis[0], which), `${name}${which === 'all' ? '' : `-${which}`}.stl`, 'model/stl');
+      } else {
+        download(makeZip(minis.map((m, i) => ({ name: `${String(i + 1).padStart(2, '0')}-${slug(m.sprite.name)}-${which}.stl`, data: exportStl(m, which) }))), `${name}-${which}-stls.zip`, 'application/zip');
+      }
+    }
+    toast('Export ready ✓');
+  } catch (e) {
+    console.error(e);
+    toast(`Export failed: ${e.message}`, true);
+  }
+}
+
+async function openInSlicer(which = 'auto') {
+  if (!mini) return;
+  const only = which === 'stand' ? 'stand' : printsSeparately() ? 'figure' : 'all';
+  const btn = $(only === 'stand' ? '#btn-open-slicer-stand' : '#btn-open-slicer');
+  btn.disabled = true;
+  try {
+    const { bytes, minis } = await build3mfBytes('3mf', only);
+    const name = `${exportName(minis)}${only === 'all' ? '' : `-${only}`}`;
+    const res = await fetch(`api/open-in-slicer?name=${encodeURIComponent(name)}`, { method: 'POST', body: bytes, headers: { 'Content-Type': 'application/octet-stream' } });
+    const j = await res.json();
+    if (j.ok) toast(only === 'stand' ? 'Opening the stand in Anycubic Slicer Next… (its own print job)'
+      : only === 'figure' ? 'Opening the figure in Anycubic Slicer Next… print the stand as a second job.'
+      : 'Opening in Anycubic Slicer Next… (Kobra 3 Combo, colors on ACE slots)', false, 5000);
+    else toast(`${j.error || 'Could not launch the slicer.'} Saved to ${j.saved || 'exports'}`, true, 7000);
+  } catch (e) {
+    toast(`Could not reach the local server (${e.message}). Is start.bat running?`, true, 6000);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------------------------------------------------------------- helpers
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+function fmt(n, d = 1) { return Number(n).toFixed(d).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1'); }
+
+function surpriseColors() {
+  const pick = (fams) => { const l = FILAMENTS.filter((f) => fams.includes(f.family)); return l[Math.floor(Math.random() * l.length)].id; };
+  const s = sprite();
+  const plan = slotPlan(s, state.maxSlots, defaultThemeId(s));
+  // keep the roles of each slot: dark outline, skin, a main colour, a light accent
+  const skinSlot = plan.assign[s.parts.find((p) => p.role === 'skin')?.id] ?? 1;
+  const slots = plan.slots.map((ref, i) => {
+    if (i === 0) return pick(['Neutral', 'Earth']).replace(/snow-white|bone-white|ash-gray|sand|latte/, 'charcoal');
+    if (i === skinSlot) return pick(['Skin']);
+    return pick(i % 2 ? ['Metal', 'Neutral', 'Warm'] : ['Warm', 'Cool', 'Green']);
+  });
+  setPlan({ slots, assign: plan.assign });
+  applyColors();
+}
+
+// ---------------------------------------------------------------- events
+function bind() {
+  $('#steps').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-step]');
+    if (!b) return;
+    state.step = b.dataset.step;
+    closePopover();
+    renderSteps();
+    writeUrl();
+  });
+  $('#btn-next-step').addEventListener('click', () => {
+    if (state.step === 'mini') state.step = 'colors';
+    else if (state.step === 'colors') state.step = 'print';
+    else return openInSlicer();
+    closePopover();
+    renderSteps();
+    writeUrl();
+  });
+  $('#search').addEventListener('input', (e) => { state.search = e.target.value; renderList(); });
+  $('#filters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    state.filter = b.dataset.f;
+    renderFilters();
+    renderList();
+  });
+  $('#mini-list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-id]');
+    if (b) selectSprite(b.dataset.id);
+  });
+  $('#mini-list').addEventListener('dblclick', (e) => {
+    const b = e.target.closest('[data-id]');
+    if (b) { state.step = 'colors'; renderSteps(); }
+  });
+  $('#prev-mini').addEventListener('click', () => cycleSprite(-1));
+  $('#next-mini').addEventListener('click', () => cycleSprite(1));
+
+  $('#themes').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-theme]');
+    if (!b) return;
+    setPlan(slotPlan(sprite(), state.maxSlots, b.dataset.theme), { themeId: b.dataset.theme });
+    applyColors();
+  });
+  $('#slotbar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-slot]');
+    if (b) openSlotPopover(+b.dataset.slot);
+  });
+  $('#parts').addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-chip]');
+    const row = e.target.closest('[data-part]');
+    if (!row) return;
+    if (chip) { assignPart(row.dataset.part, +chip.dataset.chip); if (popMode === 'part' && popPart === row.dataset.part) openPopover(row.dataset.part); return; }
+    openPopover(row.dataset.part);
+  });
+  $('#parts').addEventListener('mouseover', (e) => {
+    const b = e.target.closest('[data-part]');
+    renderArtHighlight(b?.dataset.part);
+  });
+  $('#parts').addEventListener('mouseleave', () => renderArtHighlight(null));
+  $('#btn-reset-colors').addEventListener('click', () => {
+    const s = sprite();
+    setPlan(slotPlan(s, state.maxSlots, defaultThemeId(s)), { themeId: defaultThemeId(s) });
+    applyColors();
+    toast('Back to the original colors');
+  });
+  $('#btn-random-colors').addEventListener('click', surpriseColors);
+  $('#btn-save-design').addEventListener('click', () => {
+    $('#save-design-row').classList.toggle('hidden');
+    $('#design-name').value = `${sprite().name.split(' ').pop()} design ${state.designs.filter((d) => d.spriteId === state.spriteId).length + 1}`;
+    $('#design-name').select();
+  });
+  const saveDesign = async () => {
+    const name = $('#design-name').value.trim() || 'My design';
+    const body = { spriteId: state.spriteId, name, slots: state.slotColors, assign: state.assign };
+    const res = await fetch('api/designs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+    if (!res?.ok) { toast('Could not save - is the server running?', true); return; }
+    const d = await res.json();
+    state.designs.push(d);
+    state.designId = d.id;
+    state.themeId = null;
+    $('#save-design-row').classList.add('hidden');
+    renderDesigns();
+    renderThemes();
+    toast(`Saved "${name}"`);
+  };
+  $('#btn-save-design-ok').addEventListener('click', saveDesign);
+  $('#design-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDesign(); if (e.key === 'Escape') $('#save-design-row').classList.add('hidden'); });
+  $('#designs').addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-del-design]');
+    if (del) {
+      e.stopPropagation();
+      await fetch(`api/designs/${del.dataset.delDesign}`, { method: 'DELETE' }).catch(() => null);
+      state.designs = state.designs.filter((d) => d.id !== del.dataset.delDesign);
+      renderDesigns();
+      return;
+    }
+    const row = e.target.closest('[data-design]');
+    if (!row) return;
+    const d = state.designs.find((x) => x.id === row.dataset.design);
+    if (!d) return;
+    setPlan({ slots: d.slots, assign: { ...slotPlan(sprite(), state.maxSlots).assign, ...d.assign } }, { designId: d.id });
+    applyColors();
+  });
+
+  // popover
+  $('#pop-close').addEventListener('click', closePopover);
+  $('#color-pop').addEventListener('click', (e) => {
+    const ps = e.target.closest('[data-pick-slot]');
+    if (ps && popPart) { assignPart(popPart, +ps.dataset.pickSlot); openPopover(popPart); return; }
+    const sw = e.target.closest('[data-color]');
+    if (!sw || popSlot === null) return;
+    setSlotColor(popSlot, sw.dataset.color);
+    fillPopover();
+  });
+  $('#pop-apply-custom').addEventListener('click', () => {
+    if (popSlot === null) return;
+    setSlotColor(popSlot, $('#pop-custom').value);
+    fillPopover();
+  });
+  $('#pop-save-spool').addEventListener('click', () => {
+    const hex = $('#pop-custom').value.toLowerCase();
+    const name = $('#pop-custom-name').value.trim() || `Spool ${hex.toUpperCase()}`;
+    const list = getCustomFilaments().filter((f) => f.hex !== hex);
+    const id = `spool-${hex.slice(1)}`;
+    list.push({ id, name, hex, family: 'Mine' });
+    setCustomFilaments(list);
+    savePrefs();
+    if (popSlot !== null) { setSlotColor(popSlot, id); fillPopover(); }
+    toast(`Saved "${name}" to My spools`);
+  });
+
+  // stage tools
+  $('#t-mirror').addEventListener('click', () => { state.build.mirror = !state.build.mirror; rebuild({ keepCamera: true }); renderArt(); renderTools(); writeUrl(); });
+  $('#t-pick').addEventListener('click', () => { state.pickMode = !state.pickMode; state.paintSlot = null; closePopover(); renderTools(); viewer.onHover(null); });
+  $('#t-undo').addEventListener('click', undo);
+  $('#t-redo').addEventListener('click', redo);
+  $('#t-focus').addEventListener('click', () => { document.body.classList.toggle('focus'); $('#t-focus').classList.toggle('on'); });
+  $('#t-center').addEventListener('click', () => viewer.frame());
+  $('#t-table').addEventListener('click', () => { state.table = !state.table; renderTools(); savePrefs(); });
+  $('#t-die').addEventListener('click', () => { state.die = !state.die; renderTools(); savePrefs(); });
+  $('#t-spin').addEventListener('click', () => { state.spin = !state.spin; renderTools(); });
+  $('#t-torch').addEventListener('click', () => { state.torch = !state.torch; viewer.setTorch(state.torch); $('#t-torch').classList.toggle('on', state.torch); });
+  $('#t-explode').addEventListener('click', () => { state.explode = !state.explode; viewer.setExplode(state.explode ? (state.separate ? 14 : 8) : 0); renderTools(); });
+  $('#viewdots').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) { state.spin = false; renderTools(); viewer.view(b.dataset.view); } });
+  $('#art-card').addEventListener('click', (e) => {
+    const fig = e.target.closest('figure');
+    if (!fig) return;
+    state.spin = false;
+    renderTools();
+    viewer.view(fig.querySelector('#art-back') ? 'back' : 'front');
+  });
+
+  // print panel
+  $('#size-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    state.build.size = b.dataset.v;
+    rebuild();
+    renderPrintPanel();
+    writeUrl();
+  });
+  $('#scale').addEventListener('input', (e) => { state.build.scalePct = +e.target.value; $('#scale-out').textContent = `${state.build.scalePct}%`; rebuildSoon(); });
+  $('#base-style').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; state.base.style = b.dataset.v; changed(); });
+  $('#print-mode').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; state.separate = b.dataset.v === 'separate'; if (state.separate) state.explode = true; changed(); renderTools(); writeUrl(); });
+  $('#magnet').addEventListener('change', (e) => { state.base.magnet = e.target.checked; changed(); });
+  $('#magnet-d').addEventListener('change', (e) => { state.base.magnetDiameter = Math.max(2, Math.min(20, +e.target.value || 8.3)); changed(); });
+  $('#magnet-h').addEventListener('change', (e) => { state.base.magnetDepth = Math.max(0.6, Math.min(6, +e.target.value || 3.2)); changed(); });
+  $$('#magnet-mode button').forEach((b) => b.addEventListener('click', () => { state.base.magnetMode = b.dataset.v; changed(); }));
+  $('#core').addEventListener('input', (e) => { state.build.coreVoxels = +e.target.value; changed(true); });
+  $('#relief').addEventListener('input', (e) => { state.build.reliefVoxels = +e.target.value; changed(true); });
+  $('#color-depth').addEventListener('input', (e) => { state.build.colorDepth = +e.target.value; changed(true); });
+  $('#outline-mode').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; state.build.outlineMode = b.dataset.v; changed(true); });
+  $('#lifts').addEventListener('change', (e) => { state.build.lifts = e.target.checked; changed(true); });
+  $('#lay-flat').addEventListener('change', (e) => { state.layFlat = e.target.checked; changed(true); });
+  $('#back-mode').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    const raised = b.dataset.v === 'raised';
+    state.build.backReliefVoxels = raised ? 1 : 0;
+    state.build.backLifts = raised;
+    changed(true);
+  });
+  $('#clearance').addEventListener('input', (e) => { state.base.clearance = +e.target.value; changed(true); });
+  $('#slots-count').addEventListener('change', (e) => {
+    state.maxSlots = +e.target.value;
+    setPlan({ slots: state.slotColors, assign: state.assign }, { record: false, themeId: state.themeId });
+    savePrefs();
+    applyColors();
+  });
+  $('#btn-queue-add').addEventListener('click', () => {
+    state.queue.push({ spriteId: state.spriteId, colors: { ...state.colors }, slots: [...state.slotColors], assign: { ...state.assign }, build: { ...state.build }, base: { ...state.base }, separate: state.separate, layFlat: state.layFlat });
+    state.exportPlate = true;
+    savePrefs();
+    renderPrintPanel();
+    toast(`${sprite().name} added to the plate (${state.queue.length})`);
+  });
+  $('#queue').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del]');
+    const load = e.target.closest('[data-load]');
+    if (del) { state.queue.splice(+del.dataset.del, 1); if (!state.queue.length) state.exportPlate = false; savePrefs(); renderQueue(); renderPrintPanel(); }
+    if (load) {
+      const q = state.queue[+load.dataset.load];
+      Object.assign(state.build, q.build);
+      Object.assign(state.base, q.base);
+      state.separate = q.separate;
+      selectSprite(q.spriteId, { plan: q.slots ? { slots: q.slots, assign: q.assign } : null, keepSize: true });
+    }
+  });
+  $('#export-plate').addEventListener('change', (e) => { state.exportPlate = e.target.checked; renderSlots(); renderPrintPanel(); });
+  $$('[data-export]').forEach((b) => b.addEventListener('click', () => doExport(b.dataset.export)));
+  $('#btn-open-slicer').addEventListener('click', () => openInSlicer());
+  $('#btn-open-slicer-stand').addEventListener('click', () => openInSlicer('stand'));
+  $('#btn-open-folder').addEventListener('click', () => fetch('api/open-folder', { method: 'POST' }).then(() => toast('Opened the exports folder')).catch(() => toast('Server not reachable', true)));
+
+  $('#btn-share').addEventListener('click', async () => {
+    writeUrl();
+    try { await navigator.clipboard.writeText(location.href); toast('Link copied - it rebuilds this exact mini'); } catch { toast(location.href); }
+  });
+  $('#btn-workshop').addEventListener('click', () => openWorkshop(sprite()));
+  $('#btn-new-sprite').addEventListener('click', () => openWorkshop(null));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select') || !$('#workshop').classList.contains('hidden')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+    else if (e.key === 'Escape') { closePopover(); if (state.pickMode) { state.pickMode = false; state.paintSlot = null; renderTools(); } document.body.classList.remove('focus'); $('#t-focus').classList.remove('on'); }
+    else if (e.key === 'ArrowRight' && state.step === 'mini') cycleSprite(1);
+    else if (e.key === 'ArrowLeft' && state.step === 'mini') cycleSprite(-1);
+    else if (e.key.toLowerCase() === 'f') $('#t-focus').click();
+  });
+}
+
+function renderArtHighlight(partId) {
+  const s = sprite();
+  if (!s) return;
+  const hl = partId && partId !== 'base' ? partId : state.selectedPart !== 'base' ? state.selectedPart : null;
+  drawSprite($('#art-front'), s, state.colors, 'front', { scale: 4, mirror: state.build.mirror, highlight: hl });
+  drawSprite($('#art-back'), s, state.colors, 'back', { scale: 4, mirror: state.build.mirror, highlight: hl });
+}
+
+let rebuildTimer;
+function rebuildSoon() {
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(() => { rebuild({ keepCamera: true }); renderPrintPanel(); }, 60);
+}
+function changed(keepCamera = false) {
+  savePrefs();
+  rebuild({ keepCamera });
+  renderPrintPanel();
+  renderParts();
+}
+
+// ---------------------------------------------------------------- workshop
+async function openWorkshop(base) {
+  const { openWorkshop: open } = await import('./editor.js');
+  open({
+    sprite: base,
+    sprites: state.sprites,
+    onSaved: async (saved) => {
+      await loadSprites();
+      selectSprite(saved.id);
+      toast(`Saved "${saved.name}" to your library`);
+    },
+    onDeleted: async () => {
+      await loadSprites();
+      selectSprite(state.sprites[0]?.id);
+    },
+  });
+}
+
+async function loadSprites() {
+  const res = await fetch('api/sprites').catch(() => null);
+  let list = res && res.ok ? await res.json() : null;
+  if (!list) {
+    // Opened without the server: fall back to the bundled index.
+    const idx = await fetch('sprites/index.json').then((r) => r.json()).catch(() => []);
+    list = await Promise.all(idx.map((f) => fetch(`sprites/base/${f}`).then((r) => r.json()).then((s) => ({ ...s, source: 'base' }))));
+  }
+  const order = ['Human', 'Elf', 'Dwarf', 'Halfling'];
+  list.sort((a, b) => (a.source === 'custom') - (b.source === 'custom') || (order.indexOf(a.race) + 1 || 99) - (order.indexOf(b.race) + 1 || 99) || (a.order ?? 50) - (b.order ?? 50) || a.name.localeCompare(b.name));
+  state.sprites = list;
+}
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  const logo = $('#logo-mango');
+  if (logo) {
+    const img = new Image();
+    img.onload = () => logo.getContext('2d').drawImage(img, 0, 0, 16, 16);
+    img.src = 'favicon.svg';
+  }
+  loadPrefs();
+  bind();
+  await loadSprites();
+  state.designs = await fetch('api/designs').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const q = readUrl();
+  const s = state.sprites.find((x) => x.id === q.model) || state.sprites[0];
+  if (!s) { toast('No sprites found', true); return; }
+  let plan = null;
+  if (q.model === s.id && q.slots) {
+    const def = slotPlan(s, state.maxSlots, defaultThemeId(s));
+    const slots = q.slots.split(',').filter(Boolean);
+    const assign = { ...def.assign };
+    if (q.a) [...s.parts.map((p) => p.id), BASE_KEY].forEach((k, i) => { if (q.a[i] !== undefined) assign[k] = parseInt(q.a[i], 36); });
+    plan = { slots, assign };
+  }
+  if (['mini', 'colors', 'print'].includes(q.step)) state.step = q.step;
+  if (q.separate === '1') state.separate = true;
+  selectSprite(s.id, { plan });
+  if (q.size && sizeById(q.size).id === q.size) { state.build.size = q.size; }
+  if (q.mirror === '1') state.build.mirror = true;
+  if (q.size || q.mirror) { rebuild(); renderAll(); }
+  if (plan) {
+    const match = s.themes?.find((t) => { const p = slotPlan(s, state.maxSlots, t.id); return p.slots.join() === state.slotColors.join() && JSON.stringify(p.assign) === JSON.stringify(state.assign); });
+    state.themeId = match?.id || null;
+  }
+  renderThemes();
+  // Warn early if the slicer can't be found.
+  fetch('api/slicer').then((r) => r.json()).then((j) => {
+    if (!j.found) $('#btn-open-slicer small').textContent = 'Slicer not found - set slicerPath in config.json';
+  }).catch(() => {});
+}
+
+boot();
