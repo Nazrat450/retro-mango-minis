@@ -353,6 +353,10 @@ select { width: 100%; padding: 8px 10px; background: var(--bg2); border: 1px sol
 .ws-tool { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); font-size: 12.5px; font-weight: 600; }
 .ws-tool.on { background: var(--mango); color: var(--mango-ink); border-color: var(--mango); }
 .ws-canvas-wrap { flex: 1; overflow: auto; display: grid; place-items: center; padding: 20px; }
+.ws-brush { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; font-weight: 600; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-brush:empty { display: none; }
+.ws-brush i { width: 18px; height: 18px; border-radius: 5px; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.ws-canvas-wrap canvas.picking { cursor: copy; }
 .ws-canvas-wrap canvas { image-rendering: pixelated; cursor: crosshair; box-shadow: 0 0 0 1px var(--line2), 0 20px 50px rgba(0, 0, 0, 0.4); }
 .ws-status { padding: 6px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); display: flex; gap: 16px; }
 .ws-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }

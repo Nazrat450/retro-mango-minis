@@ -336,7 +336,8 @@ class Workshop {
             <button class="ws-tool" data-tool="eraser" title="Eraser (E)">⌫ Erase</button>
             <button class="ws-tool" data-tool="fill" title="Fill (G)">Fill</button>
             <button class="ws-tool" data-tool="line" title="Line (L)">╱ Line</button>
-            <button class="ws-tool" data-tool="picker" title="Pick part (I)">Pick</button>
+            <button class="ws-tool" data-tool="picker" title="Eyedropper (I): click a pixel to paint with its colour. Alt+click works with any tool">◉ Eyedropper</button>
+            <span class="ws-brush" id="ws-brush" title="The colour you are painting with"></span>
             <span class="sep"></span>
             <button class="ws-tool" id="ws-mirror" title="Mirror drawing left/right (M)">⇋ Mirror draw</button>
             <button class="ws-tool" id="ws-onion" title="Ghost the other side (O)">Ghost</button>
@@ -383,8 +384,19 @@ class Workshop {
     this.draw();
   }
 
+  setTool(tool) {
+    // remember the drawing tool so the eyedropper can hand back to it
+    if (this.tool !== 'picker' && this.tool !== 'eraser') this.lastTool = this.tool;
+    this.tool = tool;
+    this.renderToolbar();
+  }
+
   renderToolbar() {
     this.root.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.tool));
+    if (this.canvas) this.canvas.classList.toggle('picking', this.tool === 'picker');
+    const bp = this.partByKey(this.part);
+    const brush = $('#ws-brush', this.root);
+    if (brush) brush.innerHTML = bp ? `<i style="background:${this.shownHex(bp)}"></i>${esc(bp.label || bp.id)}` : '';
     this.root.querySelectorAll('#ws-side button').forEach((b) => b.classList.toggle('active', b.dataset.v === this.side));
     $('#ws-mirror', this.root).classList.toggle('on', this.mirrorDraw);
     $('#ws-onion', this.root).classList.toggle('on', this.onion);
@@ -444,7 +456,7 @@ class Workshop {
     $('#ws-w', r).onchange = resize;
     $('#ws-h', r).onchange = resize;
     $('#ws-side', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { this.side = b.dataset.v; this.renderToolbar(); this.draw(); } };
-    r.querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => { this.tool = b.dataset.tool; this.renderToolbar(); }));
+    r.querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => { this.setTool(b.dataset.tool); }));
     $('#ws-mirror', r).onclick = () => { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); };
     $('#ws-onion', r).onclick = () => { this.onion = !this.onion; this.renderToolbar(); this.draw(); };
     $('#ws-gridbtn', r).onclick = () => { this.grid = !this.grid; this.renderToolbar(); this.draw(); };
@@ -506,11 +518,23 @@ class Workshop {
       const rect = this.canvas.getBoundingClientRect();
       return [Math.floor((e.clientX - rect.left) / this.zoom), Math.floor((e.clientY - rect.top) / this.zoom)];
     };
+    // eyedropper: take the colour under the cursor (on an empty pixel with Ghost on, from the other side behind it)
+    const pick = (x, y) => {
+      let k = this.grids[this.side][y][x];
+      if (k === '.' && this.onion) k = this.grids[this.side === 'front' ? 'back' : 'front'][y][this.w - 1 - x];
+      if (k === '.') return false;
+      this.part = k;
+      if (this.tool === 'picker') this.tool = this.lastTool || 'pencil';
+      this.renderParts();
+      this.renderToolbar();
+      return true;
+    };
     this.canvas.onpointerdown = (e) => {
       const [x, y] = cell(e);
       if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+      // Alt+click or middle click picks with any tool; the Eyedropper tool picks on a normal click
+      if (e.altKey || e.button === 1 || this.tool === 'picker') { e.preventDefault(); pick(x, y); return; }
       const erase = e.button === 2 || this.tool === 'eraser';
-      if (this.tool === 'picker') { const k = this.grids[this.side][y][x]; if (k !== '.') { this.part = k; this.tool = 'pencil'; this.renderParts(); this.renderToolbar(); } return; }
       this.snapshot();
       if (this.tool === 'fill') { this.fill(x, y, erase ? '.' : this.part); this.refresh(); return; }
       painting = true;
@@ -827,7 +851,7 @@ class Workshop {
     if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); this.redo(); return; }
     if (e.key === 'Escape') { this.close(); return; }
     const tools = { b: 'pencil', e: 'eraser', g: 'fill', l: 'line', i: 'picker' };
-    if (tools[k]) { this.tool = tools[k]; this.renderToolbar(); }
+    if (tools[k]) this.setTool(tools[k]);
     if (k === 'm') { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); }
     if (k === 'o') { this.onion = !this.onion; this.renderToolbar(); this.draw(); }
     if (k === 'tab') { e.preventDefault(); this.side = this.side === 'front' ? 'back' : 'front'; this.renderToolbar(); this.draw(); }
