@@ -79,6 +79,10 @@ class Workshop {
     this.sel = null;           // selection box {x0, y0, x1, y1} (inclusive)
     this.float = null;         // a lifted copy being dragged {x, y, w, h, px: [[dx, dy, key]]}
     this.clip = null;          // Ctrl+C buffer
+    this.brush = 1;            // brush size in pixels (1-3)
+    this.shapeFill = false;    // shapes: outline or filled
+    this.shape = null;         // a live shape {kind, x0, y0, x1, y1} that can still be moved and resized
+    this.shadeDir = -1;        // shading brush: -1 darker, +1 lighter
     this.onion = true;
     this.grid = true;
     this.undoStack = [];
@@ -371,6 +375,9 @@ class Workshop {
               <button class="ws-tool icon" data-tool="eraser" title="Eraser (E) - right-click also erases" aria-label="Eraser">${ico('eraser')}</button>
               <button class="ws-tool icon" data-tool="fill" title="Fill (G)" aria-label="Fill">${ico('paint-bucket')}</button>
               <button class="ws-tool icon" data-tool="line" title="Line (L)" aria-label="Line">${ico('slash')}</button>
+              <button class="ws-tool icon" data-tool="rect" title="Rectangle (R) - drag to draw, Shift for a square; drag the handles to resize" aria-label="Rectangle">${ico('square')}</button>
+              <button class="ws-tool icon" data-tool="ellipse" title="Ellipse (C) - drag to draw, Shift for a circle; drag the handles to resize" aria-label="Ellipse">${ico('circle')}</button>
+              <button class="ws-tool icon" data-tool="shade" title="Shade (H) - paint the next darker or lighter colour this sprite uses" aria-label="Shade">${ico('sun-dim')}</button>
               <button class="ws-tool icon" data-tool="picker" title="Eyedropper (I) - Alt+click picks with any tool" aria-label="Eyedropper">${ico('pipette')}</button>
               <button class="ws-tool icon" data-tool="select" title="Select (S) - drag a box, then drag inside it to move a copy" aria-label="Select">${ico('square-dashed')}</button>
             </div>
@@ -379,6 +386,18 @@ class Workshop {
               <button class="ws-tool icon-text" id="ws-copy" title="Copy (Ctrl+C)">${ico('copy')}<span>Copy</span></button>
               <button class="ws-tool icon-text" id="ws-paste" title="Paste (Ctrl+V), also onto the other side">${ico('clipboard-paste')}<span>Paste</span></button>
               <button class="ws-tool icon-text" id="ws-drop" title="Put the copy down (Enter)">${ico('check')}<span>Drop</span></button>
+            </span>
+            <span class="ws-opts" id="ws-opts">
+              <span class="seg small ws-size" id="ws-size" title="Brush size">
+                <button data-size="1" title="1 px brush">1</button><button data-size="2" title="2 px brush">2</button><button data-size="3" title="3 px brush">3</button>
+              </span>
+              <span class="seg small ws-shapefill hidden" id="ws-shapefill" title="Shape style">
+                <button data-fill="0" title="Outline only">${ico('square')}Outline</button><button data-fill="1" title="Filled shape">${ico('square', 'filled')}Filled</button>
+              </span>
+              <span class="seg small ws-shadedir hidden" id="ws-shadedir" title="Shading direction">
+                <button data-shade="-1" title="Darker (one shade down)">${ico('moon')}Darker</button><button data-shade="1" title="Lighter (one shade up)">${ico('sun')}Lighter</button>
+              </span>
+              <button class="ws-tool icon-text hidden" id="ws-shape-ok" title="Place the shape (Enter)">${ico('check')}<span>Place</span></button>
             </span>
             <span class="ws-brush" id="ws-brush" title="The colour you are painting with"></span>
             <span class="ws-depthbar hidden" id="ws-depthbar" role="group" aria-label="Depth brush">
@@ -449,6 +468,7 @@ class Workshop {
 
   setTool(tool) {
     if (tool !== 'select') { this.commitFloat(); this.sel = null; }
+    if (tool !== this.tool) this.commitShape();
     // remember the drawing tool so the eyedropper can hand back to it
     if (this.tool !== 'picker' && this.tool !== 'eraser') this.lastTool = this.tool;
     this.tool = tool;
@@ -460,6 +480,14 @@ class Workshop {
     if (this.canvas) this.canvas.classList.toggle('picking', this.tool === 'picker');
     if (this.canvas) this.canvas.classList.toggle('placing', this.settingAxis);
     $('#ws-selbar', this.root)?.classList.toggle('hidden', this.tool !== 'select' || this.mode === 'depth');
+    const shapeTool = this.tool === 'rect' || this.tool === 'ellipse';
+    $('#ws-size', this.root)?.classList.toggle('hidden', !['pencil', 'eraser', 'line', 'shade'].includes(this.tool) && !(shapeTool && !this.shapeFill));
+    $('#ws-shapefill', this.root)?.classList.toggle('hidden', !shapeTool);
+    $('#ws-shadedir', this.root)?.classList.toggle('hidden', this.tool !== 'shade');
+    $('#ws-shape-ok', this.root)?.classList.toggle('hidden', !this.shape);
+    this.root.querySelectorAll('[data-size]').forEach((b) => b.classList.toggle('active', +b.dataset.size === this.brush));
+    this.root.querySelectorAll('[data-fill]').forEach((b) => b.classList.toggle('active', (b.dataset.fill === '1') === this.shapeFill));
+    this.root.querySelectorAll('[data-shade]').forEach((b) => b.classList.toggle('active', +b.dataset.shade === this.shadeDir));
     this.root.querySelectorAll('#ws-mode [data-v]').forEach((b) => b.classList.toggle('active', b.dataset.v === this.mode));
     $('#ws-depthbar', this.root)?.classList.toggle('hidden', this.mode !== 'depth');
     $('#ws-brush', this.root)?.classList.toggle('hidden', this.mode === 'depth');
@@ -527,12 +555,16 @@ class Workshop {
     const resize = () => this.resize(+$('#ws-w', r).value, +$('#ws-h', r).value);
     $('#ws-w', r).onchange = resize;
     $('#ws-h', r).onchange = resize;
-    $('#ws-side', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { this.commitFloat(); this.sel = null; this.side = b.dataset.v; this.renderToolbar(); this.draw(); } };
+    $('#ws-side', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { this.commitShape(); this.commitFloat(); this.sel = null; this.side = b.dataset.v; this.renderToolbar(); this.draw(); } };
     r.querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => { this.setTool(b.dataset.tool); }));
     $('#ws-mirror', r).onclick = () => { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); this.draw(); };
     $('#ws-axis', r).onclick = () => { this.settingAxis = !this.settingAxis; this.renderToolbar(); this.draw(); if (this.settingAxis) noteToast('Click the canvas where the mirror line should go'); };
     $('#ws-axis', r).oncontextmenu = (e) => { e.preventDefault(); this.mirrorAxis = null; this.settingAxis = false; this.renderToolbar(); this.draw(); noteToast('Mirror line back in the centre'); };
     $('#ws-flip', r).onclick = () => this.flipSel();
+    $('#ws-size', r).onclick = (e) => { const b = e.target.closest('[data-size]'); if (b) { this.brush = +b.dataset.size; this.renderToolbar(); this.draw(); } };
+    $('#ws-shapefill', r).onclick = (e) => { const b = e.target.closest('[data-fill]'); if (b) { this.shapeFill = b.dataset.fill === '1'; this.renderToolbar(); this.draw(); } };
+    $('#ws-shadedir', r).onclick = (e) => { const b = e.target.closest('[data-shade]'); if (b) { this.shadeDir = +b.dataset.shade; this.renderToolbar(); } };
+    $('#ws-shape-ok', r).onclick = () => this.commitShape();
     $('#ws-mode', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) this.setMode(b.dataset.v); };
     $('#ws-depthbar', r).onclick = (e) => {
       const b = e.target.closest('[data-depth]');
@@ -627,7 +659,7 @@ class Workshop {
       this.renderToolbar();
       return true;
     };
-    let selecting = null, dragging = null;
+    let selecting = null, dragging = null, shaping = null;
     this.canvas.onpointerdown = (e) => {
       const [x, y] = cell(e);
       // place the mirror line (after Set mirror line, or Shift+click): on a column or between two
@@ -637,6 +669,25 @@ class Workshop {
         this.mirrorAxis = Math.max(0, Math.min(this.w - 1, Math.round(fx * 2) / 2 - 0.5));
         this.settingAxis = false;
         this.mirrorDraw = true;
+        this.renderToolbar();
+        this.draw();
+        return;
+      }
+      if (this.tool === 'rect' || this.tool === 'ellipse') {
+        this.canvas.setPointerCapture(e.pointerId);
+        const rect = this.canvas.getBoundingClientRect();
+        const fx = (e.clientX - rect.left) / this.zoom, fy = (e.clientY - rect.top) / this.zoom;
+        if (this.shape) {
+          const tol = Math.max(0.6, 8 / this.zoom);
+          const hd = this.shapeHandles().find((q) => Math.abs(q.x - fx) <= tol && Math.abs(q.y - fy) <= tol);
+          const b = this.shapeBox();
+          if (hd) { this.shape = { ...this.shape, ...b }; shaping = { mode: 'resize', i: hd.i, j: hd.j }; return; }
+          if (fx >= b.x0 && fx <= b.x1 + 1 && fy >= b.y0 && fy <= b.y1 + 1) { shaping = { mode: 'move', ox: x, oy: y, start: { ...b } }; return; }
+          this.commitShape();
+        }
+        const cx = Math.max(0, Math.min(this.w - 1, x)), cy = Math.max(0, Math.min(this.h - 1, y));
+        this.shape = { kind: this.tool, x0: cx, y0: cy, x1: cx, y1: cy, ch: e.button === 2 || this.tool === 'eraser' ? '.' : this.part };
+        shaping = { mode: 'draw', sx: cx, sy: cy };
         this.renderToolbar();
         this.draw();
         return;
@@ -661,6 +712,7 @@ class Workshop {
       this.snapshot();
       if (this.tool === 'fill') { this.fill(x, y, erase ? '.' : this.part); this.refresh(); return; }
       painting = true;
+      this._shaded = new Set();
       start = [x, y];
       before = this.layer().map((row) => row.slice());
       this.canvas.setPointerCapture(e.pointerId);
@@ -671,6 +723,30 @@ class Workshop {
     this.canvas.onpointermove = (e) => {
       const [x, y] = cell(e);
       $('#ws-pos', r).textContent = x >= 0 && y >= 0 && x < this.w && y < this.h ? `x ${x}  y ${y}  ${this.partByKey(this.grids[this.side][y][x])?.label || 'empty'}` : '–';
+      if (shaping && this.shape) {
+        const cx = Math.max(0, Math.min(this.w - 1, x)), cy = Math.max(0, Math.min(this.h - 1, y));
+        const sh = this.shape;
+        if (shaping.mode === 'draw') {
+          let ex = cx, ey = cy;
+          if (e.shiftKey) {                                  // perfect square / circle
+            const d = Math.max(Math.abs(ex - shaping.sx), Math.abs(ey - shaping.sy));
+            ex = shaping.sx + Math.sign(ex - shaping.sx || 1) * d;
+            ey = shaping.sy + Math.sign(ey - shaping.sy || 1) * d;
+          }
+          Object.assign(sh, { x0: shaping.sx, y0: shaping.sy, x1: ex, y1: ey });
+        } else if (shaping.mode === 'move') {
+          const b = shaping.start, w = b.x1 - b.x0, h = b.y1 - b.y0;
+          const nx = Math.max(-w, Math.min(this.w - 1, b.x0 + x - shaping.ox)), ny = Math.max(-h, Math.min(this.h - 1, b.y0 + y - shaping.oy));
+          Object.assign(sh, { x0: nx, y0: ny, x1: nx + w, y1: ny + h });
+        } else {
+          if (shaping.i === 0) sh.x0 = Math.min(cx, sh.x1);
+          if (shaping.i === 2) sh.x1 = Math.max(cx, sh.x0);
+          if (shaping.j === 0) sh.y0 = Math.min(cy, sh.y1);
+          if (shaping.j === 2) sh.y1 = Math.max(cy, sh.y0);
+        }
+        this.draw();
+        return;
+      }
       if (selecting) {
         const cx = Math.max(0, Math.min(this.w - 1, x)), cy = Math.max(0, Math.min(this.h - 1, y));
         this.sel = { x0: Math.min(selecting[0], cx), y0: Math.min(selecting[1], cy), x1: Math.max(selecting[0], cx), y1: Math.max(selecting[1], cy) };
@@ -696,6 +772,7 @@ class Workshop {
       this.draw();
     };
     this.canvas.onpointerup = () => {
+      shaping = null;
       selecting = null;
       dragging = null;
       if (painting) { painting = false; this._last = null; this.refresh(); }
@@ -754,6 +831,48 @@ class Workshop {
     this.draw();
   }
 
+  // ---- shapes: drawn by dragging, then moved / resized with handles until placed
+  shapeBox(sh = this.shape) {
+    return { x0: Math.min(sh.x0, sh.x1), y0: Math.min(sh.y0, sh.y1), x1: Math.max(sh.x0, sh.x1), y1: Math.max(sh.y0, sh.y1) };
+  }
+  shapePixels(sh = this.shape) {
+    const b = this.shapeBox(sh), out = [];
+    const W = b.x1 - b.x0 + 1, H = b.y1 - b.y0 + 1, t = Math.max(1, this.brush | 0);
+    const inside = (x, y) => {
+      if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
+      if (sh.kind === 'rect') return true;
+      const cx = (b.x0 + b.x1 + 1) / 2, cy = (b.y0 + b.y1 + 1) / 2, rx = W / 2, ry = H / 2;
+      return ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1.0001;
+    };
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+      if (!inside(x, y)) continue;
+      if (this.shapeFill) { out.push([x, y]); continue; }
+      // outline: within `t` pixels of the edge
+      let edge = false;
+      for (let d = 1; d <= t && !edge; d++) edge = !inside(x + d, y) || !inside(x - d, y) || !inside(x, y + d) || !inside(x, y - d);
+      if (edge) out.push([x, y]);
+    }
+    return out;
+  }
+  shapeHandles() {
+    const b = this.shapeBox();
+    const xs = [b.x0, (b.x0 + b.x1 + 1) / 2, b.x1 + 1], ys = [b.y0, (b.y0 + b.y1 + 1) / 2, b.y1 + 1];
+    const out = [];
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (i !== 1 || j !== 1) out.push({ i, j, x: xs[i], y: ys[j] });
+    return out;
+  }
+  commitShape() {
+    if (!this.shape) return;
+    this.snapshot();
+    const saved = this.brush;
+    this.brush = 1;                                   // the outline thickness is already in the pixels
+    for (const [x, y] of this.shapePixels()) this.paintPx(x, y, this.shape.ch);
+    this.brush = saved;
+    this.shape = null;
+    this.renderToolbar();
+    this.refresh();
+  }
+
   // the mirrored column for mirror draw (around the mirror line)
   mirrorX(x) {
     const axis = this.mirrorAxis ?? (this.w - 1) / 2;
@@ -761,7 +880,40 @@ class Workshop {
   }
   // the layer the brush writes to: the art, or the depth map in depth mode
   layer() { return this.mode === 'depth' ? this.grids[`${this.side}Lift`] : this.grids[this.side]; }
+  // paint with the current brush size (a square of brush x brush pixels)
   paintAt(x, y, ch) {
+    const n = this.brush | 0 || 1;
+    if (n === 1) return this.paintPx(x, y, ch);
+    const o = Math.floor((n - 1) / 2);
+    for (let dy = 0; dy < n; dy++) for (let dx = 0; dx < n; dx++) this.paintPx(x - o + dx, y - o + dy, ch);
+  }
+  // the next darker / lighter colour that this sprite already uses (for the shading brush)
+  shadeKey(k) {
+    if (k === '.') return k;
+    const lum = (p) => lab(this.shownHex(p))[0];
+    const cur = this.partByKey(k);
+    if (!cur) return k;
+    const L = lum(cur);
+    const used = new Set();
+    for (const side of ['front', 'back']) for (const row of this.grids[side]) for (const c of row) used.add(c);
+    let best = null;
+    for (const p of this.s.parts) {
+      if (p.key === k || !used.has(p.key)) continue;
+      const d = (lum(p) - L) * this.shadeDir;
+      if (d > 1 && (!best || d < best.d)) best = { d, key: p.key };
+    }
+    return best ? best.key : k;
+  }
+  paintPx(x, y, ch) {
+    if (this.tool === 'shade' && this.mode !== 'depth' && ch !== '.') {
+      if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+      const g = this.grids[this.side];
+      if (this._shaded?.has(y * this.w + x)) return;      // once per stroke, so dragging doesn't run to black
+      this._shaded?.add(y * this.w + x);
+      g[y][x] = this.shadeKey(g[y][x]);
+      if (this.mirrorDraw) { const mx = this.mirrorX(x); if (mx >= 0 && mx < this.w && !this._shaded?.has(y * this.w + mx)) { this._shaded?.add(y * this.w + mx); g[y][mx] = this.shadeKey(g[y][mx]); } }
+      return;
+    }
     if (this.mode === 'depth') {
       if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
       const art = this.grids[this.side], d = this.layer(), v = ch === '.' ? '.' : this.depth;
@@ -994,6 +1146,27 @@ class Workshop {
         }
       }
     }
+    // a live shape: its pixels, its box and 8 handles
+    if (this.shape) {
+      g.fillStyle = this.mode === 'depth' ? 'rgba(255,176,46,0.7)' : (hexOf.get(this.shape.ch) || '#ff00ff');
+      for (const [x, y] of this.shapePixels()) g.fillRect(x * z, y * z, z, z);
+      const b = this.shapeBox();
+      g.save();
+      g.setLineDash([4, 3]);
+      g.strokeStyle = '#3dd6b5';
+      g.lineWidth = 1.5;
+      g.strokeRect(b.x0 * z + 0.5, b.y0 * z + 0.5, (b.x1 - b.x0 + 1) * z - 1, (b.y1 - b.y0 + 1) * z - 1);
+      g.setLineDash([]);
+      const hs = Math.max(7, Math.min(12, z * 0.7));
+      for (const hd of this.shapeHandles()) {
+        g.fillStyle = '#0c1318';
+        g.fillRect(hd.x * z - hs / 2, hd.y * z - hs / 2, hs, hs);
+        g.strokeStyle = '#3dd6b5';
+        g.lineWidth = 2;
+        g.strokeRect(hd.x * z - hs / 2, hd.y * z - hs / 2, hs, hs);
+      }
+      g.restore();
+    }
     // the lifted copy, the selection box and the mirror line
     if (this.float) {
       for (const [dx, dy, k] of this.float.px) {
@@ -1118,10 +1291,12 @@ class Workshop {
     if (e.key === 'Escape') {
       // Esc first drops a pending mirror-line click, then the selection; only then closes the workshop
       if (this.settingAxis) { this.settingAxis = false; this.renderToolbar(); this.draw(); return; }
+      if (this.shape) { this.shape = null; this.renderToolbar(); this.draw(); return; }
       if (this.float || this.sel) { this.clearSel(); return; }
       this.close();
       return;
     }
+    if (e.key === 'Enter' && this.shape) { e.preventDefault(); this.commitShape(); return; }
     if (e.key === 'Enter' && this.float) { e.preventDefault(); this.commitFloat(); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel && !this.float) {
       e.preventDefault();
@@ -1132,8 +1307,9 @@ class Workshop {
       return;
     }
     if (k === 'h' && (this.float || this.sel)) { this.flipSel(); return; }
+    if (k === '[' || k === ']') { this.brush = Math.max(1, Math.min(3, this.brush + (k === ']' ? 1 : -1))); this.renderToolbar(); this.draw(); return; }
     if (e.ctrlKey || e.metaKey) return;
-    const tools = { b: 'pencil', e: 'eraser', g: 'fill', l: 'line', i: 'picker', s: 'select' };
+    const tools = { b: 'pencil', e: 'eraser', g: 'fill', l: 'line', i: 'picker', s: 'select', r: 'rect', c: 'ellipse', h: 'shade' };
     if (tools[k]) this.setTool(tools[k]);
     if (k === 'm') { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); }
     if (k === 'd' && !this.float && !this.sel) { this.setMode(this.mode === 'depth' ? 'colour' : 'depth'); return; }

@@ -1465,10 +1465,10 @@ function bind() {
     if (photo?.open) return;                         // photo mode has its own keys
     if (!$('#library').classList.contains('hidden')) {
       if (e.key === 'Escape') closeLibrary();
-      else if (e.key === '/' && !e.target.matches('input, textarea, select')) { e.preventDefault(); $('#lib-search').focus(); }
+      else if (e.key === '/' && !e.target?.matches?.('input, textarea, select')) { e.preventDefault(); $('#lib-search').focus(); }
       return;                                        // the library owns the keyboard while open
     }
-    if (e.target.matches('input, textarea, select') || !$('#workshop').classList.contains('hidden')) return;
+    if (e.target?.matches?.('input, textarea, select') || !$('#workshop').classList.contains('hidden')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     else if (e.key === 'Escape') { closePopover(); if (state.pickMode) { state.pickMode = false; state.paintSlot = null; renderTools(); } document.body.classList.remove('focus'); $('#t-focus').classList.remove('on'); }

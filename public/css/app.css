@@ -746,3 +746,12 @@ kbd + kbd { margin-left: 3px; }
 .ws-tool:disabled { opacity: 0.35; cursor: not-allowed; }
 .ws-dims input { padding: 7px 6px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
 .ws-dims input::-webkit-outer-spin-button, .ws-dims input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* workshop brush size, shape and shading options */
+.ws-opts { display: inline-flex; align-items: center; gap: 6px; }
+.ws-opts .seg { margin: 0; }
+.ws-opts .seg.hidden, .ws-opts .hidden { display: none; }
+.ws-size button { min-width: 30px; font-weight: 700; }
+.ws-shapefill button, .ws-shadedir button { display: inline-flex; align-items: center; gap: 6px; }
+.ws-shapefill .ico, .ws-shadedir .ico { width: 14px; height: 14px; }
+.ico.filled { fill: currentColor; }
