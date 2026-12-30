@@ -21,6 +21,7 @@ import { Sky } from '../vendor/jsm/objects/Sky.js';
 import { Reflector } from '../vendor/jsm/objects/Reflector.js';
 import { RoomEnvironment } from '../vendor/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '../vendor/jsm/geometries/RoundedBoxGeometry.js';
+import { ico } from './ui.js';
 import { mergeGeometries } from '../vendor/jsm/utils/BufferGeometryUtils.js';
 
 const M = 22;                 // mm per metre: a 40 mm Medium mini is ~1.8 m tall
@@ -1139,21 +1140,21 @@ export class PhotoMode {
         <div class="photo-title"><h2>Photo Mode</h2><small>Pose minis in a scene and take a picture</small></div>
         <div class="photo-cams seg-group" role="group" aria-label="Camera">
           <span class="seg-label">Camera</span>
-          <button data-cam="hero" title="Wide shot">Wide</button>
-          <button data-cam="low" title="Low hero angle">Low</button>
-          <button data-cam="top" title="Top down">Top</button>
-          <button data-cam="spin" title="Slow orbit on/off">Orbit</button>
+          <button data-cam="hero" title="Wide shot of the whole scene">${ico('scan')}Wide</button>
+          <button data-cam="low" title="Low hero angle, close to the minis">${ico('arrow-down-to-line')}Low</button>
+          <button data-cam="top" title="Looking straight down">${ico('arrow-up-to-line')}Top</button>
+          <button data-cam="spin" title="Slowly circle the scene (click again to stop)">${ico('orbit')}Orbit</button>
         </div>
-        <button class="btn small" id="photo-q" title="Render quality (drops automatically if your device struggles)"></button>
-        <button class="btn mango" id="photo-snap">Take photo</button>
-        <button class="btn" id="photo-close" title="Close (Esc)">Close</button>
+        <button class="btn small icon-text" id="photo-q" title="Render quality: lower it if Photo Mode feels slow (it also drops automatically)"></button>
+        <button class="btn mango icon-text" id="photo-snap" title="Save a PNG of the scene">${ico('camera')}<span>Take photo</span></button>
+        <button class="btn icon-text" id="photo-close" title="Close Photo Mode (Esc)">${ico('x')}<span>Close</span></button>
       </header>
       <nav class="photo-locs" id="photo-locs" aria-label="Location"><span class="seg-label">Scene</span>${LOCATIONS.map((l) => `<button class="chip" data-loc="${l.id}">${l.name}</button>`).join('')}</nav>
       <div class="photo-body">
         <aside class="photo-side">
           <div class="search">
-            <span class="search-ico" aria-hidden="true">⌕</span>
-            <input id="photo-search" type="search" placeholder="Find a mini…" autocomplete="off" />
+            ${ico('search', 'search-ico')}
+            <input id="photo-search" type="search" placeholder="Find a mini" autocomplete="off" aria-label="Find a mini" />
           </div>
           <div class="chip-row wrap photo-types" id="photo-types"></div>
           <div class="photo-count" id="photo-count"></div>
@@ -1163,13 +1164,13 @@ export class PhotoMode {
         <div class="photo-stage" id="photo-stage">
           <div class="photo-flash" id="photo-flash"></div>
           <div class="photo-loading" id="photo-loading">Building the set…</div>
-          <div class="photo-help">Drag a mini to move it (it climbs onto tables, crates and rocks) · <b>Q</b>/<b>E</b> rotate · <b>D</b> duplicate · <b>Del</b> remove · drag empty space to orbit</div>
+          <div class="photo-help"><span>Drag a mini to move it; it climbs onto tables and rocks</span><span><kbd>Q</kbd><kbd>E</kbd> turn</span><span><kbd>D</kbd> copy</span><span><kbd>Del</kbd> remove</span><span>Drag empty space to look around</span></div>
           <div class="photo-sel hidden" id="photo-sel">
             <b id="photo-sel-name"></b>
-            <button class="btn small" data-act="left" title="Rotate left (Q)">⟲</button>
-            <button class="btn small" data-act="right" title="Rotate right (E)">⟳</button>
-            <button class="btn small" data-act="dup" title="Duplicate (D)">Copy</button>
-            <button class="btn small" data-act="del" title="Remove (Del)">Remove</button>
+            <button class="btn small icon" data-act="left" title="Turn left (Q)" aria-label="Turn left">${ico('rotate-ccw')}</button>
+            <button class="btn small icon" data-act="right" title="Turn right (E)" aria-label="Turn right">${ico('rotate-cw')}</button>
+            <button class="btn small icon-text" data-act="dup" title="Add another copy of this mini (D)">${ico('copy')}<span>Copy</span></button>
+            <button class="btn small icon-text" data-act="del" title="Take it out of the scene (Del)">${ico('trash-2')}<span>Remove</span></button>
           </div>
         </div>
       </div>`;
@@ -1269,7 +1270,7 @@ export class PhotoMode {
       this.sun.shadow.map = null;
     }
     const b = this.root.querySelector('#photo-q');
-    if (b) b.textContent = ['Quality: Low', 'Quality: Med', 'Quality: High'][q];
+    if (b) b.innerHTML = `${ico('gauge')}<span>Quality: ${['low', 'medium', 'high'][q]}</span>`;
     if (this.kit && this.kit.reflectSize !== [0, 256, 512][q]) this.setLocation(this.locationId, true);   // swap mirror water
     this._perf = { n: 0, sum: 0 };
     this._resize();

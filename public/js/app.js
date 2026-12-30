@@ -6,6 +6,10 @@ import { PhotoMode } from './photo.js';
 import { assembleMini, defaultColors, planFilaments, export3mf, exportStl, exportStlZip, BASE_KEY, slotPlan, fitSlots, colorsFromSlots } from './core/mini.js';
 import { makeZip } from './core/zip.js';
 import { matchPlan, spoolArrangements, TOLERANCES } from './spools.js';
+import { ico, loadIcons, initTooltips } from './ui.js';
+
+loadIcons();
+initTooltips();
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -387,8 +391,8 @@ const plateTick = (id) => {
   if (!spoolMode()) return '';
   const s = state.sprites.find((x) => x.id === id);
   const cyc = s && (!state.spoolMatch || state.spoolPreview || spoolMatchOf(s))
-    ? `<span class="spool-cycle" data-cycle="${id}" role="button" data-n="${(state.spoolVariant[id] || 0) + 1}/${spoolVariants(s)}" title="${esc(cycleTitle(s))}"></span>` : '';
-  return `<span class="plate-tick ${onPlate(id) ? 'on' : ''}" data-plate="${id}" role="button" title="Add to / remove from the print plate"></span>${cyc}`;
+    ? `<span class="spool-cycle" data-cycle="${id}" role="button" data-n="${(state.spoolVariant[id] || 0) + 1}/${spoolVariants(s)}" title="${esc(cycleTitle(s))}">${ico('shuffle')}</span>` : '';
+  return `<span class="plate-tick ${onPlate(id) ? 'on' : ''}" data-plate="${id}" role="button" title="Add to or remove from the print plate">${ico('plus', 'i-off')}${ico('check', 'i-on')}</span>${cyc}`;
 };
 
 function renderSpools() {
@@ -409,23 +413,23 @@ function renderSpools() {
   if (!state.spoolOpen) {
     el.innerHTML = `<button class="spool-head fold-head" data-spool-toggle aria-expanded="false" title="Show My printer">
       <h3>My printer</h3><span class="mini-sw">${state.spools.map((r) => `<i style="background:${resolveColor(r).hex}"></i>`).join('')}</span>
-      ${state.spoolMatch ? '<span class="mode-pill">Match</span>' : ''}${state.spoolPreview ? '<span class="mode-pill">Preview</span>' : ''}<span class="chev-ico">▸</span></button>`;
+      ${state.spoolMatch ? '<span class="mode-pill">Match</span>' : ''}${state.spoolPreview ? '<span class="mode-pill">Preview</span>' : ''}${ico('chevron-right', 'chev-ico')}</button>`;
     return;
   }
   el.innerHTML = `
-    <button class="spool-head fold-head" data-spool-toggle aria-expanded="true" title="Hide My printer"><h3>My printer</h3><span class="hint">the 4 filaments loaded now</span><span class="chev-ico open">▸</span></button>
+    <button class="spool-head fold-head" data-spool-toggle aria-expanded="true" title="Hide My printer">${ico('printer', 'head-ico')}<h3>My printer</h3><span class="hint">the 4 filaments loaded now</span>${ico('chevron-right', 'chev-ico open')}</button>
     <div class="spools">${sw}</div>
     ${picker}
     <div class="spool-modes">
-      <button class="mode-btn ${state.spoolMatch ? 'on' : ''}" data-spool-mode="match">
-        <b>Match my spools</b><small>${state.spoolMatch ? `${matchCount} minis print with these 4` : 'only show minis that use these colours'}</small></button>
-      <button class="mode-btn ${state.spoolPreview ? 'on' : ''}" data-spool-mode="preview">
-        <b>Preview in my spools</b><small>${state.spoolPreview ? 'every mini shown in these 4' : 'recolour every mini with these 4'}</small></button>
+      <button class="mode-btn ${state.spoolMatch ? 'on' : ''}" data-spool-mode="match" title="Only show minis whose colours are close to these 4 spools">
+        <b>${ico('filter')}Match spools</b><small>${state.spoolMatch ? `${matchCount} minis print with these 4` : 'only show minis that use these colours'}</small></button>
+      <button class="mode-btn ${state.spoolPreview ? 'on' : ''}" data-spool-mode="preview" title="Show every mini recoloured with these 4 spools">
+        <b>${ico('eye')}Preview spools</b><small>${state.spoolPreview ? 'every mini shown in these 4' : 'recolour every mini with these 4'}</small></button>
     </div>
     ${state.spoolMatch ? `<div class="seg small tol-seg">${TOLERANCES.map((t) => `<button class="${state.spoolTol === t.id ? 'active' : ''}" data-spool-tol="${t.id}" title="${t.hint}">${t.label}</button>`).join('')}</div>
       <p class="hint">${(TOLERANCES.find((t) => t.id === state.spoolTol) || TOLERANCES[1]).hint}</p>` : ''}
-    ${spoolMode() ? `<div class="cycle-bar"><button class="btn small" data-cycle-all="1" title="Every mini in the list moves to its next colour arrangement (right-click goes back)">⟳ Rearrange all</button><button class="btn small ghost" data-cycle-all="0" title="Every mini back to its best fit">Reset</button></div>` : ''}
-    ${spoolMode() ? `<div class="plate-bar"><span>Tick minis to batch them: <b>${plate}</b> on the plate</span>${plate ? '<button class="btn small" data-goto-print>Print plate</button>' : ''}</div>` : ''}`;
+    ${spoolMode() ? `<div class="cycle-bar"><button class="btn small icon-text" data-cycle-all="1" title="Every mini in the list moves to its next colour arrangement (right-click goes back)">${ico('shuffle')}<span>Rearrange all</span></button><button class="btn small icon-text ghost" data-cycle-all="0" title="Every mini back to its best fit">${ico('rotate-ccw')}<span>Reset</span></button></div>` : ''}
+    ${spoolMode() ? `<div class="plate-bar"><span>Tick minis to batch them: <b>${plate}</b> on the plate</span>${plate ? `<button class="btn small icon-text" data-goto-print title="Go to the print step with the plate selected">${ico('printer')}<span>Print plate</span></button>` : ''}</div>` : ''}`;
 }
 function spoolsChanged() {
   savePrefs();
@@ -515,14 +519,14 @@ function renderFilters() {
   const el = $('#filters');
   const [types, sizes, races, classes] = FACETS;
   const heroFacets = state.filters.races.length + state.filters.classes.length;
-  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove filter">${esc(facetName(f, v))} <span>✕</span></button>`));
-  if (state.spoolMatch) tags.unshift('<button class="tag spool-tag" data-spool-off title="Stop matching my spools">My spools <span>✕</span></button>');
+  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove this filter">${esc(facetName(f, v))}${ico('x')}</button>`));
+  if (state.spoolMatch) tags.unshift(`<button class="tag spool-tag" data-spool-off title="Stop matching my spools">My spools${ico('x')}</button>`);
   const moreValues = [races, classes].map((f) => [f, facetValues(f)]).filter(([, v]) => v.length);
   const label = (f) => `<div class="filter-label"><span>${f.label}</span>${state.filters[f.key].length ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>`;
   // Type and Size fold away: the heading toggles them, and shows how many are picked while folded
   const foldLabel = (f) => {
     const n = state.filters[f.key].length, folded = state.fold?.[f.key];
-    return `<div class="filter-label"><button class="fold-btn" data-fold="${f.key}" aria-expanded="${!folded}"><span class="chev-ico ${folded ? '' : 'open'}">▸</span><span>${f.label}</span>${folded && n ? ` <span class="count-dot">${n}</span>` : ''}</button>${n ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>`;
+    return `<div class="filter-label"><button class="fold-btn" data-fold="${f.key}" aria-expanded="${!folded}" title="${folded ? 'Show' : 'Hide'} ${f.label.toLowerCase()} filters">${ico('chevron-right', `chev-ico ${folded ? '' : 'open'}`)}<span>${f.label}</span>${folded && n ? ` <span class="count-dot">${n}</span>` : ''}</button>${n ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>`;
   };
   const sortOpt = (v, t) => `<option value="${v}" ${state.sort === v ? 'selected' : ''}>${t}</option>`;
   el.innerHTML = `
@@ -531,7 +535,7 @@ function renderFilters() {
     ${foldLabel(sizes)}
     ${state.fold?.sizes ? '' : `<div class="chip-row size-row">${chipRow(sizes, facetValues(sizes), { short: true })}</div>`}
     ${moreValues.length ? `<details class="more-filters" ${state.moreFilters || heroFacets ? 'open' : ''}>
-      <summary>Race &amp; class${heroFacets ? ` <span class="count-dot">${heroFacets}</span>` : ''}</summary>
+      <summary title="Filter heroes by race and class">${ico('chevron-right', 'chev-ico')}<span>Race and class</span>${heroFacets ? ` <span class="count-dot">${heroFacets}</span>` : ''}</summary>
       ${moreValues.map(([f, v]) => `${label(f)}<div class="chip-row wrap">${chipRow(f, v)}</div>`).join('')}
     </details>` : ''}
     ${tags.length ? `<div class="tags">${tags.join('')}<button class="tag clear" data-clear-filters>Clear all</button></div>` : ''}
@@ -539,8 +543,8 @@ function renderFilters() {
       <span class="result-count"><b>${shown}</b> ${shown === total ? 'minis' : `of ${total}`}</span>
       <select data-sort title="Sort">${sortOpt('type', 'By type')}${sortOpt('name', 'A–Z')}${sortOpt('size-asc', 'Smallest')}${sortOpt('size-desc', 'Biggest')}</select>
       <div class="view-toggle" role="group" aria-label="View">
-        <button class="${state.view === 'grid' ? 'on' : ''}" data-view-mode="grid" title="Tiles">▦</button>
-        <button class="${state.view === 'list' ? 'on' : ''}" data-view-mode="list" title="List">☰</button>
+        <button class="${state.view === 'grid' ? 'on' : ''}" data-view-mode="grid" title="Show as tiles" aria-label="Tiles">${ico('layout-grid')}</button>
+        <button class="${state.view === 'list' ? 'on' : ''}" data-view-mode="list" title="Show as a list" aria-label="List">${ico('list')}</button>
       </div>
     </div>`;
   $('#search-count').textContent = state.search ? `${shown}` : '';
@@ -606,9 +610,9 @@ function renderLibrary() {
       <div class="facet-chips">${values.map(([v, c]) => `<button class="chip ${state.filters[f.key].includes(v) ? 'active' : ''} ${c ? '' : 'empty'}" data-facet="${f.key}" data-v="${esc(v)}">${esc(facetName(f, v))}<i>${c}</i></button>`).join('')}</div></div>`;
   }).join('');
   facets.scrollTop = scroll;
-  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove filter">${esc(facetName(f, v))} <span>✕</span></button>`));
-  if (state.search) tags.unshift(`<button class="tag" data-clear-search title="Clear search">“${esc(state.search)}” <span>✕</span></button>`);
-  if (state.spoolMatch) tags.unshift('<button class="tag spool-tag" data-spool-off title="Stop matching my spools">Prints with my spools <span>✕</span></button>');
+  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove this filter">${esc(facetName(f, v))}${ico('x')}</button>`));
+  if (state.search) tags.unshift(`<button class="tag" data-clear-search title="Clear search">“${esc(state.search)}”${ico('x')}</button>`);
+  if (state.spoolMatch) tags.unshift(`<button class="tag spool-tag" data-spool-off title="Stop matching my spools">Prints with my spools${ico('x')}</button>`);
   if (state.spoolPreview) tags.unshift('<span class="tag spool-tag static">Shown in my spools</span>');
   $('#lib-active').innerHTML = `<span class="result-count"><b>${list.length}</b> ${list.length === state.sprites.length ? 'minis' : `of ${state.sprites.length} minis`}</span>${tags.join('')}${tags.length ? '<button class="tag clear" data-clear-filters>Clear all</button>' : '<span class="hint">Pick filters on the left to narrow it down</span>'}`;
   const grid = $('#lib-grid');
@@ -625,7 +629,7 @@ function renderLibrary() {
       lastGroup = g;
       const h = document.createElement('h3');
       h.className = 'lib-group';
-      h.textContent = `${g} · ${list.filter((x) => categoryOf(x) === g).length}`;
+      h.innerHTML = `${esc(g)} <span class="n">${list.filter((x) => categoryOf(x) === g).length}</span>`;
       frag.appendChild(h);
     }
     const card = document.createElement('button');
@@ -636,7 +640,7 @@ function renderLibrary() {
     libObserver.observe(c);
     const size = sizeById(s.size || 'medium');
     card.appendChild(c);
-    card.insertAdjacentHTML('beforeend', `<b>${esc(s.name)}</b><small>${esc([s.race || s.category, s.class].filter(Boolean).join(' · ') || 'Mini')}</small>${size.id !== 'medium' ? `<span class="badge small-size">${size.label}</span>` : ''}${plateTick(s.id)}`);
+    card.insertAdjacentHTML('beforeend', `<b>${esc(s.name)}</b><small>${esc([s.race || s.category, s.class].filter(Boolean).join(', ') || 'Mini')}</small>${size.id !== 'medium' ? `<span class="badge small-size">${size.label}</span>` : ''}${plateTick(s.id)}`);
     frag.appendChild(card);
   }
   grid.appendChild(frag);
@@ -667,7 +671,7 @@ function renderList() {
   el.innerHTML = '';
   if (!list.length) {
     el.innerHTML = state.tab === 'mine' && !state.sprites.some((s) => s.source === 'custom')
-      ? '<div class="empty-state"><b>No designs yet</b><p class="hint">Draw a mini from scratch or upload a pixel-art PNG.</p><button class="btn small mango" data-new-sprite>＋ Draw a sprite</button> <button class="btn small" data-upload-sprite>⇪ Upload a PNG</button></div>'
+      ? `<div class="empty-state"><b>No designs yet</b><p class="hint">Draw a mini from scratch or upload a pixel-art PNG.</p><div class="btn-row center"><button class="btn small mango icon-text" data-new-sprite>${ico('plus')}<span>Draw</span></button><button class="btn small icon-text" data-upload-sprite>${ico('upload')}<span>Upload PNG</span></button></div></div>`
       : '<div class="empty-state"><b>No minis match</b><p class="hint">Try fewer filters or another word.</p><button class="btn small" data-clear-filters>Clear filters</button></div>';
   }
   for (const [g, items] of groups) {
@@ -684,7 +688,7 @@ function renderList() {
       thumbObserver.observe(c);
       const size = sizeById(s.size || 'medium');
       b.appendChild(c);
-      b.insertAdjacentHTML('beforeend', `<div class="meta"><b>${esc(s.name)}</b><small>${esc([s.race || s.category, s.class].filter(Boolean).join(' · '))}</small></div>
+      b.insertAdjacentHTML('beforeend', `<div class="meta"><b>${esc(s.name)}</b><small>${esc([s.race || s.category, s.class].filter(Boolean).join(', '))}</small></div>
         ${s.source === 'custom' ? '<span class="badge custom">Yours</span>' : ''}${size.id !== 'medium' ? `<span class="badge small-size">${size.label}</span>` : ''}${plateTick(s.id)}`);
       el.appendChild(b);
     }
@@ -738,8 +742,8 @@ function renderDesigns() {
   const s = sprite();
   const mine = state.designs.filter((d) => d.spriteId === s?.id);
   $('#designs').innerHTML = mine.length
-    ? mine.map((d) => `<div class="design ${state.designId === d.id ? 'active' : ''}" data-design="${d.id}"><span class="dots">${d.slots.slice(0, state.maxSlots).map((c) => `<i style="background:${resolveColor(c).hex}"></i>`).join('')}</span><span>${esc(d.name)}</span><button class="x" data-del-design="${d.id}" title="Delete design">✕</button></div>`).join('')
-    : '<p class="hint">Recolor the mini, then save it here to keep your own designs. The originals are always one click away.</p>';
+    ? mine.map((d) => `<div class="design ${state.designId === d.id ? 'active' : ''}" data-design="${d.id}"><span class="dots">${d.slots.slice(0, state.maxSlots).map((c) => `<i style="background:${resolveColor(c).hex}"></i>`).join('')}</span><span>${esc(d.name)}</span><button class="x" data-del-design="${d.id}" title="Delete these saved colours" aria-label="Delete">${ico('trash-2')}</button></div>`).join('')
+    : '<p class="hint">Change the colours, then press Save to keep them here. Reset brings back the originals.</p>';
 }
 
 function renderParts() {
@@ -779,12 +783,12 @@ function renderSizeCard() {
   const total = d.heightMm + (mini.hasBase ? mini.baseTop : 0);
   $('#size-card').innerHTML = `<div class="cls">${mini.size.label} base</div>
     <div class="big">${mini.hasBase ? `Ø ${fmt(mini.size.baseMm)} mm` : 'No base'}</div>
-    <div class="big">↕ ${fmt(d.heightMm)} mm</div>
+    <div class="big">${fmt(d.heightMm)} mm tall</div>
     <small>${fmt(mini.vox.pixelMm, 2)} mm / pixel</small>
     <small>${fmt(total)} mm tall with stand</small>`;
   const s = sprite();
   $('#mini-name').textContent = s.name;
-  $('#mini-sub').textContent = [s.race || s.category, s.class, mini.size.label].filter(Boolean).join(' · ');
+  $('#mini-sub').textContent = [s.race || s.category, s.class, mini.size.label].filter(Boolean).join(', ');
 }
 
 function renderSizeSeg() {
@@ -907,7 +911,7 @@ function renderQueue() {
     const c = document.createElement('canvas');
     drawSprite(c, s, q.colors, 'front', { scale: 1 });
     row.appendChild(c);
-    row.insertAdjacentHTML('beforeend', `<span>${esc(s.name)} <small class="muted">${sizeById(q.build.size).label}${q.separate ? ' · separate' : ''}</small></span><button data-load="${i}" title="Load into editor">✎</button><button data-del="${i}" title="Remove">✕</button>`);
+    row.insertAdjacentHTML('beforeend', `<span>${esc(s.name)} <small class="muted">${sizeById(q.build.size).label}${q.separate ? ', two pieces' : ''}</small></span><button data-load="${i}" title="Open this mini with its plate settings" aria-label="Open">${ico('pencil')}</button><button data-del="${i}" title="Take it off the plate" aria-label="Remove">${ico('trash-2')}</button>`);
     el.appendChild(row);
   });
 }
@@ -915,7 +919,7 @@ function renderQueue() {
 function renderSteps() {
   $$('.step').forEach((b) => b.classList.toggle('active', b.dataset.step === state.step));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.dataset.panel === state.step));
-  const next = { mini: 'Pick colors →', colors: 'Print it →', print: printsSeparately() ? 'Open figure in Anycubic Slicer' : 'Open in Anycubic Slicer' };
+  const next = { mini: 'Next: paint it', colors: 'Next: print it', print: printsSeparately() ? 'Open figure in Anycubic Slicer' : 'Open in Anycubic Slicer' };
   $('#btn-next-step').textContent = next[state.step];
 }
 
@@ -977,11 +981,11 @@ function fillPopover() {
   const others = slotUsers(popSlot);
   if (popMode === 'part') {
     const label = popPart === 'base' ? 'Stand' : s.parts.find((p) => p.id === popPart)?.label || popPart;
-    $('#pop-title').innerHTML = `${esc(label)} <small>· T${popSlot + 1} ${esc(cur.name)}</small>`;
+    $('#pop-title').innerHTML = `${esc(label)} <small>T${popSlot + 1}, ${esc(cur.name)}</small>`;
     $('#pop-slots-wrap').classList.remove('hidden');
     $('#pop-slots').innerHTML = state.slotColors.map((ref, i) => `<button class="${i === popSlot ? 'on' : ''}" data-pick-slot="${i}"><i style="background:${resolveColor(ref).hex}"></i>T${i + 1}</button>`).join('');
   } else {
-    $('#pop-title').innerHTML = `Filament T${popSlot + 1} <small>· ${esc(cur.name)}</small>`;
+    $('#pop-title').innerHTML = `Filament T${popSlot + 1} <small>${esc(cur.name)}</small>`;
     $('#pop-slots-wrap').classList.add('hidden');
   }
   $('#pop-change-title').textContent = `Change T${popSlot + 1} (${cur.name})`;

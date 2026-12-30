@@ -11,21 +11,21 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" title="Retro Mango Minis">
+    <a class="brand" href="./" title="Retro Mango Minis - start over">
       <canvas id="logo-mango" width="16" height="16"></canvas>
       <span class="brand-name">Retro Mango <em>Minis</em></span>
     </a>
-    <nav class="steps" id="steps">
-      <button data-step="mini" class="step"><span class="num">1</span><span class="step-txt">Pick<small>a mini</small></span></button>
+    <nav class="steps" id="steps" aria-label="Steps">
+      <button data-step="mini" class="step" title="Choose which mini to print"><span class="num">1</span><span class="step-txt">Pick<small>a mini</small></span></button>
       <span class="chev"></span>
-      <button data-step="colors" class="step"><span class="num">2</span><span class="step-txt">Paint<small>with filaments</small></span></button>
+      <button data-step="colors" class="step" title="Choose the filament colours"><span class="num">2</span><span class="step-txt">Paint<small>with filaments</small></span></button>
       <span class="chev"></span>
-      <button data-step="print" class="step"><span class="num">3</span><span class="step-txt">Print<small>size &amp; export</small></span></button>
+      <button data-step="print" class="step" title="Size, stand and export"><span class="num">3</span><span class="step-txt">Print<small>size and export</small></span></button>
     </nav>
     <div class="top-actions">
-      <button class="btn ghost" id="btn-photo" title="Pose minis together in a D&D scene">Photo Mode</button>
-      <button class="btn ghost" id="btn-workshop" title="Draw or edit your own sprites">Sprite Workshop</button>
-      <button class="btn ghost" id="btn-share" title="Copy a link to this exact mini">Share link</button>
+      <button class="btn ghost" id="btn-photo" title="Pose minis together in a scene and take a picture"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg><span>Photo</span></button>
+      <button class="btn ghost" id="btn-workshop" title="Draw a sprite, or edit a copy of this one"><svg class="ico" aria-hidden="true"><use href="#i-pencil-ruler"></use></svg><span>Workshop</span></button>
+      <button class="btn ghost" id="btn-share" title="Copy a link to this mini with these colours"><svg class="ico" aria-hidden="true"><use href="#i-share-2"></use></svg><span>Share</span></button>
     </div>
   </header>
 
@@ -34,54 +34,57 @@
       <!-- STEP 1: choose a mini -->
       <section class="panel" data-panel="mini">
         <div class="panel-head">
-          <div class="head-row"><h2>Choose your mini</h2><button class="btn small" data-open-library title="Browse every mini full screen">Browse all</button></div>
-          <p class="muted">Heroes, monsters and beasts, each with its own front and back art.</p>
+          <div class="head-row">
+            <h2>Choose your mini</h2>
+            <button class="btn small icon" data-open-library title="Open the full-screen library" aria-label="Full-screen library"><svg class="ico" aria-hidden="true"><use href="#i-maximize-2"></use></svg></button>
+          </div>
+          <p class="muted">Heroes, monsters and beasts, each with front and back art.</p>
         </div>
         <div class="lib-tabs" id="lib-tabs" role="tablist">
-          <button role="tab" data-tab="library">Library <i id="tab-lib-n"></i></button>
-          <button role="tab" data-tab="mine">My designs <i id="tab-mine-n"></i></button>
+          <button role="tab" data-tab="library" title="The shared catalog of minis"><svg class="ico" aria-hidden="true"><use href="#i-book-open"></use></svg>Library <i id="tab-lib-n"></i></button>
+          <button role="tab" data-tab="mine" title="Minis you drew or uploaded in this browser"><svg class="ico" aria-hidden="true"><use href="#i-pencil"></use></svg>My designs <i id="tab-mine-n"></i></button>
         </div>
         <div class="mine-actions hidden" id="mine-actions">
-          <p class="hint">Draw your own mini or turn a pixel-art PNG into one. Your designs are saved in this browser only - the shared library never changes.</p>
+          <p class="hint">Draw a mini or turn a pixel-art PNG into one. Designs are saved in this browser only; the shared library never changes.</p>
           <div class="mine-btns">
-            <button class="btn mango small" data-new-sprite>＋ Draw a sprite</button>
-            <button class="btn small" data-upload-sprite>⇪ Upload a PNG</button>
+            <button class="btn mango small" data-new-sprite title="Start a blank sprite in the Workshop"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg><span>Draw</span></button>
+            <button class="btn small" data-upload-sprite title="Import a pixel-art PNG (up to 96 × 128 px); a back is made automatically"><svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg><span>Upload PNG</span></button>
           </div>
         </div>
         <div class="search">
-          <span class="search-ico" aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="Search name, race, class, type…" autocomplete="off" />
+          <svg class="ico search-ico" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input id="search" type="search" placeholder="Search name, race, class, type" autocomplete="off" aria-label="Search minis" />
           <span class="search-count" id="search-count"></span>
-          <button class="search-clear hidden" id="search-clear" title="Clear search" aria-label="Clear search">✕</button>
+          <button class="search-clear hidden" id="search-clear" title="Clear search" aria-label="Clear search"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
         </div>
         <div class="spool-card" id="spool-card"></div>
         <div class="filterbar" id="filters"></div>
         <div class="mini-list" id="mini-list"></div>
-        <button class="btn block" id="btn-new-sprite">＋ Draw a new sprite</button>
+        <button class="btn block hidden" id="btn-new-sprite">Draw a new sprite</button>
       </section>
 
       <!-- STEP 2: colors -->
       <section class="panel" data-panel="colors">
         <div class="panel-head">
           <h2>Paint it</h2>
-          <p class="muted">Pick a theme, or click any part here or on the 3D mini.</p>
+          <p class="muted">Pick a theme, or click a part here or on the 3D mini.</p>
         </div>
-        <div class="row between"><h3>Your filaments</h3><span class="pill" id="color-count"></span></div>
+        <div class="sec-head"><h3>Your filaments</h3><span class="pill" id="color-count"></span></div>
         <div class="slotbar" id="slotbar"></div>
-        <p class="hint">Every part prints in one of these loaded filaments. Click a filament to change its color.</p>
-        <h3>Themes</h3>
+        <p class="hint">Every part prints in one of these. Click a filament to change its colour.</p>
+        <div class="sec-head"><h3>Themes</h3></div>
         <div class="themes" id="themes"></div>
-        <div class="row between"><h3>Saved colour schemes</h3><button class="btn small" id="btn-save-design">＋ Save colours</button></div>
+        <div class="sec-head"><h3>Saved colour schemes</h3><button class="btn small icon-text" id="btn-save-design" title="Save the current colours so you can reuse them"><svg class="ico" aria-hidden="true"><use href="#i-save"></use></svg><span>Save</span></button></div>
         <div class="save-design hidden" id="save-design-row">
-          <input type="text" id="design-name" maxlength="40" placeholder="Name this design…" />
+          <input type="text" id="design-name" maxlength="40" placeholder="Name these colours" />
           <button class="btn small mango" id="btn-save-design-ok">Save</button>
         </div>
         <div class="designs" id="designs"></div>
-        <h3>Parts</h3>
+        <div class="sec-head"><h3>Parts</h3></div>
         <div class="parts" id="parts"></div>
-        <div class="row gap">
-          <button class="btn small" id="btn-reset-colors">Reset colours</button>
-          <button class="btn small" id="btn-random-colors">Surprise me</button>
+        <div class="btn-row">
+          <button class="btn small icon-text" id="btn-reset-colors" title="Back to this mini's original colours"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg><span>Reset</span></button>
+          <button class="btn small icon-text" id="btn-random-colors" title="Try a random colour scheme"><svg class="ico" aria-hidden="true"><use href="#i-dices"></use></svg><span>Surprise me</span></button>
         </div>
       </section>
 
@@ -92,99 +95,97 @@
           <p class="muted">Choose a size and stand, then send it to your slicer.</p>
         </div>
 
-        <h3>Size</h3>
+        <div class="sec-head"><h3>Size</h3></div>
         <div class="seg" id="size-seg"></div>
         <div class="slider-row">
-          <label for="scale">Fine scale</label>
+          <label for="scale" title="Make it a little bigger or smaller than the standard size">Fine scale</label>
           <input type="range" id="scale" min="70" max="130" step="5" />
           <output id="scale-out"></output>
         </div>
 
-        <h3>Stand</h3>
+        <div class="sec-head"><h3>Stand</h3></div>
         <div class="seg" id="base-style">
-          <button data-v="stepped">Pixel stepped</button>
-          <button data-v="smooth">Smooth</button>
-          <button data-v="none">No base</button>
+          <button data-v="stepped" title="A round base with pixel steps">Pixel stepped</button>
+          <button data-v="smooth" title="A plain round base">Smooth</button>
+          <button data-v="none" title="Figure only, no base">No base</button>
         </div>
         <div class="seg" id="print-mode">
-          <button data-v="one">One piece</button>
-          <button data-v="separate">Figure + stand separately</button>
+          <button data-v="one" title="Figure and stand print together">One piece</button>
+          <button data-v="separate" title="The figure plugs into the stand: faster colour changes and stronger">Two pieces</button>
         </div>
-        <p class="hint tip" id="flat-tip"><b>Tip:</b> printing <b>figure + stand separately</b> lays the figure flat, so colors change on only a few layers (about 1 h instead of ~10 h standing).</p>
-        <p class="hint" id="separate-hint">The figure gets a peg; the stand gets a matching slot (fit tolerance below).</p>
+        <p class="hint tip" id="flat-tip"><b>Tip:</b> two pieces lets the figure print lying flat, so colours change on only a few layers (about 1 h instead of 10 h).</p>
+        <p class="hint" id="separate-hint">The figure gets a peg and the stand a matching slot (fit is under Advanced).</p>
         <label class="check" id="lay-flat-row"><input type="checkbox" id="lay-flat" /> Print the figure lying on its back <span class="muted">(no supports, strongest)</span></label>
         <label class="check"><input type="checkbox" id="magnet" /> Magnet in the stand <span class="muted">(8 × 3 mm discs)</span></label>
         <div id="magnet-fields">
           <div class="seg small" id="magnet-mode">
-            <button data-v="sealed">Sealed inside (pause &amp; drop in)</button>
-            <button data-v="open">Open underneath (glue in)</button>
+            <button data-v="sealed" title="The printer pauses so you can drop the magnet in; it ends up sealed inside">Sealed inside</button>
+            <button data-v="open" title="A pocket underneath; glue the magnet in after printing">Open underneath</button>
           </div>
           <div class="inline-fields">
-            <label>pocket Ø <input type="number" id="magnet-d" step="0.1" min="2" max="20" /> mm</label>
-            <label>depth <input type="number" id="magnet-h" step="0.1" min="0.6" max="6" /> mm</label>
+            <label>Pocket Ø <input type="number" id="magnet-d" step="0.1" min="2" max="20" /> mm</label>
+            <label>Depth <input type="number" id="magnet-h" step="0.1" min="0.6" max="6" /> mm</label>
           </div>
           <p class="hint" id="magnet-hint"></p>
         </div>
 
         <details class="advanced">
-          <summary>Relief &amp; fit (advanced)</summary>
-          <div class="slider-row"><label>Core thickness</label><input type="range" id="core" min="2" max="8" step="1" /><output id="core-out"></output></div>
-          <div class="slider-row"><label>Pixel relief</label><input type="range" id="relief" min="0" max="3" step="1" /><output id="relief-out"></output></div>
-          <div class="slider-row"><label>Color depth</label><input type="range" id="color-depth" min="1" max="4" step="1" /><output id="color-depth-out"></output></div>
+          <summary title="Thickness, relief and peg fit">Advanced</summary>
+          <div class="slider-row"><label title="How thick the body of the figure is">Core thickness</label><input type="range" id="core" min="2" max="8" step="1" /><output id="core-out"></output></div>
+          <div class="slider-row"><label title="How far the pixels stand out from the body">Pixel relief</label><input type="range" id="relief" min="0" max="3" step="1" /><output id="relief-out"></output></div>
+          <div class="slider-row"><label title="How deep each colour goes into the figure">Colour depth</label><input type="range" id="color-depth" min="1" max="4" step="1" /><output id="color-depth-out"></output></div>
           <div class="seg small" id="back-mode">
-            <button data-v="flat">Back flat</button>
-            <button data-v="raised">Back raised</button>
+            <button data-v="flat" title="The back is printed flat">Back flat</button>
+            <button data-v="raised" title="The back gets pixel relief too">Back raised</button>
           </div>
           <div class="seg small" id="outline-mode">
-            <button data-v="recessed">Outline recessed</button>
-            <button data-v="flush">Outline flush</button>
+            <button data-v="recessed" title="Outline sits slightly lower, like a printed line">Outline recessed</button>
+            <button data-v="flush" title="Outline level with the colours">Outline flush</button>
           </div>
-          <label class="check"><input type="checkbox" id="lifts" /> Layered parts (shields &amp; cloaks stand out)</label>
-          <div class="slider-row"><label>Peg fit (per side)</label><input type="range" id="clearance" min="0" max="0.4" step="0.05" /><output id="clearance-out"></output></div>
+          <label class="check"><input type="checkbox" id="lifts" /> Layered parts <span class="muted">(shields and cloaks stand out)</span></label>
+          <div class="slider-row"><label title="Gap between the peg and the slot on each side">Peg fit</label><input type="range" id="clearance" min="0" max="0.4" step="0.05" /><output id="clearance-out"></output></div>
         </details>
 
-        <h3>Filament slots</h3>
-        <div class="row between">
-          <select id="slots-count">
-            <option value="4">Kobra 3 Combo · ACE Pro (4 slots)</option>
-            <option value="8">2× ACE Pro (8 slots)</option>
-            <option value="1">Single color</option>
-          </select>
-        </div>
+        <div class="sec-head"><h3>Filament slots</h3></div>
+        <select id="slots-count" aria-label="Printer slots">
+          <option value="4">Kobra 3 Combo, ACE Pro (4 slots)</option>
+          <option value="8">2 × ACE Pro (8 slots)</option>
+          <option value="1">Single colour</option>
+        </select>
         <div class="slots" id="slots"></div>
 
         <div class="printability" id="printability"></div>
 
-        <h3>Plate</h3>
+        <div class="sec-head"><h3>Plate</h3></div>
         <p class="hint">Queue several minis and export them on one plate.</p>
         <div class="queue" id="queue"></div>
-        <div class="row gap">
-          <button class="btn small" id="btn-queue-add">＋ Add this mini to plate</button>
+        <div class="btn-row">
+          <button class="btn small icon-text" id="btn-queue-add" title="Add this mini, with its colours and size, to the plate"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg><span>Add to plate</span></button>
           <label class="check small"><input type="checkbox" id="export-plate" /> Export whole plate</label>
         </div>
 
         <div class="send">
-          <button class="btn mango big" id="btn-open-slicer">
+          <button class="btn mango big" id="btn-open-slicer" title="Open the 3MF in Anycubic Slicer Next with colours on the ACE slots">
             <span id="open-slicer-label">Open in Anycubic Slicer</span>
-            <small>Kobra 3 Combo · colors pre-assigned to ACE slots</small>
+            <small>Kobra 3 Combo, colours on the ACE slots</small>
           </button>
-          <button class="btn mango big hidden" id="btn-open-slicer-stand">
+          <button class="btn mango big hidden" id="btn-open-slicer-stand" title="The stand is its own print job">
             <span>Open stand in Anycubic Slicer</span>
             <small id="open-stand-note">Its own print job</small>
           </button>
         </div>
-        <h3>Downloads</h3>
+        <div class="sec-head"><h3>Downloads</h3></div>
         <div class="downloads">
-          <button class="btn dl" data-export="3mf"><b>3MF · colored</b><small>Kobra 3 project, colors on slots</small></button>
-          <button class="btn dl hidden" data-export="3mf-figure"><b>3MF · figure</b><small>Kobra 3 project, figure print job</small></button>
-          <button class="btn dl hidden" data-export="3mf-stand"><b>3MF · stand</b><small id="dl-stand-note">Kobra 3 project, stand print job</small></button>
-          <button class="btn dl" data-export="3mf-plain"><b>3MF · geometry</b><small>Colors as parts, no printer profile</small></button>
-          <button class="btn dl" data-export="stl-zip"><b>STL set · per color</b><small>ZIP, one STL per filament</small></button>
-          <button class="btn dl" data-export="stl"><b>STL · no colors</b><small>Single solid, print in one color</small></button>
-          <button class="btn dl" data-export="stl-figure"><b>STL · figure only</b><small>Peg included when separate</small></button>
-          <button class="btn dl" data-export="stl-base"><b>STL · stand only</b><small>With slot / magnet pocket</small></button>
+          <button class="btn dl" data-export="3mf" title="Best for Anycubic Slicer: a project with colours on the filament slots"><b>3MF, coloured</b><small>Kobra 3 project, colours on slots</small></button>
+          <button class="btn dl hidden" data-export="3mf-figure"><b>3MF, figure</b><small>Kobra 3 project, figure job</small></button>
+          <button class="btn dl hidden" data-export="3mf-stand"><b>3MF, stand</b><small id="dl-stand-note">Kobra 3 project, stand job</small></button>
+          <button class="btn dl" data-export="3mf-plain" title="For other slicers: each colour as its own part"><b>3MF, geometry</b><small>Colours as parts, no printer profile</small></button>
+          <button class="btn dl" data-export="stl-zip" title="A ZIP with one STL per filament colour"><b>STL per colour</b><small>ZIP, one STL per filament</small></button>
+          <button class="btn dl" data-export="stl" title="One solid model for a single-colour print"><b>STL, one colour</b><small>Single solid model</small></button>
+          <button class="btn dl" data-export="stl-figure"><b>STL, figure</b><small>Peg included when in two pieces</small></button>
+          <button class="btn dl" data-export="stl-base"><b>STL, stand</b><small>With slot and magnet pocket</small></button>
         </div>
-        <button class="btn link" id="btn-open-folder">Open exports folder</button>
+        <button class="btn link" id="btn-open-folder"><svg class="ico" aria-hidden="true"><use href="#i-folder-open"></use></svg>Open exports folder</button>
       </section>
     </aside>
 
@@ -192,27 +193,27 @@
       <div id="viewer" class="viewer"></div>
 
       <div class="tools left">
-        <button class="tool" id="t-mirror" title="Mirror the mini left/right"><i>⇋</i><span>Mirror</span></button>
-        <button class="tool" id="t-pick" title="Pick a color from the mini, then click parts to paint it"><i>✐</i><span>Pick</span></button>
-        <button class="tool" id="t-undo" title="Undo (Ctrl+Z)"><i>↶</i><span>Undo</span></button>
-        <button class="tool" id="t-redo" title="Redo (Ctrl+Y)"><i>↷</i><span>Redo</span></button>
+        <button class="tool" id="t-mirror" title="Mirror the mini left/right"><i><svg class="ico" aria-hidden="true"><use href="#i-flip-horizontal-2"></use></svg></i><span>Mirror</span></button>
+        <button class="tool" id="t-pick" title="Eyedropper: take a colour from the mini, then click parts to paint them"><i><svg class="ico" aria-hidden="true"><use href="#i-pipette"></use></svg></i><span>Dropper</span></button>
+        <button class="tool" id="t-undo" title="Undo (Ctrl+Z)"><i><svg class="ico" aria-hidden="true"><use href="#i-undo-2"></use></svg></i><span>Undo</span></button>
+        <button class="tool" id="t-redo" title="Redo (Ctrl+Y)"><i><svg class="ico" aria-hidden="true"><use href="#i-redo-2"></use></svg></i><span>Redo</span></button>
       </div>
       <div class="tools right">
-        <button class="tool" id="t-focus" title="Hide the panels"><i>⤢</i><span>Focus</span></button>
-        <button class="tool" id="t-center" title="Re-center the camera"><i>◎</i><span>Center</span></button>
-        <button class="tool" id="t-table" title="Gaming table with 1-inch squares"><i>▦</i><span>On table</span></button>
-        <button class="tool" id="t-die" title="Show a 20 mm die for scale"><i>⬡</i><span>d20</span></button>
-        <button class="tool" id="t-spin" title="Turntable"><i>⟳</i><span>Spin</span></button>
-        <button class="tool" id="t-torch" title="Torch light - see it on a dungeon table"><i>✺</i><span>Torch</span></button>
-        <button class="tool" id="t-explode" title="Lift the figure off its stand"><i>⇡</i><span>Explode</span></button>
+        <button class="tool" id="t-focus" title="Hide the panels (Esc brings them back)"><i><svg class="ico" aria-hidden="true"><use href="#i-maximize"></use></svg></i><span>Focus</span></button>
+        <button class="tool" id="t-center" title="Re-centre the camera"><i><svg class="ico" aria-hidden="true"><use href="#i-crosshair"></use></svg></i><span>Centre</span></button>
+        <button class="tool" id="t-table" title="Gaming table with 1-inch squares"><i><svg class="ico" aria-hidden="true"><use href="#i-grid-3x3"></use></svg></i><span>Table</span></button>
+        <button class="tool" id="t-die" title="Show a 20 mm die for scale"><i><svg class="ico" aria-hidden="true"><use href="#i-hexagon"></use></svg></i><span>d20</span></button>
+        <button class="tool" id="t-spin" title="Turntable: spin the mini slowly"><i><svg class="ico" aria-hidden="true"><use href="#i-refresh-cw"></use></svg></i><span>Spin</span></button>
+        <button class="tool" id="t-torch" title="Torch light, like a dungeon table"><i><svg class="ico" aria-hidden="true"><use href="#i-flame"></use></svg></i><span>Torch</span></button>
+        <button class="tool" id="t-explode" title="Lift the figure off its stand to see both pieces"><i><svg class="ico" aria-hidden="true"><use href="#i-arrow-up-from-line"></use></svg></i><span>Lift</span></button>
       </div>
-      <div class="viewdots" id="viewdots">
+      <div class="viewdots" id="viewdots" role="group" aria-label="Camera view">
         <button data-view="front">Front</button><button data-view="right">Side</button><button data-view="back">Back</button><button data-view="top">Top</button>
       </div>
 
       <div class="cards">
         <div class="card size-card" id="size-card"></div>
-        <div class="card art-card" id="art-card" title="Front and back art">
+        <div class="card art-card" id="art-card" title="The front and back pixel art">
           <div class="art-pair">
             <figure><canvas id="art-front"></canvas><figcaption>Front</figcaption></figure>
             <figure><canvas id="art-back"></canvas><figcaption>Back</figcaption></figure>
@@ -221,11 +222,11 @@
       </div>
 
       <div class="bottom">
-        <div class="hint-pill" id="hover-hint">Click the mini to color it</div>
+        <div class="hint-pill" id="hover-hint">Click the mini to colour it</div>
         <div class="switcher">
-          <button id="prev-mini" title="Previous mini">‹</button>
+          <button id="prev-mini" title="Previous mini (←)" aria-label="Previous mini"><svg class="ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
           <div class="switcher-name"><b id="mini-name"></b><small id="mini-sub"></small></div>
-          <button id="next-mini" title="Next mini">›</button>
+          <button id="next-mini" title="Next mini (→)" aria-label="Next mini"><svg class="ico" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
         </div>
         <button class="btn mango next-step" id="btn-next-step"></button>
       </div>
@@ -233,14 +234,14 @@
       <div class="popover hidden" id="color-pop">
         <div class="pop-head">
           <span class="pop-title" id="pop-title"></span>
-          <button class="x" id="pop-close" title="Close">✕</button>
+          <button class="x" id="pop-close" title="Close" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg></button>
         </div>
         <div class="pop-section" id="pop-slots-wrap">
           <h4>Print this part with</h4>
           <div class="slotpick" id="pop-slots"></div>
         </div>
         <div class="pop-section">
-          <h4 id="pop-change-title">Change filament color</h4>
+          <h4 id="pop-change-title">Change filament colour</h4>
           <p class="hint" id="pop-change-hint"></p>
           <div class="swatches" id="pop-palette"></div>
         </div>
@@ -250,13 +251,13 @@
         </div>
         <details class="mix">
           <summary>Mix your own colour</summary>
-          <div class="row gap">
-            <input type="color" id="pop-custom" />
-            <input type="text" id="pop-custom-name" placeholder="Name (e.g. Kobra Silk Gold)" />
+          <div class="btn-row">
+            <input type="color" id="pop-custom" aria-label="Colour" />
+            <input type="text" id="pop-custom-name" placeholder="Name, e.g. Kobra Silk Gold" />
           </div>
-          <div class="row gap">
-            <button class="btn small" id="pop-apply-custom">Use color</button>
-            <button class="btn small" id="pop-save-spool">Save as my spool</button>
+          <div class="btn-row">
+            <button class="btn small" id="pop-apply-custom">Use colour</button>
+            <button class="btn small icon-text" id="pop-save-spool" title="Keep this colour in My spools"><svg class="ico" aria-hidden="true"><use href="#i-save"></use></svg><span>Save as spool</span></button>
           </div>
         </details>
       </div>
@@ -272,16 +273,19 @@
   <div id="library" class="library hidden" role="dialog" aria-label="Mini library">
     <header class="lib-top">
       <h2>Library <small id="lib-count"></small></h2>
-      <div class="lib-search-wrap"><span class="search-ico" aria-hidden="true">⌕</span><input id="lib-search" type="search" placeholder="Search names, races, classes, creature types…  ( / )" autocomplete="off" /></div>
+      <div class="lib-search-wrap">
+        <svg class="ico search-ico" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="lib-search" type="search" placeholder="Search names, races, classes, creature types (press / )" autocomplete="off" aria-label="Search the library" />
+      </div>
       <label class="lib-sort">Sort
         <select id="lib-sort">
           <option value="type">By type</option>
           <option value="name">Name A–Z</option>
-          <option value="size-asc">Size: tiny first</option>
-          <option value="size-desc">Size: gargantuan first</option>
+          <option value="size-asc">Smallest first</option>
+          <option value="size-desc">Biggest first</option>
         </select>
       </label>
-      <button class="btn" id="lib-close" title="Close (Esc)">✕ Close</button>
+      <button class="btn icon-text" id="lib-close" title="Close the library (Esc)"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg><span>Close</span></button>
     </header>
     <div class="lib-body">
       <aside class="lib-facets" id="lib-facets"></aside>
@@ -291,7 +295,7 @@
       </div>
     </div>
   </div>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/app.js"></script>
 </body>

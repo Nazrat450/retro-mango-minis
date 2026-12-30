@@ -5,6 +5,7 @@ import { FILAMENTS, resolveColor, hexToRgb, colorDistance } from './core/palette
 import { SIZES } from './core/sizes.js';
 import { assembleMini, defaultColors, slotPlan } from './core/mini.js';
 import { lab, deltaE } from './spools.js';
+import { ico } from './ui.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const KEYS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVXYZ0123456789@$%&*+=?';
@@ -291,15 +292,14 @@ class Workshop {
     const s = this.s;
     this.root.innerHTML = `
       <div class="ws-top">
-        <h2>✎ Sprite Workshop</h2>
-        <input id="ws-name" class="ws-name" value="${esc(s.name)}" style="background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:220px" />
+        <h2>Sprite Workshop</h2>
+        <input id="ws-name" class="ws-name" value="${esc(s.name)}" aria-label="Sprite name" title="Name of this sprite" />
         <span class="spacer"></span>
-        <button class="btn small" id="ws-download">⬇ JSON</button>
-        <button class="btn small" id="ws-png">⬇ PNG sheet</button>
-        ${this.opts.isCustom ? '<button class="btn small" id="ws-delete">Delete</button>' : ''}
-        ${this.opts.local ? '<span class="hint ws-local-note">Saves in this browser only - the shared library stays as it is</span>' : ''}
-        <button class="btn mango small" id="ws-save">${this.opts.local ? 'Save to My designs' : 'Save to library'}</button>
-        <button class="btn ghost small" id="ws-close">✕ Close</button>
+        <button class="btn small icon-text" id="ws-download" title="Download the sprite file (JSON) to keep or share">${ico('download')}<span>JSON</span></button>
+        <button class="btn small icon-text" id="ws-png" title="Download a PNG of the front and back side by side">${ico('image')}<span>PNG</span></button>
+        ${this.opts.isCustom ? `<button class="btn small icon-text" id="ws-delete" title="Delete this design">${ico('trash-2')}<span>Delete</span></button>` : ''}
+        <button class="btn mango small icon-text" id="ws-save" title="${this.opts.local ? 'Saves in this browser only; the shared library stays as it is' : 'Save into your local library'}">${ico('save')}<span>${this.opts.local ? 'Save to My designs' : 'Save to library'}</span></button>
+        <button class="btn small icon-text" id="ws-close" title="Close the Workshop (Esc)">${ico('x')}<span>Close</span></button>
       </div>
       <div class="ws-body">
         <div class="ws-col">
@@ -310,71 +310,81 @@ class Workshop {
           <datalist id="ws-races"><option>Human</option><option>Elf</option><option>Dwarf</option><option>Halfling</option><option>Gnome</option><option>Orc</option><option>Tiefling</option><option>Dragonborn</option></datalist>
           <div class="ws-2">
             <label class="ws-field">Drawn as<select id="ws-size">${SIZES.map((z) => `<option value="${z.id}" ${z.id === (s.size || 'medium') ? 'selected' : ''}>${z.label}</option>`).join('')}</select></label>
-            <label class="ws-field">Canvas<span class="row gap" style="margin:0"><input id="ws-w" type="number" min="8" max="96" value="${s.width}" style="width:52px" />×<input id="ws-h" type="number" min="8" max="128" value="${s.height}" style="width:52px" /></span></label>
+            <label class="ws-field" title="Canvas size in pixels (width × height)">Canvas<span class="ws-dims"><input id="ws-w" type="number" min="8" max="96" value="${s.width}" aria-label="Width" />×<input id="ws-h" type="number" min="8" max="128" value="${s.height}" aria-label="Height" /></span></label>
           </div>
           <h3>Colours</h3>
           <div class="seg small" id="ws-colors" style="margin:0 0 6px">
             <button data-v="original" title="Show the imported picture's own colours">Original</button>
-            <button data-v="8" title="Reduce to 8 filaments (2 multi-colour units)">8 colours</button>
-            <button data-v="4" title="Reduce to 4 filaments (one multi-colour unit)">4 colours</button>
+            <button data-v="8" title="Print with 8 filaments (two multi-colour units)">8</button>
+            <button data-v="4" title="Print with 4 filaments (one multi-colour unit)">4</button>
           </div>
           <p class="hint" id="ws-colors-hint"></p>
-          <h3>Filaments <small class="muted">(what it prints with)</small></h3>
+          <h3 title="The filament colours this sprite prints with">Filaments</h3>
           <div class="ws-slots" id="ws-slots"></div>
-          <h3>Parts <small class="muted">(click = brush)</small></h3>
+          <h3 title="Click a part to paint with it">Parts</h3>
           <div id="ws-parts"></div>
-          <button class="btn small block" id="ws-add-part">＋ Add part</button>
+          <button class="btn small block icon-text" id="ws-add-part" title="Add a new part to paint with">${ico('plus')}<span>Add part</span></button>
           <div id="ws-part-edit"></div>
           <h3>Import</h3>
-          <p class="hint">Pixel-art PNG (Aseprite etc., up to 96 × 128). Every colour is kept as its own part; the darkest becomes the outline. Importing a front also makes a back automatically.</p>
-          <div class="row gap">
-            <button class="btn small" data-import="front">Front PNG…</button>
-            <button class="btn small" data-import="back">Back PNG…</button>
+          <p class="hint">Pixel-art PNG up to 96 × 128. Every colour becomes a part and the darkest is the outline. A front import also makes a back.</p>
+          <div class="btn-row">
+            <button class="btn small icon-text" data-import="front" title="Import the front from a PNG">${ico('upload')}<span>Front PNG</span></button>
+            <button class="btn small icon-text" data-import="back" title="Import the back from a PNG">${ico('upload')}<span>Back PNG</span></button>
           </div>
           <input type="file" id="ws-file" accept="image/png,image/gif,image/webp" class="hidden" />
         </div>
         <div class="ws-center">
           <div class="ws-toolbar">
-            <div class="seg small" id="ws-side" style="margin:0"><button data-v="front">Front</button><button data-v="back">Back</button></div>
+            <div class="seg small" id="ws-side" title="Which side you are drawing (Tab switches)"><button data-v="front">Front</button><button data-v="back">Back</button></div>
             <span class="sep"></span>
-            <button class="ws-tool" data-tool="pencil" title="Pencil (B)">✏ Pencil</button>
-            <button class="ws-tool" data-tool="eraser" title="Eraser (E)">⌫ Erase</button>
-            <button class="ws-tool" data-tool="fill" title="Fill (G)">Fill</button>
-            <button class="ws-tool" data-tool="line" title="Line (L)">╱ Line</button>
-            <button class="ws-tool" data-tool="picker" title="Eyedropper (I): click a pixel to paint with its colour. Alt+click works with any tool">◉ Eyedropper</button>
-            <button class="ws-tool" data-tool="select" title="Select (S): drag a box, then drag inside it to move a copy - the original stays">⬚ Select</button>
+            <div class="ws-group" role="group" aria-label="Drawing tools">
+              <button class="ws-tool icon" data-tool="pencil" title="Pencil (B)" aria-label="Pencil">${ico('pencil')}</button>
+              <button class="ws-tool icon" data-tool="eraser" title="Eraser (E) - right-click also erases" aria-label="Eraser">${ico('eraser')}</button>
+              <button class="ws-tool icon" data-tool="fill" title="Fill (G)" aria-label="Fill">${ico('paint-bucket')}</button>
+              <button class="ws-tool icon" data-tool="line" title="Line (L)" aria-label="Line">${ico('slash')}</button>
+              <button class="ws-tool icon" data-tool="picker" title="Eyedropper (I) - Alt+click picks with any tool" aria-label="Eyedropper">${ico('pipette')}</button>
+              <button class="ws-tool icon" data-tool="select" title="Select (S) - drag a box, then drag inside it to move a copy" aria-label="Select">${ico('square-dashed')}</button>
+            </div>
             <span class="ws-selbar hidden" id="ws-selbar">
-              <button class="ws-tool" id="ws-flip" title="Flip the selection left/right (H)">⇋ Flip</button>
-              <button class="ws-tool" id="ws-copy" title="Copy (Ctrl+C)">Copy</button>
-              <button class="ws-tool" id="ws-paste" title="Paste (Ctrl+V) - also onto the other side">Paste</button>
-              <button class="ws-tool" id="ws-drop" title="Put the copy down (Enter)">Drop</button>
+              <button class="ws-tool icon-text" id="ws-flip" title="Flip the selection left/right (H)">${ico('flip-horizontal-2')}<span>Flip</span></button>
+              <button class="ws-tool icon-text" id="ws-copy" title="Copy (Ctrl+C)">${ico('copy')}<span>Copy</span></button>
+              <button class="ws-tool icon-text" id="ws-paste" title="Paste (Ctrl+V), also onto the other side">${ico('clipboard-paste')}<span>Paste</span></button>
+              <button class="ws-tool icon-text" id="ws-drop" title="Put the copy down (Enter)">${ico('check')}<span>Drop</span></button>
             </span>
             <span class="ws-brush" id="ws-brush" title="The colour you are painting with"></span>
             <span class="sep"></span>
-            <button class="ws-tool" id="ws-mirror" title="Mirror drawing left/right (M)">⇋ Mirror draw</button>
-            <button class="ws-tool" id="ws-axis" title="Click, then click the canvas where the mirror line should go (Shift+click the canvas also sets it). Right-click resets it to the centre">┆ Set mirror line</button>
-            <button class="ws-tool" id="ws-onion" title="Ghost the other side (O)">Ghost</button>
-            <button class="ws-tool" id="ws-gridbtn" title="Pixel grid">▦ Grid</button>
+            <div class="ws-group" role="group" aria-label="Mirror and view">
+              <button class="ws-tool icon" id="ws-mirror" title="Mirror draw (M) - paints both sides of the mirror line" aria-label="Mirror draw">${ico('flip-horizontal-2')}</button>
+              <button class="ws-tool icon" id="ws-axis" title="Set mirror line - then click the canvas (Shift+click works too; right-click resets)" aria-label="Set mirror line - then click the canvas">${ico('separator-vertical')}</button>
+              <button class="ws-tool icon" id="ws-onion" title="Ghost (O) - show the other side faintly behind" aria-label="Ghost">${ico('ghost')}</button>
+              <button class="ws-tool icon" id="ws-gridbtn" title="Pixel grid" aria-label="Pixel grid">${ico('grid-3x3')}</button>
+            </div>
             <span class="sep"></span>
-            <button class="ws-tool" id="ws-silhouette" title="Make the back silhouette match the front">⧉ Match silhouette</button>
-            <button class="ws-tool" id="ws-copyfront" title="Start the back as a mirrored copy of the front">⇆ Back = front</button>
-            <button class="ws-tool" id="ws-autoback" title="Make a back from the front: mirrored, outlined, without eyes, mouth and front details">Auto back</button>
+            <div class="ws-group" role="group" aria-label="Back helpers">
+              <button class="ws-tool icon" id="ws-silhouette" title="Match silhouette - make the back outline match the front" aria-label="Match silhouette - make the back outline match the front">${ico('copy')}</button>
+              <button class="ws-tool icon" id="ws-copyfront" title="Back = front - start the back as a mirrored copy of the front" aria-label="Back = front - start the back as a mirrored copy of the front">${ico('flip-horizontal-2')}</button>
+              <button class="ws-tool icon-text" id="ws-autoback" title="Make a back from the front: mirrored, outlined, without eyes, mouth and front details">${ico('wand-sparkles')}<span>Auto back</span></button>
+            </div>
             <span class="sep"></span>
-            <button class="ws-tool" data-shift="-1,0" title="Shift left">←</button>
-            <button class="ws-tool" data-shift="1,0" title="Shift right">→</button>
-            <button class="ws-tool" data-shift="0,-1" title="Shift up">↑</button>
-            <button class="ws-tool" data-shift="0,1" title="Shift down">↓</button>
+            <div class="ws-group" role="group" aria-label="Nudge">
+              <button class="ws-tool icon" data-shift="-1,0" title="Move everything 1 px left" aria-label="Move left">${ico('arrow-left')}</button>
+              <button class="ws-tool icon" data-shift="1,0" title="Move everything 1 px right" aria-label="Move right">${ico('arrow-right')}</button>
+              <button class="ws-tool icon" data-shift="0,-1" title="Move everything 1 px up" aria-label="Move up">${ico('arrow-up')}</button>
+              <button class="ws-tool icon" data-shift="0,1" title="Move everything 1 px down" aria-label="Move down">${ico('arrow-down')}</button>
+            </div>
             <span class="sep"></span>
-            <button class="ws-tool" id="ws-undo" title="Undo (Ctrl+Z)">↶</button>
-            <button class="ws-tool" id="ws-redo" title="Redo (Ctrl+Y)">↷</button>
-            <button class="ws-tool" id="ws-zoomout">－</button>
-            <button class="ws-tool" id="ws-zoomin">＋</button>
+            <div class="ws-group" role="group" aria-label="History and zoom">
+              <button class="ws-tool icon" id="ws-undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ico('undo-2')}</button>
+              <button class="ws-tool icon" id="ws-redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ico('redo-2')}</button>
+              <button class="ws-tool icon" id="ws-zoomout" title="Zoom out" aria-label="Zoom out">${ico('zoom-out')}</button>
+              <button class="ws-tool icon" id="ws-zoomin" title="Zoom in" aria-label="Zoom in">${ico('zoom-in')}</button>
+            </div>
           </div>
           <div class="ws-canvas-wrap"><canvas id="ws-canvas"></canvas></div>
           <div class="ws-status"><span id="ws-pos">–</span><span id="ws-info"></span></div>
         </div>
         <div class="ws-col">
-          <h3 style="margin-top:0">Live 3D</h3>
+          <h3 class="first">Live 3D</h3>
           <div class="ws-preview" id="ws-preview"></div>
           <div class="viewdots" style="position:static;transform:none;margin:8px auto 0;width:max-content" id="ws-views">
             <button data-view="front">Front</button><button data-view="right">Side</button><button data-view="back">Back</button>
