@@ -172,5 +172,41 @@
   "why": "no face",
   "final": false,
   "open": false
+ },
+ "mummy-cat": {
+  "tries": 1,
+  "why": "unreadable",
+  "final": false,
+  "open": false
+ },
+ "dwarf-bard-male": {
+  "tries": 1,
+  "why": "face problems",
+  "final": false,
+  "open": false
+ },
+ "elf-cleric-female": {
+  "tries": 1,
+  "why": "face problems",
+  "final": false,
+  "open": false
+ },
+ "elf-paladin-female": {
+  "tries": 1,
+  "why": "face problems",
+  "final": false,
+  "open": false
+ },
+ "human-druid-male": {
+  "tries": 1,
+  "why": "face problems",
+  "final": false,
+  "open": false
+ },
+ "dwarf-druid-male": {
+  "tries": 1,
+  "why": "face on the back",
+  "final": false,
+  "open": false
  }
 }

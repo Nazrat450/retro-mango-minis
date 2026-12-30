@@ -345,7 +345,7 @@ VARIANTS = [
     ('Slime', 'Ooze', 'small', 'front', 'custom', 'cute green slime blob with two eyes'),
     ('Fire Slime', 'Ooze', 'small', 'front', 'custom', 'orange slime blob with flames on top'),
     ('Rat King', 'Monstrosity', 'medium', 'front', 'mannequin', 'giant rat humanoid wearing a tiny crown and a tattered royal cloak'),
-    ('Mummy Cat', 'Undead', 'tiny', 'side', 'cat', 'small cat wrapped in mummy bandages with glowing eyes'),
+    ('Mummy Cat', 'Undead', 'tiny', 'side', 'cat', 'small sitting cat completely wrapped in beige linen mummy bandages, pointy ears, glowing green eyes, a gold collar'),
     ('Spectral Knight', 'Undead', 'medium', 'front', 'mannequin', 'ghostly green knight in spectral armor with a glowing sword'),
     ('Bone Dragon', 'Undead', 'huge', 'side', 'custom', 'skeletal dragon made of bones with green glowing eyes and tattered wings'),
     # original animal-folk heroes (our own designs)

@@ -31520,6 +31520,1486 @@
   ]
  },
  {
+  "id": "treant-sapling",
+  "name": "Treant Sapling",
+  "category": "Plant",
+  "size": "medium",
+  "tags": [
+   "Plant",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "tan",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Tan Skin",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "tan",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mushroom-folk",
+  "name": "Mushroom Folk",
+  "category": "Plant",
+  "size": "small",
+  "tags": [
+   "Plant",
+   "Small"
+  ],
+  "slots": [
+   "charcoal",
+   "crimson",
+   "peach",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Crimson",
+   "Peach Skin",
+   "Snow White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "crimson",
+     "peach",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "stone-sentinel",
+  "name": "Stone Sentinel",
+  "category": "Construct",
+  "size": "large",
+  "tags": [
+   "Construct",
+   "Large"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "latte",
+   "ice-blue"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Latte Brown",
+   "Ice Blue"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "latte",
+     "ice-blue"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "clockwork-soldier",
+  "name": "Clockwork Soldier",
+  "category": "Construct",
+  "size": "medium",
+  "tags": [
+   "Construct",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "plum",
+   "bronze"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Plum",
+   "Bronze"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "plum",
+     "bronze"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "scarecrow",
+  "name": "Scarecrow",
+  "category": "Construct",
+  "size": "medium",
+  "tags": [
+   "Construct",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "leather",
+   "steel",
+   "gold"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Leather Brown",
+   "Steel Blue Gray",
+   "Gold"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "leather",
+     "steel",
+     "gold"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sea-serpent",
+  "name": "Sea Serpent",
+  "category": "Monstrosity",
+  "size": "huge",
+  "tags": [
+   "Monstrosity",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "grass",
+   "ice-blue"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Grass Green",
+   "Ice Blue"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "grass",
+     "ice-blue"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "frost-troll",
+  "name": "Frost Troll",
+  "category": "Giant",
+  "size": "large",
+  "tags": [
+   "Giant",
+   "Large"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "sky-blue",
+   "ice-blue"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Sky Blue",
+   "Ice Blue"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "ice-blue"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "swamp-troll",
+  "name": "Swamp Troll",
+  "category": "Giant",
+  "size": "large",
+  "tags": [
+   "Giant",
+   "Large"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "olive",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Olive",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "olive",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shadow-demon",
+  "name": "Shadow Demon",
+  "category": "Fiend",
+  "size": "medium",
+  "tags": [
+   "Fiend",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "slate",
+   "stone-gray",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Slate",
+   "Stone Gray",
+   "Snow White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "slate",
+     "stone-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fire-imp",
+  "name": "Fire Imp",
+  "category": "Fiend",
+  "size": "tiny",
+  "tags": [
+   "Fiend",
+   "Tiny"
+  ],
+  "slots": [
+   "charcoal",
+   "scarlet",
+   "orange",
+   "sand"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Scarlet Red",
+   "Mandarin Orange",
+   "Sand"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "scarlet",
+     "orange",
+     "sand"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pixie",
+  "name": "Pixie",
+  "category": "Fey",
+  "size": "tiny",
+  "tags": [
+   "Fey",
+   "Tiny"
+  ],
+  "slots": [
+   "charcoal",
+   "purple",
+   "tan",
+   "ice-blue"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Royal Purple",
+   "Tan Skin",
+   "Ice Blue"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "purple",
+     "tan",
+     "ice-blue"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forest-spirit",
+  "name": "Forest Spirit",
+  "category": "Fey",
+  "size": "medium",
+  "tags": [
+   "Fey",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "copper",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Copper",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "copper",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "unicorn-foal",
+  "name": "Unicorn Foal",
+  "category": "Celestial",
+  "size": "medium",
+  "tags": [
+   "Celestial",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "steel",
+   "pink",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Steel Blue Gray",
+   "Sakura Pink",
+   "Snow White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "steel",
+     "pink",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "griffon-chick",
+  "name": "Griffon Chick",
+  "category": "Monstrosity",
+  "size": "small",
+  "tags": [
+   "Monstrosity",
+   "Small"
+  ],
+  "slots": [
+   "charcoal",
+   "latte",
+   "amber",
+   "bone-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Latte Brown",
+   "Amber",
+   "Bone White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "latte",
+     "amber",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dragon-hatchling",
+  "name": "Dragon Hatchling",
+  "category": "Dragon",
+  "size": "tiny",
+  "tags": [
+   "Dragon",
+   "Tiny"
+  ],
+  "slots": [
+   "charcoal",
+   "crimson",
+   "amber",
+   "bone-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Crimson",
+   "Amber",
+   "Bone White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "crimson",
+     "amber",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "slime",
+  "name": "Slime",
+  "category": "Ooze",
+  "size": "small",
+  "tags": [
+   "Ooze",
+   "Small"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "grass",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Grass Green",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "grass",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fire-slime",
+  "name": "Fire Slime",
+  "category": "Ooze",
+  "size": "small",
+  "tags": [
+   "Ooze",
+   "Small"
+  ],
+  "slots": [
+   "charcoal",
+   "scarlet",
+   "orange",
+   "sand"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Scarlet Red",
+   "Mandarin Orange",
+   "Sand"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "scarlet",
+     "orange",
+     "sand"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rat-king",
+  "name": "Rat King",
+  "category": "Monstrosity",
+  "size": "medium",
+  "tags": [
+   "Monstrosity",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "crimson",
+   "amber",
+   "bone-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Crimson",
+   "Amber",
+   "Bone White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "crimson",
+     "amber",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "spectral-knight",
+  "name": "Spectral Knight",
+  "category": "Undead",
+  "size": "medium",
+  "tags": [
+   "Undead",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "teal",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Teal",
+   "Snow White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "teal",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bone-dragon",
+  "name": "Bone Dragon",
+  "category": "Undead",
+  "size": "huge",
+  "tags": [
+   "Undead",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "latte",
+   "bone-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Latte Brown",
+   "Bone White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "latte",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
   "id": "toadfolk-pugilist",
   "name": "Toadfolk Pugilist",
   "category": "Humanoid",
@@ -31845,6 +33325,2362 @@
      "navy",
      "terracotta",
      "ash-gray"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-barbarian-female",
+  "name": "Human Barbarian (Female)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Barbarian",
+  "tags": [
+   "Human",
+   "Barbarian",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "tan",
+   "bone-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Tan Skin",
+   "Bone White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "tan",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-bard-male",
+  "name": "Human Bard (Male)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Bard",
+  "tags": [
+   "Human",
+   "Bard",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "magenta",
+   "tan",
+   "amber"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Magenta",
+   "Tan Skin",
+   "Amber"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "magenta",
+     "tan",
+     "amber"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-cleric-female",
+  "name": "Human Cleric (Female)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Cleric",
+  "tags": [
+   "Human",
+   "Cleric",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "royal-blue",
+   "steel",
+   "peach"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Royal Blue",
+   "Steel Blue Gray",
+   "Peach Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "royal-blue",
+     "steel",
+     "peach"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-fighter-female",
+  "name": "Human Fighter (Female)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Fighter",
+  "tags": [
+   "Human",
+   "Fighter",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "crimson",
+   "umber",
+   "steel"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Crimson",
+   "Umber Skin",
+   "Steel Blue Gray"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "crimson",
+     "umber",
+     "steel"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-monk-male",
+  "name": "Human Monk (Male)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Monk",
+  "tags": [
+   "Human",
+   "Monk",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "terracotta",
+   "orange",
+   "peach"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Terracotta",
+   "Mandarin Orange",
+   "Peach Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "terracotta",
+     "orange",
+     "peach"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-paladin-female",
+  "name": "Human Paladin (Female)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Paladin",
+  "tags": [
+   "Human",
+   "Paladin",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "umber",
+   "steel",
+   "amber"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Umber Skin",
+   "Steel Blue Gray",
+   "Amber"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "umber",
+     "steel",
+     "amber"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-ranger-male",
+  "name": "Human Ranger (Male)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Ranger",
+  "tags": [
+   "Human",
+   "Ranger",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "tan",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Tan Skin",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "tan",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-rogue-female",
+  "name": "Human Rogue (Female)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Rogue",
+  "tags": [
+   "Human",
+   "Rogue",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "chocolate",
+   "steel",
+   "peach"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Chocolate",
+   "Steel Blue Gray",
+   "Peach Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "chocolate",
+     "steel",
+     "peach"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-sorcerer-male",
+  "name": "Human Sorcerer (Male)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Sorcerer",
+  "tags": [
+   "Human",
+   "Sorcerer",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "tan",
+   "amber"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Tan Skin",
+   "Amber"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "tan",
+     "amber"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-warlock-female",
+  "name": "Human Warlock (Female)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Warlock",
+  "tags": [
+   "Human",
+   "Warlock",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "purple",
+   "tan"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Royal Purple",
+   "Tan Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "purple",
+     "tan"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "human-wizard-male",
+  "name": "Human Wizard (Male)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Wizard",
+  "tags": [
+   "Human",
+   "Wizard",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "umber",
+   "amber"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Umber Skin",
+   "Amber"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "umber",
+     "amber"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-barbarian-female",
+  "name": "Elf Barbarian (Female)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Barbarian",
+  "tags": [
+   "Elf",
+   "Barbarian",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "copper",
+   "bone-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Copper",
+   "Bone White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "copper",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-bard-male",
+  "name": "Elf Bard (Male)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Bard",
+  "tags": [
+   "Elf",
+   "Bard",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "plum",
+   "royal-blue",
+   "tan"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Plum",
+   "Royal Blue",
+   "Tan Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "plum",
+     "royal-blue",
+     "tan"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-druid-male",
+  "name": "Elf Druid (Male)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Druid",
+  "tags": [
+   "Elf",
+   "Druid",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "tan",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Tan Skin",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "tan",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-fighter-female",
+  "name": "Elf Fighter (Female)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Fighter",
+  "tags": [
+   "Elf",
+   "Fighter",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "wine",
+   "umber",
+   "steel"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Wine",
+   "Umber Skin",
+   "Steel Blue Gray"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "wine",
+     "umber",
+     "steel"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-monk-male",
+  "name": "Elf Monk (Male)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Monk",
+  "tags": [
+   "Elf",
+   "Monk",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "terracotta",
+   "amber",
+   "porcelain"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Terracotta",
+   "Amber",
+   "Porcelain Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "terracotta",
+     "amber",
+     "porcelain"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-ranger-male",
+  "name": "Elf Ranger (Male)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Ranger",
+  "tags": [
+   "Elf",
+   "Ranger",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "tan",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Tan Skin",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "tan",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-rogue-female",
+  "name": "Elf Rogue (Female)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Rogue",
+  "tags": [
+   "Elf",
+   "Rogue",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "dark-brown",
+   "steel",
+   "peach"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Dark Brown",
+   "Steel Blue Gray",
+   "Peach Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "dark-brown",
+     "steel",
+     "peach"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-sorcerer-male",
+  "name": "Elf Sorcerer (Male)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Sorcerer",
+  "tags": [
+   "Elf",
+   "Sorcerer",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "tan",
+   "ice-blue"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Tan Skin",
+   "Ice Blue"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "tan",
+     "ice-blue"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-warlock-female",
+  "name": "Elf Warlock (Female)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Warlock",
+  "tags": [
+   "Elf",
+   "Warlock",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "purple",
+   "tan"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Royal Purple",
+   "Tan Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "purple",
+     "tan"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "elf-wizard-male",
+  "name": "Elf Wizard (Male)",
+  "size": "medium",
+  "race": "Elf",
+  "class": "Wizard",
+  "tags": [
+   "Elf",
+   "Wizard",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "deep-brown",
+   "bronze"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Deep Brown Skin",
+   "Bronze"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "deep-brown",
+     "bronze"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-barbarian-female",
+  "name": "Dwarf Barbarian (Female)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Barbarian",
+  "tags": [
+   "Dwarf",
+   "Barbarian",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "copper",
+   "sand"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Copper",
+   "Sand"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "copper",
+     "sand"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-cleric-female",
+  "name": "Dwarf Cleric (Female)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Cleric",
+  "tags": [
+   "Dwarf",
+   "Cleric",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "umber",
+   "steel",
+   "amber"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Umber Skin",
+   "Steel Blue Gray",
+   "Amber"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "umber",
+     "steel",
+     "amber"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-fighter-female",
+  "name": "Dwarf Fighter (Female)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Fighter",
+  "tags": [
+   "Dwarf",
+   "Fighter",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "terracotta",
+   "steel"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Terracotta",
+   "Steel Blue Gray"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "terracotta",
+     "steel"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-monk-male",
+  "name": "Dwarf Monk (Male)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Monk",
+  "tags": [
+   "Dwarf",
+   "Monk",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "umber",
+   "copper",
+   "orange"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Umber Skin",
+   "Copper",
+   "Mandarin Orange"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "umber",
+     "copper",
+     "orange"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-paladin-female",
+  "name": "Dwarf Paladin (Female)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Paladin",
+  "tags": [
+   "Dwarf",
+   "Paladin",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "crimson",
+   "umber",
+   "amber"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Crimson",
+   "Umber Skin",
+   "Amber"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "crimson",
+     "umber",
+     "amber"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-ranger-male",
+  "name": "Dwarf Ranger (Male)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Ranger",
+  "tags": [
+   "Dwarf",
+   "Ranger",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "tan",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Tan Skin",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "tan",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-rogue-female",
+  "name": "Dwarf Rogue (Female)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Rogue",
+  "tags": [
+   "Dwarf",
+   "Rogue",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "copper",
+   "silver"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Copper",
+   "Silver"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "copper",
+     "silver"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-sorcerer-male",
+  "name": "Dwarf Sorcerer (Male)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Sorcerer",
+  "tags": [
+   "Dwarf",
+   "Sorcerer",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "deep-brown",
+   "bronze"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Deep Brown Skin",
+   "Bronze"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "deep-brown",
+     "bronze"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-warlock-female",
+  "name": "Dwarf Warlock (Female)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Warlock",
+  "tags": [
+   "Dwarf",
+   "Warlock",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "purple",
+   "tan"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Royal Purple",
+   "Tan Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "purple",
+     "tan"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dwarf-wizard-male",
+  "name": "Dwarf Wizard (Male)",
+  "size": "medium",
+  "race": "Dwarf",
+  "class": "Wizard",
+  "tags": [
+   "Dwarf",
+   "Wizard",
+   "Medium"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "umber",
+   "bronze"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Umber Skin",
+   "Bronze"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "umber",
+     "bronze"
     ]
    },
    {
