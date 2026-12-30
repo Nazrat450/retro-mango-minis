@@ -728,6 +728,39 @@ FRONT_DRAGONS = [
 ]
 
 
+# Wave 7: the Feywild (folklore + SRD fey), the last SRD beasts, small animals and more playable races.
+W7 = [
+    ('Faerie Queen', 'Fey', 'medium', 'front', 'mannequin', 'regal fey queen with PALE PEACH SKIN and a bright clearly visible face (light skin, dark eyes, small mouth), long red hair, a small gold crown, a plain long green gown, two big purple butterfly wings behind her, holding a wand'),
+    ('Selkie', 'Fey', 'medium', 'front', 'mannequin', 'seal-folk woman wearing a grey sealskin cloak with the seal head as a hood, long dark wet hair, bare feet, holding a pearl'),
+    ('Pooka', 'Fey', 'medium', 'front', 'mannequin', 'mischievous goblin-like fey with long rabbit ears, shaggy black fur, glowing yellow eyes, a wide grin and a ragged green coat'),
+    ('Wild Huntsman', 'Fey', 'medium', 'front', 'mannequin', 'spectral fey hunter in dark leather and a cloak of autumn leaves, wearing a stag skull helm with big antlers, holding a hunting horn and a spear'),
+    ('Barghest', 'Fiend', 'large', 'side', 'dog', 'huge black goblin-hound with glowing red eyes, a burning orange mane, shaggy fur and big fangs'),
+    ('Green Man', 'Fey', 'medium', 'front', 'mannequin', 'tall humanoid made of leaves and vines, a face of oak leaves, a mossy body and flowers growing on the shoulders'),
+    ('White Hart', 'Fey', 'large', 'side', 'horse', 'majestic pure white stag with huge golden antlers, silver hooves and a faint glow'),
+    ('Bluecap', 'Fey', 'tiny', 'front', 'mannequin', 'tiny mining fairy with a tall blue pointed cap, a lantern with a blue flame and a little pickaxe'),
+    ('Spriggan', 'Fey', 'medium', 'front', 'mannequin', 'gnarled twiggy fey brute with bark skin, a mossy beard, glowing green eyes and a heavy wooden club'),
+    ('Nixie', 'Fey', 'small', 'front', 'mannequin', 'small water fairy girl with a clear readable light blue face with big eyes and a smile, long dark green hair, pointed fin ears, a simple dress of green lily pads, bare feet'),
+    ('Firefly Fairy', 'Fey', 'tiny', 'front', 'mannequin', 'tiny fairy with clear dragonfly wings, a glowing yellow light at her back and a dress made of a green leaf'),
+    ('Changeling', 'Fey', 'small', 'front', 'mannequin', 'eerie pale fey child with big black eyes, a crooked smile, a crown of twigs and a ragged grey nightgown, holding a cracked doll'),
+    ('Killer Whale', 'Beast', 'huge', 'side', 'custom', 'one black and white orca killer whale leaping out of a splash of water, white eye patch, big dorsal fin'),
+    ('Giant Shark', 'Beast', 'huge', 'side', 'custom', 'ONE single huge grey shark swimming, big dorsal fin, open jaws with rows of teeth, only one shark'),
+    ('Flying Snake', 'Beast', 'tiny', 'side', 'custom', 'long thin green snake with a wavy serpent body, a snake head with a forked tongue and two small yellow feathered bird wings, flying sideways'),
+    ('Octopus', 'Beast', 'small', 'front', 'custom', 'orange-red octopus with eight curling tentacles and big eyes'),
+    ('Otter', 'Beast', 'tiny', 'side', 'custom', 'brown river otter standing on its hind legs holding a fish'),
+    ('Hedgehog', 'Beast', 'tiny', 'side', 'custom', 'small brown hedgehog with a coat of spines and a little black nose'),
+    ('Raccoon', 'Beast', 'tiny', 'side', 'custom', 'grey raccoon with a black bandit mask and a ringed striped tail'),
+]
+
+# (race, class, gender, size, look) - SRD 5.2 species and original animal-folk heroes
+W7_HEROES = [
+    ('Aasimar', 'Paladin', 'female', 'medium', 'aasimar woman, a celestial-blooded human with a clear readable face with eyes, nose and mouth, long golden hair, no helmet, a thin gold halo above her head, small white feathered wings, in white and gold plate holding a longsword and a shield'),
+    ('Goliath', 'Barbarian', 'male', 'medium', 'goliath man, a towering giant-kin with grey stone-like skin marked with dark patterns, bald head, wearing furs, holding a huge greataxe'),
+    ('Orc', 'Ranger', 'female', 'medium', 'orc woman with green skin, small tusks and braided black hair, in leather armor and a fur cloak, holding a longbow'),
+    ('Catfolk', 'Rogue', 'male', 'medium', 'catfolk man, an upright cat-person with spotted tan fur, cat ears and a long tail, in dark leather armor with a hood, holding two daggers'),
+    ('Owlfolk', 'Wizard', 'female', 'medium', 'owlfolk woman, an upright owl-person with brown and white feathers, large round eyes and feathered wing-arms, in blue wizard robes holding a staff and a spellbook'),
+]
+
+
 def slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
 
@@ -813,6 +846,14 @@ def entries():
     out.append(dict(id='rove-r-no-helm', name='Rove-R (No Helm)', race='Human', **{'class': 'Paladin'}, size='medium',
                     view='front', template='mannequin', kind='hero', wave=6, order=6,
                     desc='Rove-R without his helm: shaggy white hair, ivory and gold plate, sword raised, helm at his feet'))
+    # wave 7: fey, beasts and new races
+    for name, cat, size, view, tpl, desc in W7:
+        out.append(dict(id=slug(name), name=name, category=cat, size=size, view=view, template=tpl,
+                        desc=f'{name}, {desc}', kind='monster', wave=7))
+    for race, cls, gender, size, look in W7_HEROES:
+        out.append(dict(id=slug(f'{race} {cls}'), name=f'{race} {cls} ({gender.title()})', race=race, **{'class': cls},
+                        size=size, view='front', template='mannequin', kind='hero', wave=7, gender=gender,
+                        anyskin=race != 'Aasimar', desc=f'{race} {cls}, a {look}'))
     ids = [e['id'] for e in out]
     assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
     return out
