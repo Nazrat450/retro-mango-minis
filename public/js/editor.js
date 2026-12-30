@@ -689,10 +689,13 @@ class Workshop {
     for (const sd of ['front', 'back']) for (const row of this.grids[sd]) for (const ch of row) used.add(ch);
     this.s.parts = this.s.parts.filter((p) => p.id === 'outline' || p.src || used.has(p.key));
     this.reduceColors(this.s.slots.length > 4 ? 8 : 4);
-    if (side === 'front' && this.grids.back.every((row) => row.every((c2) => c2 === '.' || c2 === '#'))) this.autoBack();
+    const madeBack = side === 'front' && this.grids.back.every((row) => row.every((c2) => c2 === '.' || c2 === '#'));
+    if (madeBack) this.autoBack();
     this.colorView = 'original';
     this.renderColorView();
-    this.side = side;
+    // show the generated back first, so it can be touched up straight away
+    this.side = madeBack ? 'back' : side;
+    if (madeBack) noteToast('Back made automatically - touch it up with the pencil, or press Auto back to redo it. Ghost shows the front behind it.');
     this.renderParts();
     this.renderToolbar();
     this.refresh(true);
@@ -837,6 +840,15 @@ class Workshop {
     this.root.innerHTML = '';
     if (ws === this) ws = null;
   }
+}
+
+function noteToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('error');
+  t.classList.add('show');
+  clearTimeout(noteToast.t);
+  noteToast.t = setTimeout(() => t.classList.remove('show'), 6500);
 }
 
 function alertToast(msg) {
