@@ -246,27 +246,33 @@
   "open": false
  },
  "half-orc-bard-male": {
-  "tries": 1,
-  "why": "face",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "unreadable face / floating parts",
+  "final": true,
+  "open": true
  },
  "half-orc-monk-male": {
-  "tries": 1,
-  "why": "face",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "unreadable face / floating parts",
+  "final": true,
+  "open": true
  },
  "half-orc-paladin-female": {
-  "tries": 1,
-  "why": "face",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "unreadable face / floating parts",
+  "final": true,
+  "open": true
  },
  "half-orc-warlock-female": {
   "tries": 1,
   "why": "face",
   "final": false,
   "open": false
+ },
+ "poltergeist": {
+  "tries": 3,
+  "why": "unreadable face / floating parts",
+  "final": true,
+  "open": true
  }
 }
