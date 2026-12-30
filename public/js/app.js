@@ -40,6 +40,8 @@ const state = {
   spoolPreview: false, // mode 2: show every mini recoloured with those spools
   spoolTol: 'normal',
   spoolPick: null, // which spool's colour picker is open
+  spoolOpen: true, // My printer card expanded
+  fold: { types: false, sizes: false }, // folded filter sections
   spoolVariant: {}, // mini id -> which spool arrangement the rearrange button is on (0 = best)
   moreFilters: false, // race / class section open in the sidebar
   selectedPart: null,
@@ -59,7 +61,7 @@ const history = { undo: [], redo: [] };
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
-    for (const k of ['separate', 'layFlat', 'maxSlots', 'table', 'die', 'queue', 'view', 'spoolMatch', 'spoolPreview', 'spoolTol', 'spoolVariant']) if (k in p) state[k] = p[k];
+    for (const k of ['separate', 'layFlat', 'maxSlots', 'table', 'die', 'queue', 'view', 'spoolMatch', 'spoolPreview', 'spoolTol', 'spoolVariant', 'spoolOpen', 'fold']) if (k in p) state[k] = p[k];
     if (Array.isArray(p.printerSpools) && p.printerSpools.length === 4) state.spools = p.printerSpools;
     if (p.base) {
       // Old defaults (6x2 mm open pocket, 0.15 mm peg fit) -> 8x3 mm sealed magnets, snug peg.
@@ -72,10 +74,10 @@ function loadPrefs() {
   } catch { /* first run */ }
 }
 function savePrefs() {
-  const { build, base, separate, layFlat, maxSlots, table, die, queue, view, spools, spoolMatch, spoolPreview, spoolTol, spoolVariant } = state;
+  const { build, base, separate, layFlat, maxSlots, table, die, queue, view, spools, spoolMatch, spoolPreview, spoolTol, spoolVariant, spoolOpen, fold } = state;
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({ build, base, separate, layFlat, maxSlots, table, die, queue, view, spools: getCustomFilaments(),
-      printerSpools: spools, spoolMatch, spoolPreview, spoolTol, spoolVariant }));
+      printerSpools: spools, spoolMatch, spoolPreview, spoolTol, spoolVariant, spoolOpen, fold }));
   } catch { /* storage full / private mode */ }
 }
 
@@ -403,8 +405,15 @@ function renderSpools() {
     </div>`;
   const matchCount = state.spoolMatch ? state.sprites.filter((x) => spoolMatchOf(x)).length : 0;
   const plate = state.queue.length;
+  el.classList.toggle('folded', !state.spoolOpen);
+  if (!state.spoolOpen) {
+    el.innerHTML = `<button class="spool-head fold-head" data-spool-toggle aria-expanded="false" title="Show My printer">
+      <h3>My printer</h3><span class="mini-sw">${state.spools.map((r) => `<i style="background:${resolveColor(r).hex}"></i>`).join('')}</span>
+      ${state.spoolMatch ? '<span class="mode-pill">Match</span>' : ''}${state.spoolPreview ? '<span class="mode-pill">Preview</span>' : ''}<span class="chev-ico">▸</span></button>`;
+    return;
+  }
   el.innerHTML = `
-    <div class="spool-head"><h3>My printer</h3><span class="hint">the 4 filaments loaded now</span></div>
+    <button class="spool-head fold-head" data-spool-toggle aria-expanded="true" title="Hide My printer"><h3>My printer</h3><span class="hint">the 4 filaments loaded now</span><span class="chev-ico open">▸</span></button>
     <div class="spools">${sw}</div>
     ${picker}
     <div class="spool-modes">
@@ -510,12 +519,17 @@ function renderFilters() {
   if (state.spoolMatch) tags.unshift('<button class="tag spool-tag" data-spool-off title="Stop matching my spools">My spools <span>✕</span></button>');
   const moreValues = [races, classes].map((f) => [f, facetValues(f)]).filter(([, v]) => v.length);
   const label = (f) => `<div class="filter-label"><span>${f.label}</span>${state.filters[f.key].length ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>`;
+  // Type and Size fold away: the heading toggles them, and shows how many are picked while folded
+  const foldLabel = (f) => {
+    const n = state.filters[f.key].length, folded = state.fold?.[f.key];
+    return `<div class="filter-label"><button class="fold-btn" data-fold="${f.key}" aria-expanded="${!folded}"><span class="chev-ico ${folded ? '' : 'open'}">▸</span><span>${f.label}</span>${folded && n ? ` <span class="count-dot">${n}</span>` : ''}</button>${n ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>`;
+  };
   const sortOpt = (v, t) => `<option value="${v}" ${state.sort === v ? 'selected' : ''}>${t}</option>`;
   el.innerHTML = `
-    ${label(types)}
-    <div class="chip-row wrap type-row">${chipRow(types, facetValues(types))}</div>
-    ${label(sizes)}
-    <div class="chip-row size-row">${chipRow(sizes, facetValues(sizes), { short: true })}</div>
+    ${foldLabel(types)}
+    ${state.fold?.types ? '' : `<div class="chip-row wrap type-row">${chipRow(types, facetValues(types))}</div>`}
+    ${foldLabel(sizes)}
+    ${state.fold?.sizes ? '' : `<div class="chip-row size-row">${chipRow(sizes, facetValues(sizes), { short: true })}</div>`}
     ${moreValues.length ? `<details class="more-filters" ${state.moreFilters || heroFacets ? 'open' : ''}>
       <summary>Race &amp; class${heroFacets ? ` <span class="count-dot">${heroFacets}</span>` : ''}</summary>
       ${moreValues.map(([f, v]) => `${label(f)}<div class="chip-row wrap">${chipRow(f, v)}</div>`).join('')}
@@ -1164,12 +1178,15 @@ function bind() {
     if (fc) return toggleFilter(fc.dataset.facet, fc.dataset.v);
     const cf = e.target.closest('[data-clear-facet]');
     if (cf) { e.preventDefault(); state.filters[cf.dataset.clearFacet] = []; return refreshFilters(); }
+    const fb = e.target.closest('[data-fold]');
+    if (fb) { state.fold = { ...state.fold, [fb.dataset.fold]: !state.fold?.[fb.dataset.fold] }; savePrefs(); renderFilters(); return; }
     const vm = e.target.closest('[data-view-mode]');
     if (vm) { state.view = vm.dataset.viewMode; savePrefs(); renderFilters(); renderList(); return; }
     if (e.target.closest('[data-spool-off]')) { state.spoolMatch = false; spoolsChanged(); return; }
     if (e.target.closest('[data-clear-search]')) { state.search = ''; $('#search').value = ''; $('#lib-search').value = ''; refreshFilters(); }
   });
   $('#spool-card').addEventListener('click', (e) => {
+    if (e.target.closest('[data-spool-toggle]')) { state.spoolOpen = !state.spoolOpen; state.spoolPick = null; savePrefs(); renderSpools(); return; }
     const slot = e.target.closest('[data-spool-slot]');
     if (slot) { const i = +slot.dataset.spoolSlot; state.spoolPick = state.spoolPick === i ? null : i; renderSpools(); return; }
     const set = e.target.closest('[data-set-spool]');

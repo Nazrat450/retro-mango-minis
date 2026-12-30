@@ -69,6 +69,11 @@ class Workshop {
     this.part = sprite.parts.find((p) => p.id !== 'outline')?.key || '#';
     this.zoom = 14;
     this.mirrorDraw = false;
+    this.mirrorAxis = null;    // column the mirror line sits on (x.5 = between two columns); null = centre
+    this.settingAxis = false;  // next click on the canvas places the mirror line
+    this.sel = null;           // selection box {x0, y0, x1, y1} (inclusive)
+    this.float = null;         // a lifted copy being dragged {x, y, w, h, px: [[dx, dy, key]]}
+    this.clip = null;          // Ctrl+C buffer
     this.onion = true;
     this.grid = true;
     this.undoStack = [];
@@ -337,9 +342,17 @@ class Workshop {
             <button class="ws-tool" data-tool="fill" title="Fill (G)">Fill</button>
             <button class="ws-tool" data-tool="line" title="Line (L)">╱ Line</button>
             <button class="ws-tool" data-tool="picker" title="Eyedropper (I): click a pixel to paint with its colour. Alt+click works with any tool">◉ Eyedropper</button>
+            <button class="ws-tool" data-tool="select" title="Select (S): drag a box, then drag inside it to move a copy - the original stays">⬚ Select</button>
+            <span class="ws-selbar hidden" id="ws-selbar">
+              <button class="ws-tool" id="ws-flip" title="Flip the selection left/right (H)">⇋ Flip</button>
+              <button class="ws-tool" id="ws-copy" title="Copy (Ctrl+C)">Copy</button>
+              <button class="ws-tool" id="ws-paste" title="Paste (Ctrl+V) - also onto the other side">Paste</button>
+              <button class="ws-tool" id="ws-drop" title="Put the copy down (Enter)">Drop</button>
+            </span>
             <span class="ws-brush" id="ws-brush" title="The colour you are painting with"></span>
             <span class="sep"></span>
             <button class="ws-tool" id="ws-mirror" title="Mirror drawing left/right (M)">⇋ Mirror draw</button>
+            <button class="ws-tool" id="ws-axis" title="Click, then click the canvas where the mirror line should go (Shift+click the canvas also sets it). Right-click resets it to the centre">┆ Set mirror line</button>
             <button class="ws-tool" id="ws-onion" title="Ghost the other side (O)">Ghost</button>
             <button class="ws-tool" id="ws-gridbtn" title="Pixel grid">▦ Grid</button>
             <span class="sep"></span>
@@ -385,6 +398,7 @@ class Workshop {
   }
 
   setTool(tool) {
+    if (tool !== 'select') { this.commitFloat(); this.sel = null; }
     // remember the drawing tool so the eyedropper can hand back to it
     if (this.tool !== 'picker' && this.tool !== 'eraser') this.lastTool = this.tool;
     this.tool = tool;
@@ -394,6 +408,9 @@ class Workshop {
   renderToolbar() {
     this.root.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.tool));
     if (this.canvas) this.canvas.classList.toggle('picking', this.tool === 'picker');
+    if (this.canvas) this.canvas.classList.toggle('placing', this.settingAxis);
+    $('#ws-selbar', this.root)?.classList.toggle('hidden', this.tool !== 'select');
+    $('#ws-axis', this.root)?.classList.toggle('on', this.settingAxis || this.mirrorAxis !== null);
     const bp = this.partByKey(this.part);
     const brush = $('#ws-brush', this.root);
     if (brush) brush.innerHTML = bp ? `<i style="background:${this.shownHex(bp)}"></i>${esc(bp.label || bp.id)}` : '';
@@ -455,9 +472,15 @@ class Workshop {
     const resize = () => this.resize(+$('#ws-w', r).value, +$('#ws-h', r).value);
     $('#ws-w', r).onchange = resize;
     $('#ws-h', r).onchange = resize;
-    $('#ws-side', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { this.side = b.dataset.v; this.renderToolbar(); this.draw(); } };
+    $('#ws-side', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { this.commitFloat(); this.sel = null; this.side = b.dataset.v; this.renderToolbar(); this.draw(); } };
     r.querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => { this.setTool(b.dataset.tool); }));
-    $('#ws-mirror', r).onclick = () => { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); };
+    $('#ws-mirror', r).onclick = () => { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); this.draw(); };
+    $('#ws-axis', r).onclick = () => { this.settingAxis = !this.settingAxis; this.renderToolbar(); this.draw(); if (this.settingAxis) noteToast('Click the canvas where the mirror line should go'); };
+    $('#ws-axis', r).oncontextmenu = (e) => { e.preventDefault(); this.mirrorAxis = null; this.settingAxis = false; this.renderToolbar(); this.draw(); noteToast('Mirror line back in the centre'); };
+    $('#ws-flip', r).onclick = () => this.flipSel();
+    $('#ws-copy', r).onclick = () => this.copySel();
+    $('#ws-paste', r).onclick = () => this.pasteClip();
+    $('#ws-drop', r).onclick = () => this.commitFloat();
     $('#ws-onion', r).onclick = () => { this.onion = !this.onion; this.renderToolbar(); this.draw(); };
     $('#ws-gridbtn', r).onclick = () => { this.grid = !this.grid; this.renderToolbar(); this.draw(); };
     $('#ws-silhouette', r).onclick = () => { this.snapshot(); this.copySilhouette(); this.refresh(); };
@@ -529,8 +552,33 @@ class Workshop {
       this.renderToolbar();
       return true;
     };
+    let selecting = null, dragging = null;
     this.canvas.onpointerdown = (e) => {
       const [x, y] = cell(e);
+      // place the mirror line (after Set mirror line, or Shift+click): on a column or between two
+      if (this.settingAxis || (e.shiftKey && this.tool !== 'select')) {
+        const rect = this.canvas.getBoundingClientRect();
+        const fx = (e.clientX - rect.left) / this.zoom;
+        this.mirrorAxis = Math.max(0, Math.min(this.w - 1, Math.round(fx * 2) / 2 - 0.5));
+        this.settingAxis = false;
+        this.mirrorDraw = true;
+        this.renderToolbar();
+        this.draw();
+        return;
+      }
+      if (this.tool === 'select') {
+        this.canvas.setPointerCapture(e.pointerId);
+        if (this.inSel(x, y)) {
+          if (!this.float) this.float = this.liftCopy();      // drag a copy; the original stays where it is
+          if (this.float) dragging = { ox: x - this.float.x, oy: y - this.float.y };
+          return;
+        }
+        this.commitFloat();
+        selecting = [Math.max(0, Math.min(this.w - 1, x)), Math.max(0, Math.min(this.h - 1, y))];
+        this.sel = { x0: selecting[0], y0: selecting[1], x1: selecting[0], y1: selecting[1] };
+        this.draw();
+        return;
+      }
       if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
       // Alt+click or middle click picks with any tool; the Eyedropper tool picks on a normal click
       if (e.altKey || e.button === 1 || this.tool === 'picker') { e.preventDefault(); pick(x, y); return; }
@@ -548,6 +596,18 @@ class Workshop {
     this.canvas.onpointermove = (e) => {
       const [x, y] = cell(e);
       $('#ws-pos', r).textContent = x >= 0 && y >= 0 && x < this.w && y < this.h ? `x ${x}  y ${y}  ${this.partByKey(this.grids[this.side][y][x])?.label || 'empty'}` : '–';
+      if (selecting) {
+        const cx = Math.max(0, Math.min(this.w - 1, x)), cy = Math.max(0, Math.min(this.h - 1, y));
+        this.sel = { x0: Math.min(selecting[0], cx), y0: Math.min(selecting[1], cy), x1: Math.max(selecting[0], cx), y1: Math.max(selecting[1], cy) };
+        this.draw();
+        return;
+      }
+      if (dragging && this.float) {
+        this.float.x = x - dragging.ox;
+        this.float.y = y - dragging.oy;
+        this.draw();
+        return;
+      }
       if (!painting) return;
       const ch = this._erase ? '.' : this.part;
       if (this.tool === 'line') {
@@ -559,16 +619,75 @@ class Workshop {
       this._last = [x, y];
       this.draw();
     };
-    this.canvas.onpointerup = () => { if (painting) { painting = false; this._last = null; this.refresh(); } };
+    this.canvas.onpointerup = () => {
+      selecting = null;
+      dragging = null;
+      if (painting) { painting = false; this._last = null; this.refresh(); }
+    };
     this.canvas.oncontextmenu = (e) => e.preventDefault();
   }
 
   // ------------------------------------------------------------ editing ops
+  // ---- selection: box select, lift a copy, drag it, flip it, put it down
+  inSel(x, y) {
+    const b = this.float ? { x0: this.float.x, y0: this.float.y, x1: this.float.x + this.float.w - 1, y1: this.float.y + this.float.h - 1 } : this.sel;
+    return !!b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
+  }
+  liftCopy() {
+    const b = this.sel;
+    if (!b) return null;
+    const g = this.grids[this.side], px = [];
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (g[y]?.[x] && g[y][x] !== '.') px.push([x - b.x0, y - b.y0, g[y][x]]);
+    return { x: b.x0, y: b.y0, w: b.x1 - b.x0 + 1, h: b.y1 - b.y0 + 1, px };
+  }
+  commitFloat() {
+    const f = this.float;
+    if (!f) return;
+    this.snapshot();
+    const g = this.grids[this.side];
+    for (const [dx, dy, k] of f.px) {
+      const x = f.x + dx, y = f.y + dy;
+      if (x >= 0 && y >= 0 && x < this.w && y < this.h) g[y][x] = k;
+    }
+    this.sel = { x0: Math.max(0, f.x), y0: Math.max(0, f.y), x1: Math.min(this.w - 1, f.x + f.w - 1), y1: Math.min(this.h - 1, f.y + f.h - 1) };
+    this.float = null;
+    this.refresh();
+  }
+  flipSel() {
+    if (!this.float) this.float = this.liftCopy();
+    if (!this.float) return;
+    const f = this.float;
+    f.px = f.px.map(([dx, dy, k]) => [f.w - 1 - dx, dy, k]);
+    this.draw();
+  }
+  copySel() {
+    const c = this.float || this.liftCopy();
+    if (c) { this.clip = { w: c.w, h: c.h, px: c.px.map((q) => q.slice()) }; noteToast('Copied - Ctrl+V pastes it (on either side)'); }
+  }
+  pasteClip() {
+    if (!this.clip) return;
+    this.commitFloat();
+    const at = this.sel || { x0: 1, y0: 1 };
+    this.float = { x: at.x0, y: at.y0, w: this.clip.w, h: this.clip.h, px: this.clip.px.map((q) => q.slice()) };
+    this.setTool('select');
+    this.draw();
+  }
+  clearSel() {
+    this.float = null;
+    this.sel = null;
+    this.draw();
+  }
+
+  // the mirrored column for mirror draw (around the mirror line)
+  mirrorX(x) {
+    const axis = this.mirrorAxis ?? (this.w - 1) / 2;
+    return Math.round(2 * axis - x);
+  }
   paintAt(x, y, ch) {
     const g = this.grids[this.side];
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
     g[y][x] = ch;
-    if (this.mirrorDraw) g[y][this.w - 1 - x] = ch;
+    if (this.mirrorDraw) { const mx = this.mirrorX(x); if (mx >= 0 && mx < this.w) g[y][mx] = ch; }
   }
   line(x0, y0, x1, y1, ch) {
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
@@ -591,7 +710,7 @@ class Workshop {
       const [cx, cy] = stack.pop();
       if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h || g[cy][cx] !== target) continue;
       g[cy][cx] = ch;
-      if (this.mirrorDraw) g[cy][this.w - 1 - cx] = ch;
+      if (this.mirrorDraw) { const mx = this.mirrorX(cx); if (mx >= 0 && mx < this.w) g[cy][mx] = ch; }
       stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
     }
   }
@@ -755,6 +874,30 @@ class Workshop {
       g.fillStyle = hexOf.get(k) || '#ff00ff';
       g.fillRect(x * z, y * z, z, z);
     }
+    // the lifted copy, the selection box and the mirror line
+    if (this.float) {
+      for (const [dx, dy, k] of this.float.px) {
+        g.fillStyle = hexOf.get(k) || '#ff00ff';
+        g.fillRect((this.float.x + dx) * z, (this.float.y + dy) * z, z, z);
+      }
+    }
+    const box = this.float ? { x0: this.float.x, y0: this.float.y, x1: this.float.x + this.float.w - 1, y1: this.float.y + this.float.h - 1 } : this.sel;
+    if (box) {
+      g.save();
+      g.lineWidth = 2;
+      g.setLineDash([5, 4]);
+      g.strokeStyle = '#000';
+      g.strokeRect(box.x0 * z + 1, box.y0 * z + 1, (box.x1 - box.x0 + 1) * z - 2, (box.y1 - box.y0 + 1) * z - 2);
+      g.lineDashOffset = 5;
+      g.strokeStyle = this.float ? '#ffb02e' : '#fff';
+      g.strokeRect(box.x0 * z + 1, box.y0 * z + 1, (box.x1 - box.x0 + 1) * z - 2, (box.y1 - box.y0 + 1) * z - 2);
+      g.restore();
+    }
+    if (this.mirrorDraw || this.settingAxis) {
+      const ax = ((this.mirrorAxis ?? (w - 1) / 2) + 0.5) * z;
+      g.fillStyle = 'rgba(61, 214, 181, 0.85)';
+      g.fillRect(ax - 1, 0, 2, h * z);
+    }
     if (this.grid && z >= 8) {
       g.strokeStyle = 'rgba(255,255,255,0.06)';
       g.lineWidth = 1;
@@ -845,16 +988,35 @@ class Workshop {
   }
 
   onKey(e) {
-    if (e.target.matches('input, select, textarea')) return;
+    if (e.target?.matches?.('input, select, textarea')) return;
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); this.redo(); return; }
-    if (e.key === 'Escape') { this.close(); return; }
-    const tools = { b: 'pencil', e: 'eraser', g: 'fill', l: 'line', i: 'picker' };
+    if ((e.ctrlKey || e.metaKey) && k === 'c' && (this.sel || this.float)) { e.preventDefault(); this.copySel(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'v' && this.clip) { e.preventDefault(); this.pasteClip(); return; }
+    if (e.key === 'Escape') {
+      // Esc first drops a pending mirror-line click, then the selection; only then closes the workshop
+      if (this.settingAxis) { this.settingAxis = false; this.renderToolbar(); this.draw(); return; }
+      if (this.float || this.sel) { this.clearSel(); return; }
+      this.close();
+      return;
+    }
+    if (e.key === 'Enter' && this.float) { e.preventDefault(); this.commitFloat(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel && !this.float) {
+      e.preventDefault();
+      this.snapshot();
+      const b = this.sel;
+      for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) this.grids[this.side][y][x] = '.';
+      this.refresh();
+      return;
+    }
+    if (k === 'h' && (this.float || this.sel)) { this.flipSel(); return; }
+    if (e.ctrlKey || e.metaKey) return;
+    const tools = { b: 'pencil', e: 'eraser', g: 'fill', l: 'line', i: 'picker', s: 'select' };
     if (tools[k]) this.setTool(tools[k]);
     if (k === 'm') { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); }
     if (k === 'o') { this.onion = !this.onion; this.renderToolbar(); this.draw(); }
-    if (k === 'tab') { e.preventDefault(); this.side = this.side === 'front' ? 'back' : 'front'; this.renderToolbar(); this.draw(); }
+    if (k === 'tab') { e.preventDefault(); this.commitFloat(); this.sel = null; this.side = this.side === 'front' ? 'back' : 'front'; this.renderToolbar(); this.draw(); }
   }
 
   close() {

@@ -357,6 +357,9 @@ select { width: 100%; padding: 8px 10px; background: var(--bg2); border: 1px sol
 .ws-brush:empty { display: none; }
 .ws-brush i { width: 18px; height: 18px; border-radius: 5px; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
 .ws-canvas-wrap canvas.picking { cursor: copy; }
+.ws-canvas-wrap canvas.placing { cursor: col-resize; }
+.ws-selbar { display: inline-flex; gap: 4px; padding-left: 4px; border-left: 1px solid var(--line); }
+.ws-selbar.hidden { display: none; }
 .ws-canvas-wrap canvas { image-rendering: pixelated; cursor: crosshair; box-shadow: 0 0 0 1px var(--line2), 0 20px 50px rgba(0, 0, 0, 0.4); }
 .ws-status { padding: 6px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); display: flex; gap: 16px; }
 .ws-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
@@ -492,6 +495,18 @@ select { width: 100%; padding: 8px 10px; background: var(--bg2); border: 1px sol
 /* my printer: spools + the two opt-in modes */
 .spool-card { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #111c24; }
 .spool-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fold-head { width: 100%; border: 0; background: none; padding: 0; color: inherit; text-align: left; align-items: center; cursor: pointer; }
+.fold-head h3 { flex: none; }
+.fold-head .hint { flex: 1; text-align: right; }
+.spool-card.folded { padding: 10px 12px; }
+.mini-sw { display: flex; gap: 4px; flex: 1; }
+.mini-sw i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.mode-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(61, 214, 181, 0.5); }
+.chev-ico { display: inline-block; color: var(--faint); font-size: 11px; transition: transform 0.2s var(--ease); }
+.chev-ico.open { transform: rotate(90deg); }
+.fold-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; color: inherit; cursor: pointer; }
+.fold-btn span:not(.chev-ico):not(.count-dot) { font: 700 10px/1 var(--pixel); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.fold-btn:hover span { color: var(--text); }
 .spool-head h3 { margin: 0; }
 .spool-head .hint { margin: 0; }
 .spools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
