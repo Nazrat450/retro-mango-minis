@@ -2,6 +2,7 @@ import { Viewer } from './viewer.js';
 import { drawSprite, spriteHeightPx } from './render2d.js';
 import { FILAMENTS, resolveColor, setCustomFilaments, getCustomFilaments } from './core/palette.js';
 import { SIZES, sizeById } from './core/sizes.js';
+import { PhotoMode } from './photo.js';
 import { assembleMini, defaultColors, planFilaments, export3mf, exportStl, exportStlZip, BASE_KEY, slotPlan, fitSlots, colorsFromSlots } from './core/mini.js';
 import { makeZip } from './core/zip.js';
 
@@ -330,6 +331,30 @@ const libObserver = new IntersectionObserver((entries) => {
     drawSprite(e.target, s, s.id === state.spriteId ? state.colors : colorsFromSlots(s, plan.slots, plan.assign), 'front', { scale: 3 });
   }
 }, { rootMargin: '400px' });
+
+// ---------------------------------------------------------------- photo mode
+let photo = null;
+function openPhoto(locationId) {
+  if (!photo) {
+    photo = new PhotoMode($('#photo'), {
+      sprites: () => state.sprites,
+      categoryOf,
+      drawThumb: (c, s) => {
+        const plan = slotPlan(s, state.maxSlots, defaultThemeId(s));
+        drawSprite(c, s, colorsFromSlots(s, plan.slots, plan.assign), 'front', { scale: 2 });
+      },
+      makeMini: (id) => {
+        const s = state.sprites.find((x) => x.id === id);
+        if (!s) return null;
+        const plan = slotPlan(s, state.maxSlots, defaultThemeId(s));
+        const colors = id === state.spriteId ? state.colors : colorsFromSlots(s, plan.slots, plan.assign);
+        return assembleMini({ sprite: s, colors, build: { ...state.build, size: s.size || 'medium', mirror: false, scalePct: 100 }, base: state.base, separate: false, layFlat: false });
+      },
+    });
+  }
+  if (locationId) photo.setLocation(locationId);
+  photo.show(state.spriteId);
+}
 
 function openLibrary() {
   $('#library').classList.remove('hidden');
@@ -930,6 +955,7 @@ function bind() {
   });
   $('#lib-sort').addEventListener('change', (e) => { state.sort = e.target.value; renderLibrary(); renderList(); });
   $('#lib-close').addEventListener('click', closeLibrary);
+  $('#btn-photo').addEventListener('click', openPhoto);
   $('#lib-grid').addEventListener('click', (e) => {
     const card = e.target.closest('[data-pick]');
     if (!card) return;
@@ -1137,6 +1163,7 @@ function bind() {
   $('#btn-new-sprite').addEventListener('click', () => openWorkshop(null));
 
   window.addEventListener('keydown', (e) => {
+    if (photo?.open) return;                         // photo mode has its own keys
     if (!$('#library').classList.contains('hidden')) {
       if (e.key === 'Escape') closeLibrary();
       return;                                        // the library owns the keyboard while open
@@ -1210,6 +1237,7 @@ async function loadSprites() {
 // ---------------------------------------------------------------- boot
 async function boot() {
   const wantLibrary = location.hash === '#library'; // read before writeUrl() rewrites the address
+  const wantPhoto = (location.hash.match(/^#photo(?:=([a-z]+))?$/) || [])[0] ? (location.hash.split('=')[1] || 'tavern') : null;
   const logo = $('#logo-mango');
   if (logo) {
     const img = new Image();
@@ -1245,6 +1273,7 @@ async function boot() {
   }
   renderThemes();
   if (wantLibrary) openLibrary();
+  if (wantPhoto) openPhoto(wantPhoto);
   // Warn early if the slicer can't be found; when hosted, the button downloads the 3MF instead.
   if (!state.server) {
     $('#btn-open-slicer small').textContent = 'Downloads the 3MF - open it in Anycubic Slicer Next';

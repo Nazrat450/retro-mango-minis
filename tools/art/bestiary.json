@@ -64359,5 +64359,85 @@
     ]
    }
   ]
+ },
+ {
+  "id": "rove-r-no-helm",
+  "name": "Rove-R (No Helm)",
+  "size": "medium",
+  "race": "Human",
+  "class": "Paladin",
+  "tags": [
+   "Hero",
+   "Holy",
+   "Knight",
+   "Paladin",
+   "Sword",
+   "Plate"
+  ],
+  "order": 6,
+  "slots": [
+   "charcoal",
+   "porcelain",
+   "gold",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline, gauntlets & tabard",
+   "Pale skin",
+   "Gold cape, trim & star",
+   "White hair, plate & blade"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Radiant Oath",
+    "slots": [
+     "charcoal",
+     "porcelain",
+     "gold",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "ash-gray",
+     "stone-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "gold",
+     "bronze",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "scarlet",
+     "wine",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "sky-blue",
+     "navy",
+     "snow-white"
+    ]
+   }
+  ]
  }
 ]
