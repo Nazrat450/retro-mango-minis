@@ -148,5 +148,23 @@
   "why": "unreadable",
   "final": false,
   "open": false
+ },
+ "giant-wolf-spider": {
+  "tries": 1,
+  "why": "wrong anatomy",
+  "final": false,
+  "open": false
+ },
+ "lizard": {
+  "tries": 1,
+  "why": "wrong anatomy",
+  "final": false,
+  "open": false
+ },
+ "spider": {
+  "tries": 1,
+  "why": "blob",
+  "final": false,
+  "open": false
  }
 }

@@ -1,0 +1,201 @@
+{
+ "id": "raven",
+ "name": "Raven",
+ "category": "Beast",
+ "size": "tiny",
+ "tags": [
+  "Beast",
+  "Tiny"
+ ],
+ "slots": [
+  "charcoal",
+  "slate",
+  "steel",
+  "snow-white"
+ ],
+ "themes": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "slots": [
+    "charcoal",
+    "slate",
+    "steel",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "slate",
+    "filament_2": "steel",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "stone",
+   "name": "Stone Statue",
+   "slots": [
+    "charcoal",
+    "stone-gray",
+    "ash-gray",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "stone-gray",
+    "filament_2": "ash-gray",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "slots": [
+    "charcoal",
+    "bronze",
+    "gold",
+    "bone-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "bronze",
+    "filament_2": "gold",
+    "filament_3": "bone-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "infernal",
+   "name": "Infernal",
+   "slots": [
+    "charcoal",
+    "wine",
+    "scarlet",
+    "amber"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "wine",
+    "filament_2": "scarlet",
+    "filament_3": "amber",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "frost",
+   "name": "Frostbound",
+   "slots": [
+    "charcoal",
+    "navy",
+    "sky-blue",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "navy",
+    "filament_2": "sky-blue",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "id": "outline",
+   "key": "#",
+   "label": "Outline & shading",
+   "slot": 0,
+   "color": "charcoal"
+  },
+  {
+   "id": "filament_1",
+   "key": "a",
+   "label": "Slate",
+   "slot": 1,
+   "color": "slate"
+  },
+  {
+   "id": "filament_2",
+   "key": "b",
+   "label": "Steel Blue Gray",
+   "slot": 2,
+   "color": "steel"
+  },
+  {
+   "id": "filament_3",
+   "key": "c",
+   "label": "Snow White",
+   "slot": 3,
+   "color": "snow-white"
+  }
+ ],
+ "baseSlot": 0,
+ "baseColor": "charcoal",
+ "width": 25,
+ "height": 30,
+ "front": [
+  ".........................",
+  "..............####.......",
+  ".............#bbbb#......",
+  "............#bbbbbb#.....",
+  "...........#abb###bb#....",
+  "...........#abb#c#####...",
+  "..........#aaaa###bbab#..",
+  "..........#aaaaa#bbbba#..",
+  "..........#aaaaa#a##bbb#.",
+  ".........##bbaaa##aa##b#.",
+  "........##bbbaaaa#######.",
+  "........#bbbbbb##aa#.....",
+  ".......#bbbbbbbb#ba#.....",
+  "......##bbbbbbbb#ba#.....",
+  "......#bbbbbbbba#ba#.....",
+  ".....#bbbbbbbba#aaa#.....",
+  "....##bbbbbbba##aa##.....",
+  "....#bbbbbbbaa#aaa#......",
+  "....#bbbbbb###aaa##......",
+  "...#bbbbbb###aaa##.......",
+  "...#bbba###aaaa##........",
+  "...#aa####aaaa##.........",
+  "..#ab###a##aa##..........",
+  "..####aa#######..........",
+  ".##abba#.#a##a#..........",
+  ".#a#b###..#b##a####......",
+  "..#####...#b####aaa#.....",
+  ".........#aab##b####.....",
+  ".........########........",
+  "........................."
+ ],
+ "back": [
+  ".........................",
+  ".......####..............",
+  "......#bbb##.............",
+  ".....#bbbbbb#............",
+  "....#bb###bba#...........",
+  "...#####c#bba#...........",
+  "..#babb###aaaa#..........",
+  "..#abbbb#aaaaa#..........",
+  ".#bbb##a#aaaaa#..........",
+  ".#b##aa##aaabb##.........",
+  ".#######aaaabbb##........",
+  ".....#aa##bbbbbb#........",
+  ".....#ab#bbbbbbbb#.......",
+  ".....#ab#bbbbbbbb##......",
+  ".....#ab##bbbbbbbb#......",
+  ".....#aaa#abbbbbbbb#.....",
+  ".....##aaa#abbbbbbb##....",
+  "......#aaaa#abbbbbbb#....",
+  "......##aaaa##bbbbbb#....",
+  ".......##aaaa###bbbbb#...",
+  "........##aaaa####bbb#...",
+  ".........##aaaaa####a#...",
+  "..........##aa##aa##ba#..",
+  "..........#######aaa###..",
+  "..........#a####.#abba##.",
+  "......####a##b#..###b###.",
+  ".....#baaa###b#...#####..",
+  ".....#####a#baa#.........",
+  "........########.........",
+  "........................."
+ ]
+}
