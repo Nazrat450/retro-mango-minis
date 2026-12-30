@@ -1,0 +1,187 @@
+{
+ "id": "bat",
+ "name": "Bat",
+ "category": "Beast",
+ "size": "tiny",
+ "tags": [
+  "Beast",
+  "Tiny"
+ ],
+ "slots": [
+  "charcoal",
+  "chocolate",
+  "umber",
+  "pink"
+ ],
+ "themes": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "slots": [
+    "charcoal",
+    "chocolate",
+    "umber",
+    "pink"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "chocolate",
+    "filament_2": "umber",
+    "filament_3": "pink",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "stone",
+   "name": "Stone Statue",
+   "slots": [
+    "charcoal",
+    "stone-gray",
+    "ash-gray",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "stone-gray",
+    "filament_2": "ash-gray",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "slots": [
+    "charcoal",
+    "bronze",
+    "gold",
+    "bone-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "bronze",
+    "filament_2": "gold",
+    "filament_3": "bone-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "infernal",
+   "name": "Infernal",
+   "slots": [
+    "charcoal",
+    "wine",
+    "scarlet",
+    "amber"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "wine",
+    "filament_2": "scarlet",
+    "filament_3": "amber",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "frost",
+   "name": "Frostbound",
+   "slots": [
+    "charcoal",
+    "navy",
+    "sky-blue",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "navy",
+    "filament_2": "sky-blue",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "id": "outline",
+   "key": "#",
+   "label": "Outline & shading",
+   "slot": 0,
+   "color": "charcoal"
+  },
+  {
+   "id": "filament_1",
+   "key": "a",
+   "label": "Chocolate",
+   "slot": 1,
+   "color": "chocolate"
+  },
+  {
+   "id": "filament_2",
+   "key": "b",
+   "label": "Umber Skin",
+   "slot": 2,
+   "color": "umber"
+  },
+  {
+   "id": "filament_3",
+   "key": "c",
+   "label": "Sakura Pink",
+   "slot": 3,
+   "color": "pink"
+  }
+ ],
+ "baseSlot": 0,
+ "baseColor": "charcoal",
+ "width": 32,
+ "height": 23,
+ "front": [
+  "................................",
+  "..........##........##..........",
+  ".........##b#......#b##.........",
+  ".........#c#b#....#b#c#.........",
+  "......####cc#b#..#b#cc####......",
+  ".....##b##cc#b####b#cc##b##.....",
+  "....#bbb##cc#bbbbbb#cc##bbb#....",
+  "...#bb#b##bcbbbbbbbbcb##b#bb#...",
+  "..#bb#a#b##abbbbbbbba##b#a#bb...",
+  "..#b#aa#b###b##bb##b###b#aa#b#..",
+  ".#b#aab##b##bc#bb##b##b##baa#b#.",
+  ".#b#aab#a#b#bbbbbbbb#b#a#baa#b#.",
+  ".##aaab#aa###bb##bb###aa#baa#b#.",
+  ".##aaab#aaa###abba###aaa#baaa##.",
+  ".##aaab#aaa#bb####bb#aaa#baaa##.",
+  ".#####b#aaa#bbbbbbbb#aaa#b#####.",
+  ".##...##a####bbbbbb####a##...##.",
+  "..#....##...##bbbb##...##....#..",
+  "............########............",
+  "............########............",
+  "...........#ba#..#ab#...........",
+  "...........####..####...........",
+  "................................"
+ ],
+ "back": [
+  "................................",
+  "..........##........##..........",
+  ".........#bb#......#bb#.........",
+  ".........#abb#....#bbb#.........",
+  "......#####bbb#..#bbb#####......",
+  ".....######bbbb##bbbb######.....",
+  "....#bbb####bbbbbbbb####bbb#....",
+  "...#babab###bbbbbbbb####bbab#...",
+  "...baab#b###bbbbbbbb###babaab#..",
+  "..#bababab##bbbbbbbb##bababab#..",
+  ".#baababa#b###bbbb###b#ababbab#.",
+  ".#babbabab#b########b#bababbab#.",
+  ".#b#bbababb#bbbbbbbb#bbababb#b#.",
+  ".#b#bbababbb#bbbbbb#bbbababb#b#.",
+  ".##abba#aaabbbbbbbbbaaaa#abba##.",
+  ".#####a#aaa##bbbbbb#aaaa#a#####.",
+  ".##...#a#####bbbbbb#####a#...##.",
+  "..#....##...#b#bb#b#...##....#..",
+  "............###bb###............",
+  "............########............",
+  "...........##a#..#a##...........",
+  "...........####..####...........",
+  "................................"
+ ]
+}

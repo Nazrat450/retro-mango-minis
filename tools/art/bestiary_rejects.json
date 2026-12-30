@@ -124,5 +124,29 @@
   "why": "unreadable face",
   "final": false,
   "open": false
+ },
+ "half-orc-monk": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "half-elf-wizard": {
+  "tries": 1,
+  "why": "unreadable face",
+  "final": false,
+  "open": false
+ },
+ "dragonborn-monk": {
+  "tries": 1,
+  "why": "unreadable",
+  "final": false,
+  "open": false
+ },
+ "baboon": {
+  "tries": 1,
+  "why": "unreadable",
+  "final": false,
+  "open": false
  }
 }
