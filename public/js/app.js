@@ -1200,6 +1200,7 @@ function changed(keepCamera = false) {
 
 // ---------------------------------------------------------------- workshop
 async function openWorkshop(base) {
+  if (!state.server) return;
   const { openWorkshop: open } = await import('./editor.js');
   open({
     sprite: base,
@@ -1278,6 +1279,9 @@ async function boot() {
   if (!state.server) {
     $('#btn-open-slicer small').textContent = 'Downloads the 3MF - open it in Anycubic Slicer Next';
     $('#btn-open-folder').classList.add('hidden');
+    // the hosted library is read-only: no sprite editing, adding or deleting
+    $('#btn-workshop').classList.add('hidden');
+    $('#btn-new-sprite').classList.add('hidden');
   } else if (!slicer.found) {
     $('#btn-open-slicer small').textContent = 'Slicer not found - set slicerPath in config.json';
   }

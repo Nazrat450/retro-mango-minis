@@ -249,15 +249,14 @@ class Kit {
     const groups = new Map();
     const isSurface = new Set(this.surfaces);
     this.world.traverse((o) => {
-      if (!o.isMesh || o.isInstancedMesh || o.isReflector || this.dyn.has(o) || !o.material?.isMeshStandardMaterial || o.material.transparent) return;
-      const key = `${o.material.uuid}|${o.castShadow}|${isSurface.has(o)}`;
+      // surfaces stay separate so placement raycasts only test the props near the cursor
+      if (!o.isMesh || o.isInstancedMesh || o.isReflector || this.dyn.has(o) || isSurface.has(o) || !o.material?.isMeshStandardMaterial || o.material.transparent) return;
+      const key = `${o.material.uuid}|${o.castShadow}`;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(o);
     });
-    const grouped = new Set([...groups.values()].flat());
-    const kept = this.surfaces.filter((m) => !grouped.has(m));
     for (const list of groups.values()) {
-      if (list.length < 2) { if (isSurface.has(list[0])) kept.push(list[0]); continue; }
+      if (list.length < 2) continue;
       const geos = list.map((o) => {
         let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
         for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
@@ -273,9 +272,7 @@ class Kit {
       m.receiveShadow = true;
       for (const o of list) { o.removeFromParent(); o.geometry.dispose(); }
       this.world.add(m);
-      if (isSurface.has(list[0])) kept.push(m);
     }
-    this.surfaces = kept;
     // drop groups left empty by the merge
     const empty = [];
     this.world.traverse((o) => { if (o.isGroup && o !== this.world && !o.children.length) empty.push(o); });
@@ -1248,11 +1245,17 @@ export class PhotoMode {
     const q = this.quality;
     const dpr = window.devicePixelRatio || 1;
     // low and medium render below native resolution and upscale; big win on weak GPUs
-    const pr = [0.55, Math.min(dpr, 1) * 0.85, Math.min(dpr, 1.5)][q];
+    const pr = [0.5, Math.min(dpr, 1) * 0.8, Math.min(dpr, 1.5)][q];
     this.renderer.setPixelRatio(pr);
     this.composer.setPixelRatio(pr);
     if (this.gtao) this.gtao.enabled = q === 2;
     this.bloom.enabled = q >= 1;
+    // low: skip post-processing entirely and drop shadows
+    this.direct = q === 0;
+    if (this.renderer.shadowMap.enabled !== q > 0) {
+      this.renderer.shadowMap.enabled = q > 0;
+      this.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
+    }
     const size = q === 0 ? 1024 : 2048;
     if (this.sun.shadow.mapSize.x !== size) {
       this.sun.shadow.mapSize.set(size, size);
@@ -1275,6 +1278,11 @@ export class PhotoMode {
     p.sum += dt;
     if (p.n < 120) return;
     if (p.sum / 90 > 26) { this.quality--; this._applyQuality(); } else this._perf = null;
+  }
+
+  _render() {
+    if (this.direct) this.renderer.render(this.scene, this.camera);
+    else this.composer.render();
   }
 
   _resize() {
@@ -1554,15 +1562,20 @@ export class PhotoMode {
       const d = drag;
       this.tween(180, ease.outBack, (k) => { d.lift = k * 1.4 * M; });
     });
-    el.addEventListener('pointermove', (ev) => {
-      if (!drag) return;
+    // pointer events can fire several times a frame: only the latest one is raycast, once per frame
+    el.addEventListener('pointermove', (ev) => { if (drag) drag.ev = { clientX: ev.clientX, clientY: ev.clientY }; });
+    this._dragMove = () => {
+      if (!drag?.ev) return;
+      const ev = drag.ev;
+      drag.ev = null;
       const p = this._placeAt(ev);
       if (!p) return;
       const x = THREE.MathUtils.clamp(p.x + drag.dx, -STAGE, STAGE), z = THREE.MathUtils.clamp(p.z + drag.dz, -STAGE, STAGE);
       drag.target.set(x, this.surfaceY(x, z), z);
-    });
+    };
     const end = () => {
       if (!drag) return;
+      this._dragMove();
       const { fig, target } = drag;
       drag = null;
       this.controls.enabled = true;
@@ -1670,6 +1683,7 @@ export class PhotoMode {
       }
       this.tweens = this.tweens.filter((tw) => { tw.t += dt; const k = Math.min(1, tw.t / tw.dur); tw.update(tw.fn(k)); if (k >= 1) { tw.done?.(); return false; } return true; });
       this.bursts = this.bursts.filter((b) => b.update(dt));
+      this._dragMove?.();
       const d = this._drag?.();
       if (d) {
         // follow the cursor with a little lag, lift and lean into the motion
@@ -1698,7 +1712,7 @@ export class PhotoMode {
         this.ring.material.opacity = 0.65 + Math.sin(t * 0.006) * 0.25;
       } else this.ring.visible = false;
       this.grade.uniforms.time.value = (t * 0.001) % 100;
-      this.composer.render();
+      this._render();
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -1713,7 +1727,7 @@ export class PhotoMode {
   snap() {
     const ringWas = this.ring.visible;
     this.ring.visible = false;
-    this.composer.render();
+    this._render();
     const url = this.renderer.domElement.toDataURL('image/png');
     this.ring.visible = ringWas;
     const flash = this.root.querySelector('#photo-flash');
