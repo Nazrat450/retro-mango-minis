@@ -1,0 +1,97 @@
+// "My spools": the 4 filaments loaded in the printer.
+// - matchPlan: can this mini print with those spools? Every colour it uses must be close to one of them
+//   (shades of orange all count as the loaded orange). Returns a slot plan on the spools, or null.
+// - previewPlan: recolour any mini with the spools, keeping its light/dark structure (darkest part on the
+//   darkest spool, and so on), so a whole library can be judged in one set of colours.
+import { resolveColor, hexToRgb } from './core/palette.js';
+import { slotPlan, BASE_KEY } from './core/mini.js';
+
+const labCache = new Map();
+export function lab(hex) {
+  if (labCache.has(hex)) return labCache.get(hex);
+  const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const [r, g, b] = hexToRgb(hex).map(lin);
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const X = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047);
+  const Y = f(r * 0.2126 + g * 0.7152 + b * 0.0722);
+  const Z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
+  const out = [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+  labCache.set(hex, out);
+  return out;
+}
+export const deltaE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+
+// how far apart two colours may be and still count as "the same spool"
+export const TOLERANCES = [
+  { id: 'tight', label: 'Tight', de: 14, hint: 'near-exact colours only' },
+  { id: 'normal', label: 'Normal', de: 24, hint: 'shades of a colour count as that colour' },
+  { id: 'loose', label: 'Loose', de: 30, hint: 'anything in the same colour family' },
+];
+
+const hexOf = (ref) => resolveColor(ref).hex;
+
+// slots a theme actually prints with (a plan can carry unused slots)
+function usedSlots(plan) {
+  return [...new Set(Object.values(plan.assign))].filter((i) => plan.slots[i]);
+}
+
+function planOnSpools(plan, spools, map) {
+  const assign = {};
+  for (const [k, i] of Object.entries(plan.assign)) assign[k] = map[i] ?? 0;
+  return { slots: spools.slice(), assign };
+}
+
+/** The mini's own colours (its first theme) printed with the spools within `maxDe`, as a plan on the
+ *  spools; or null. The generated alternative themes are left out: this answers "does it use my colours". */
+export function matchPlan(sprite, spools, maxDe) {
+  const sp = spools.map(hexOf);
+  const themes = [sprite.themes?.[0]?.id ?? null];
+  let best = null;
+  for (const t of themes) {
+    const plan = slotPlan(sprite, 4, t);
+    const map = {};
+    let worst = 0;
+    for (const i of usedSlots(plan)) {
+      const h = hexOf(plan.slots[i]);
+      let k = 0, d = Infinity;
+      sp.forEach((s, j) => { const e = deltaE(h, s); if (e < d) { d = e; k = j; } });
+      map[i] = k;
+      worst = Math.max(worst, d);
+      if (worst > maxDe) break;
+    }
+    if (worst <= maxDe && (!best || worst < best.worst)) best = { worst, themeId: t, plan: planOnSpools(plan, spools, map) };
+  }
+  return best;
+}
+
+// permutations of k items out of n
+function* arrangements(n, k, used = [], out = []) {
+  if (out.length === k) { yield out.slice(); return; }
+  for (let i = 0; i < n; i++) {
+    if (used[i]) continue;
+    used[i] = true; out.push(i);
+    yield* arrangements(n, k, used, out);
+    used[i] = false; out.pop();
+  }
+}
+
+/** The mini's default theme recoloured onto the spools: each colour it uses gets its own spool,
+ *  chosen to keep lightness order first and hue second. */
+export function previewPlan(sprite, spools, themeId = null) {
+  const plan = slotPlan(sprite, 4, themeId ?? sprite.themes?.[0]?.id ?? null);
+  const used = usedSlots(plan);
+  const sp = spools.map((r) => lab(hexOf(r)));
+  const src = used.map((i) => lab(hexOf(plan.slots[i])));
+  const cost = (a, b) => 2.2 * Math.abs(a[0] - b[0]) + Math.hypot(a[1] - b[1], a[2] - b[2]) * 0.6;
+  let best = null;
+  for (const perm of arrangements(sp.length, Math.min(used.length, sp.length))) {
+    let c = 0;
+    perm.forEach((j, n) => { c += cost(src[n], sp[j]); });
+    if (!best || c < best.c) best = { c, perm };
+  }
+  const map = {};
+  used.forEach((i, n) => { map[i] = best ? best.perm[n] ?? 0 : 0; });
+  return planOnSpools(plan, spools, map);
+}
+
+export { BASE_KEY };
