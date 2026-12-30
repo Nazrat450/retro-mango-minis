@@ -452,6 +452,12 @@ body.lib-open { overflow: hidden; }
 .photo-help { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(18, 16, 22, 0.75); color: var(--muted); font-size: 12px; pointer-events: none; }
 .photo-sel { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(18, 16, 22, 0.85); border: 1px solid var(--line); }
 .photo-sel b { font-size: 13px; padding: 0 6px; }
+.photo-cams { display: flex; gap: 4px; }
+.photo-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 2; }
+.photo-flash.go { animation: photo-flash 0.6s ease-out; }
+@keyframes photo-flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+.photo-loading { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 8, 14, 0.6); color: var(--mango); font: 400 16px var(--pixel); pointer-events: none; opacity: 0; transition: opacity 0.25s; z-index: 3; }
+.photo-loading.on { opacity: 1; }
 @media (max-width: 760px) {
   .photo-top { flex-wrap: wrap; }
   .photo-locs { order: 3; flex-basis: 100%; }
