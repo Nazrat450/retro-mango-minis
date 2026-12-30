@@ -12,20 +12,20 @@
   "open": true
  },
  "centaur": {
-  "tries": 1,
-  "why": "horse-headed knight",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "still wrong after regeneration",
+  "final": true,
+  "open": true
  },
  "lemure": {
-  "tries": 1,
-  "why": "teddy bear, not a flesh blob",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "still wrong after regeneration",
+  "final": true,
+  "open": true
  },
  "gnoll": {
-  "tries": 1,
-  "why": "wrong anatomy",
+  "tries": 2,
+  "why": "still a bear",
   "final": false,
   "open": false
  },
@@ -102,10 +102,10 @@
   "open": false
  },
  "halfling-barbarian": {
-  "tries": 1,
-  "why": "unreadable face",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "still wrong after regeneration",
+  "final": true,
+  "open": true
  },
  "halfling-wizard": {
   "tries": 1,
@@ -120,10 +120,10 @@
   "open": false
  },
  "half-elf-druid": {
-  "tries": 1,
-  "why": "unreadable face",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "still wrong after regeneration",
+  "final": true,
+  "open": true
  },
  "half-orc-monk": {
   "tries": 1,
@@ -144,10 +144,10 @@
   "open": false
  },
  "baboon": {
-  "tries": 1,
-  "why": "unreadable",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "still wrong after regeneration",
+  "final": true,
+  "open": true
  },
  "giant-wolf-spider": {
   "tries": 1,
@@ -164,6 +164,12 @@
  "spider": {
   "tries": 1,
   "why": "blob",
+  "final": false,
+  "open": false
+ },
+ "ghost": {
+  "tries": 1,
+  "why": "no face",
   "final": false,
   "open": false
  }

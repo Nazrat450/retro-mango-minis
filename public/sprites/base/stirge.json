@@ -1,0 +1,178 @@
+{
+ "id": "stirge",
+ "name": "Stirge",
+ "category": "Beast",
+ "size": "tiny",
+ "tags": [
+  "Beast",
+  "Tiny"
+ ],
+ "order": 147,
+ "slots": [
+  "charcoal",
+  "wine",
+  "crimson",
+  "copper"
+ ],
+ "themes": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "slots": [
+    "charcoal",
+    "wine",
+    "crimson",
+    "copper"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "wine",
+    "filament_2": "crimson",
+    "filament_3": "copper",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "stone",
+   "name": "Stone Statue",
+   "slots": [
+    "charcoal",
+    "stone-gray",
+    "ash-gray",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "stone-gray",
+    "filament_2": "ash-gray",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "slots": [
+    "charcoal",
+    "bronze",
+    "gold",
+    "bone-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "bronze",
+    "filament_2": "gold",
+    "filament_3": "bone-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "infernal",
+   "name": "Infernal",
+   "slots": [
+    "charcoal",
+    "wine",
+    "scarlet",
+    "amber"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "wine",
+    "filament_2": "scarlet",
+    "filament_3": "amber",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "frost",
+   "name": "Frostbound",
+   "slots": [
+    "charcoal",
+    "navy",
+    "sky-blue",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "navy",
+    "filament_2": "sky-blue",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "id": "outline",
+   "key": "#",
+   "label": "Outline & shading",
+   "slot": 0,
+   "color": "charcoal"
+  },
+  {
+   "id": "filament_1",
+   "key": "a",
+   "label": "Wine",
+   "slot": 1,
+   "color": "wine"
+  },
+  {
+   "id": "filament_2",
+   "key": "b",
+   "label": "Crimson",
+   "slot": 2,
+   "color": "crimson"
+  },
+  {
+   "id": "filament_3",
+   "key": "c",
+   "label": "Copper",
+   "slot": 3,
+   "color": "copper"
+  }
+ ],
+ "baseSlot": 0,
+ "baseColor": "charcoal",
+ "width": 34,
+ "height": 18,
+ "front": [
+  "..................................",
+  "....#####................#####....",
+  "..##aaaac#..............#caaaa##..",
+  ".#aaaaa##a####.####.####a##aaaaa#.",
+  ".#aaaaaaa#a#bc#acca#cb#a#aaaaaaa#.",
+  ".##aaaaaaa##bcb####bcb##aaaaaaa##.",
+  "...#aaaaaaa#babaccabab#aaaaaaa#...",
+  "....####aaaa#a#bccb#a#aaaa####....",
+  "........#####a##aa##a#####........",
+  "..........#ca###aa###ac#..........",
+  ".........#a####aaaa####a#.........",
+  ".........#a.#c#a##a#c#.a#.........",
+  "........#a#.##.####.##.#a#........",
+  "........##..##..##..##..##........",
+  "............##..##..##............",
+  "................##................",
+  "................##................",
+  ".................................."
+ ],
+ "back": [
+  "..................................",
+  "....#####................#####....",
+  "..##aaaab#..............#baaaa##..",
+  ".#a##aaabb####.####.####bbaaa##a#.",
+  ".#a#aaabbbbbac#cccc#cabbbbbaaa#a#.",
+  ".##aaaabbbaaabaccccabaaabbbaaaa##.",
+  "...#aabbbbaaababccbabaaabbbbaa#...",
+  "....####bba###abccba###abb####....",
+  "........##a#a#aaccaa#a####........",
+  "..........##a##aaaa##a##..........",
+  ".........#a##b#aaaa#b##a#.........",
+  ".........##.#c######c#.##.........",
+  "........#a#.##.####.##.#a#........",
+  "........##..##..##..##..##........",
+  "............##..##..##............",
+  "................##................",
+  "................##................",
+  ".................................."
+ ]
+}

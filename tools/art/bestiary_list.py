@@ -82,7 +82,7 @@ MONSTERS = [
     ('Stone Giant', 'Giant', 'huge', 'front', 'mannequin', 'tall lean giant with grey stone-like skin, bald head, simple hide clothes, holding a stone club'),
     ('Storm Giant', 'Giant', 'huge', 'front', 'mannequin', 'majestic giant with pale violet skin, long silver hair, ornate sea-green armor, holding a huge greatsword crackling with lightning'),
     ('Gibbering Mouther', 'Aberration', 'medium', 'front', 'custom', 'mound of flesh covered with many eyes and gibbering mouths, oozing on the ground'),
-    ('Gnoll', 'Humanoid', 'medium', 'front', 'mannequin', 'humanoid with the head of a spotted hyena: long narrow dog-like snout, big round ears, spotted tan fur, a bristly mane, crude leather armor, holding a spear and a shield'),
+    ('Gnoll', 'Humanoid', 'medium', 'front', 'mannequin', 'tall thin humanoid with the head of a laughing spotted hyena: long narrow dog snout, open jaws with teeth, rounded ears, spotted yellow-grey fur, a bristly black mane down the neck, crude leather armor, spear and shield, it is a hyena dog-man, NOT a bear'),
     ('Deep Gnome', 'Humanoid', 'small', 'front', 'mannequin', 'grey-skinned bald gnome miner with large nose, leather armor, pick, stern face'),
     ('Goblin', 'Humanoid', 'small', 'front', 'mannequin', 'small green goblin with long pointed ears, big yellow eyes, wicked grin, leather armor, scimitar and wooden shield'),
     ('Clay Golem', 'Construct', 'large', 'front', 'mannequin', 'huge lumbering golem sculpted from brown clay, crude features, glowing rune on its chest, thick fists'),
@@ -316,7 +316,7 @@ VARIANTS = [
     ('Skeleton Knight', 'Undead', 'medium', 'front', 'mannequin', 'skeleton in rusted plate armor with a tattered cape and a greatsword'),
     ('Zombie Brute', 'Undead', 'large', 'front', 'mannequin', 'hulking bloated zombie with stitched skin and a meat hook'),
     ('Banshee', 'Undead', 'medium', 'front', 'custom', 'wailing ghost of an elf woman with long flowing white hair, glowing eyes, ghostly tattered gown'),
-    ('Ghost', 'Undead', 'medium', 'front', 'custom', 'translucent pale blue ghost of a man in old clothes with chains, floating'),
+    ('Ghost', 'Undead', 'medium', 'front', 'custom', 'ghost of an old man with a sad pale blue face, hollow eyes and an open mouth, long beard, old-fashioned coat, iron chains around the wrists, legs fading into wisps'),
     ('Cyclops', 'Giant', 'huge', 'front', 'mannequin', 'one-eyed giant with a single huge eye, shaggy hair, hide loincloth, holding a tree trunk club'),
     ('Yeti', 'Monstrosity', 'large', 'front', 'bear', 'shaggy white furred snow beast with a blue face, big fangs and claws'),
     ('Phoenix', 'Elemental', 'large', 'front', 'custom', 'majestic firebird with burning red and gold feathers, wings spread, trailing flames'),
@@ -384,6 +384,109 @@ CLASSES = {
 }
 
 
+# Wave 3: the SRD subclass of every class, worn by every race (new looks, not repeats).
+SUBCLASSES = {
+    'Barbarian': ('Berserker', 'raging berserker barbarian with wild hair, bare arms covered in war paint, a huge two-handed axe raised, fur boots'),
+    'Bard': ('Lore Bard', 'scholarly bard in a long embroidered coat holding an open songbook and a quill, a small harp on the hip'),
+    'Cleric': ('Life Cleric', 'healer cleric in white and gold robes over chainmail, glowing healing light in one hand, a shield with a sun emblem'),
+    'Druid': ('Circle of the Land Druid', 'druid in moss and bark armor, a staff grown from a living branch with leaves, small animal bones and feathers'),
+    'Fighter': ('Champion', 'champion fighter in polished heavy armor with a laurel crest on the helm, a greatsword planted in front'),
+    'Monk': ('Open Hand Monk', 'monk in a simple grey gi with a black sash, open palm strike pose, bare feet, wrapped forearms'),
+    'Paladin': ('Devotion Paladin', 'paladin of devotion in silver plate with a white tabard and a glowing halo-like crest, longsword raised in salute'),
+    'Ranger': ('Hunter', 'hunter ranger in a fur-trimmed leather coat with a hood, a recurve bow and a hunting spear, trophy claws on the belt'),
+    'Rogue': ('Thief', 'thief rogue in a dark hooded cloak with lockpicks and a bulging coin purse, crouched, a short sword'),
+    'Sorcerer': ('Draconic Sorcerer', 'draconic sorcerer with patches of dragon scales on the skin, elegant robes, fire swirling from one hand'),
+    'Warlock': ('Fiend Pact Warlock', 'fiend pact warlock in black and red robes with infernal sigils, hellfire flames around the hands, a horned charm'),
+    'Wizard': ('Evocation Wizard', 'evocation wizard in star-patterned robes with a crackling lightning orb above the hand, a thick spellbook on a chain'),
+}
+
+HATCHLINGS = ['Red', 'Blue', 'Green', 'Black', 'White', 'Gold', 'Silver', 'Bronze', 'Copper', 'Brass']
+
+EXTRA_NPCS = [
+    ('Pirate', 'pirate with a bandana, striped shirt, an eyepatch and a cutlass'),
+    ('Pirate Captain', 'pirate captain with a big tricorn hat, long red coat, a hook hand and a flintlock pistol'),
+    ('Plague Doctor', 'plague doctor in a long black coat with a beaked bird mask and a wide brimmed hat, holding a lantern'),
+    ('Alchemist', 'alchemist in a stained apron and goggles holding a bubbling green potion'),
+    ('Blacksmith', 'burly blacksmith with a leather apron, rolled sleeves, a hammer and tongs'),
+    ('Innkeeper', 'jolly round innkeeper with a mustache, apron, holding a frothing tankard'),
+    ('Merchant', 'traveling merchant with a huge backpack full of goods and a coin pouch'),
+    ('Fortune Teller', 'fortune teller with a headscarf, golden hoop earrings and a glowing crystal ball'),
+    ('Executioner', 'hooded executioner with a black hood, bare muscular arms and a huge axe'),
+    ('Witch Hunter', 'witch hunter in a wide brimmed hat and long coat with a crossbow and a silver stake'),
+    ('Samurai', 'samurai in lacquered red armor with a kabuto helmet and a katana'),
+    ('Ninja', 'ninja in black wraps with a masked face and two short blades'),
+    ('Viking Raider', 'viking raider with a horned-free round helmet, braided beard, round shield and axe'),
+    ('Necromancer', 'necromancer in black robes with a skull staff and green ghostly magic'),
+    ('Death Knight', 'undead knight in black spiked armor with glowing blue eyes and a runed greatsword'),
+    ('Royal Guard', 'royal guard in gold trimmed armor with a tall plumed helmet and a halberd'),
+    ('Jester', 'court jester in a red and yellow motley outfit with a belled hat juggling balls'),
+    ('King', 'old king with a golden crown, ermine cloak and a scepter'),
+    ('Queen', 'regal queen with a jeweled crown, long velvet gown and a scepter'),
+    ('Hermit', 'old hermit with a long grey beard, ragged robes and a gnarled walking stick'),
+]
+
+EXTRA_MONSTERS = [
+    ('Ice Elemental', 'Elemental', 'large', 'front', 'custom', 'hulking humanoid made of jagged blue ice crystals with frosty breath'),
+    ('Lightning Elemental', 'Elemental', 'large', 'front', 'custom', 'crackling humanoid of blue-white lightning bolts with a stormcloud head'),
+    ('Magma Elemental', 'Elemental', 'large', 'front', 'mannequin', 'giant made of cracked black rock with glowing orange lava seams'),
+    ('Crystal Golem', 'Construct', 'large', 'front', 'mannequin', 'golem made of glittering purple crystals with a glowing core'),
+    ('Wood Golem', 'Construct', 'large', 'front', 'mannequin', 'golem carved from logs and planks bound with iron bands'),
+    ('Bone Golem', 'Construct', 'large', 'front', 'mannequin', 'hulking golem built from many bones and skulls with green glowing eyes'),
+    ('Redcap', 'Fey', 'small', 'front', 'mannequin', 'nasty little fey with a blood-red pointed cap, iron boots and a scythe'),
+    ('Brownie', 'Fey', 'tiny', 'front', 'mannequin', 'tiny helpful house fey with a patched brown coat and a broom'),
+    ('Kelpie', 'Fey', 'large', 'side', 'horse', 'water horse made of seaweed and dark water with glowing eyes'),
+    ('Nymph', 'Fey', 'medium', 'front', 'mannequin', 'river nymph with blue skin, flowing water hair and a lily dress'),
+    ('Boggart', 'Fey', 'small', 'front', 'mannequin', 'shaggy little bog goblin covered in mud and reeds with big ears'),
+    ('Headless Horseman', 'Undead', 'large', 'side', 'horse', 'headless rider in a black cloak on a black horse holding a glowing jack-o-lantern'),
+    ('Skeletal Mage', 'Undead', 'medium', 'front', 'mannequin', 'skeleton wizard in tattered purple robes with a glowing staff'),
+    ('Plague Zombie', 'Undead', 'medium', 'front', 'mannequin', 'bloated green zombie oozing sickly gas'),
+    ('Crypt Guardian', 'Undead', 'large', 'front', 'mannequin', 'mummified giant warrior in bronze armor with a khopesh'),
+    ('Poltergeist', 'Undead', 'small', 'front', 'custom', 'small mischievous ghost child throwing plates, translucent pale blue'),
+    ('Fire Demon', 'Fiend', 'large', 'front', 'mannequin', 'hulking demon of black rock and flame with ram horns'),
+    ('Frost Demon', 'Fiend', 'large', 'front', 'mannequin', 'gaunt blue demon with icicle claws and frozen breath'),
+    ('Plague Demon', 'Fiend', 'medium', 'front', 'mannequin', 'bloated rotting demon surrounded by flies'),
+    ('Hellhound Pup', 'Fiend', 'small', 'side', 'dog', 'little black puppy with tiny flames on its back and red eyes'),
+    ('Giant Ant', 'Beast', 'medium', 'side', 'custom', 'giant red ant with big mandibles'),
+    ('Giant Bee', 'Beast', 'medium', 'side', 'custom', 'giant fuzzy yellow and black bumblebee'),
+    ('Giant Mosquito', 'Beast', 'small', 'side', 'custom', 'giant mosquito with a long needle nose'),
+    ('Giant Stag Beetle', 'Beast', 'large', 'side', 'custom', 'giant glossy black stag beetle with huge antler mandibles'),
+    ('Cave Bear', 'Beast', 'large', 'side', 'bear', 'huge prehistoric cave bear with dark fur'),
+    ('Dire Rat', 'Beast', 'small', 'side', 'dog', 'mangy giant rat with yellow teeth and a scarred tail'),
+    ('Dire Boar', 'Beast', 'large', 'side', 'dog', 'massive boar with huge curved tusks and spiky bristles'),
+    ('Giant Snapping Turtle', 'Beast', 'large', 'side', 'custom', 'giant turtle with a spiked shell and a hooked beak'),
+    ('Giant Seahorse', 'Beast', 'medium', 'side', 'custom', 'giant seahorse with orange scales and fins'),
+    ('Wolf Pup', 'Beast', 'tiny', 'side', 'dog', 'fluffy grey wolf pup'),
+    ('Bear Cub', 'Beast', 'tiny', 'side', 'bear', 'fluffy brown bear cub'),
+    ('Goblin Wolf Rider', 'Humanoid', 'large', 'side', 'dog', 'small goblin riding a big grey wolf, holding a spear'),
+    ('Orc Archer', 'Humanoid', 'medium', 'front', 'mannequin', 'orc archer with a crude longbow and a quiver of black arrows'),
+    ('Orc Berserker', 'Humanoid', 'medium', 'front', 'mannequin', 'raging orc with two axes, war paint and a bone necklace'),
+    ('Hobgoblin Archer', 'Humanoid', 'medium', 'front', 'mannequin', 'hobgoblin archer in red leather armor with a longbow'),
+    ('Kobold Dragonshield', 'Humanoid', 'small', 'front', 'mannequin', 'kobold warrior with a big shield shaped like a dragon head and a spear'),
+    ('Gnoll Archer', 'Humanoid', 'medium', 'front', 'mannequin', 'hyena-headed gnoll with a crude bow and a quiver'),
+    ('Lizardfolk Warrior', 'Humanoid', 'medium', 'front', 'mannequin', 'lizardfolk warrior with a bone club and a turtle shell shield'),
+    ('Merfolk Warrior', 'Humanoid', 'medium', 'front', 'custom', 'merfolk warrior with coral armor, a fish tail and a spear'),
+    ('Troglodyte', 'Humanoid', 'medium', 'front', 'mannequin', 'grey lizard-like cave humanoid with spines and a stone club'),
+    ('Ogre Chieftain', 'Giant', 'large', 'front', 'mannequin', 'huge ogre chief with a skull crown and a spiked club'),
+    ('Two-Headed Troll', 'Giant', 'large', 'front', 'mannequin', 'green troll with two heads and long arms'),
+    ('Hill Giant Chief', 'Giant', 'huge', 'front', 'mannequin', 'fat hill giant chief with a crown of antlers and a tree club'),
+    ('Sea Hag Queen', 'Fey', 'medium', 'front', 'mannequin', 'sea hag queen with a coral crown and a trident'),
+    ('Swamp Hag', 'Fey', 'medium', 'front', 'mannequin', 'swamp witch covered in moss with a bubbling cauldron spoon'),
+    ('Shadow Assassin Demon', 'Fiend', 'medium', 'front', 'custom', 'slender shadow demon with blade arms and glowing eyes'),
+    ('Mind Leech', 'Aberration', 'small', 'front', 'custom', 'slimy purple slug creature with many tiny tentacles and one big eye'),
+    ('Eye Stalker', 'Aberration', 'medium', 'front', 'custom', 'walking aberration with a fleshy body, many eyes on stalks and clawed legs'),
+    ('Tentacle Horror', 'Aberration', 'large', 'front', 'custom', 'grey mass of writhing tentacles with a toothy maw'),
+    ('Fungal Zombie', 'Plant', 'medium', 'front', 'mannequin', 'zombie overgrown with glowing purple mushrooms'),
+    ('Vine Blight', 'Plant', 'medium', 'front', 'custom', 'humanoid made of twisted thorny vines'),
+    ('Twig Blight', 'Plant', 'small', 'front', 'custom', 'small creature made of dry twigs with glowing eyes'),
+    ('Cactus Golem', 'Plant', 'large', 'front', 'mannequin', 'walking cactus giant with spiny green arms and a flower on top'),
+    ('Ghost Ship Captain', 'Undead', 'medium', 'front', 'mannequin', 'ghostly pirate captain, translucent green, with a cutlass and tricorn hat'),
+    ('Sand Wurm', 'Monstrosity', 'huge', 'front', 'custom', 'giant sandy worm bursting from the ground with a ring of teeth'),
+    ('Chimera Cub', 'Monstrosity', 'small', 'side', 'lion', 'small three-headed cub with lion, goat and dragon heads'),
+    ('Owlbear Matriarch', 'Monstrosity', 'large', 'front', 'bear', 'grey-feathered elder owlbear with battle scars and a huge white feather ruff'),
+    ('Snow Owlbear', 'Monstrosity', 'large', 'front', 'bear', 'white snowy owlbear with icy blue eyes and frost on its feathers'),
+]
+
+
 def slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
 
@@ -428,6 +531,25 @@ def entries():
             out.append(dict(id=slug(f'{race} {cls} {gender}'), name=f'{race} {cls} ({gender.title()})', race=race,
                             **{'class': cls}, size=size, view='front', template='mannequin', kind='hero', wave=2,
                             desc=f'{race} {cls}, a {gender} {rlook}, {clook}'))
+    # wave 3: subclasses, hatchlings, more NPCs and monsters
+    for name, cat, size, view, tpl, desc in EXTRA_MONSTERS:
+        out.append(dict(id=slug(name), name=name, category=cat, size=size, view=view, template=tpl,
+                        desc=f'{name}, {desc}', kind='monster', wave=3))
+    for color in HATCHLINGS:
+        name = f'{color} Dragon Hatchling'
+        out.append(dict(id=slug(name), name=name, category='Dragon', size='tiny', view='side', template='custom',
+                        desc=f'{name}, a cute tiny baby {color.lower()} dragon with stubby wings and big eyes', kind='monster', wave=3))
+    for name, desc in EXTRA_NPCS:
+        out.append(dict(id=slug(name), name=name, category='Humanoid', size='medium', view='front', template='mannequin',
+                        desc=f'{name}, {desc}', kind='npc', wave=3))
+    g = 0
+    for race, (size, rlook) in RACES.items():
+        for cls, (sub, slook) in SUBCLASSES.items():
+            g += 1
+            gender = 'male' if g % 3 else 'female'
+            out.append(dict(id=slug(f'{race} {sub}'), name=f'{race} {sub}', race=race, **{'class': cls}, size=size,
+                            view='front', template='mannequin', kind='hero', wave=3,
+                            desc=f'{race} {sub}, a {gender} {rlook}, {slook}'))
     ids = [e['id'] for e in out]
     assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
     return out
