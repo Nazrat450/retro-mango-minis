@@ -150,7 +150,7 @@
   ".#aa##a##aa#...#aabcabacbaa#.............",
   "..#aaaaaaa#...#aabcccacccbaa#............",
   "...##aaa##b##.#acccbcccbccca#.###........",
-  ".....#a#..#ca#aa#cccbcccccaaa#ac#........",
+  ".....#a#..#ca#aa##ccbcccc#aaa#ac#........",
   ".....aaa..#bcaaaa#ccccccc#aaaabb#........",
   ".....#a#..#cbabaa#accccca#aababc#........",
   ".....aaa..#ccabbaaacccbcaaabbacc#........",

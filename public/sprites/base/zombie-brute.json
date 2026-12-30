@@ -154,7 +154,7 @@
   "...........#accccacccc#a##acbcc#cc#ccbc###a#cccccaccc#a#.............",
   "..........#accccccccc#aa####accc##acca####aa#ccccccccc###............",
   "..........####cccccc#aaaa##a#aab##ca##a##aaaaa#cccccc#ac#............",
-  ".........#aaaa#cccccccaaa##a###c###c##a##aaacccccccc#b#ca#...........",
+  ".........#aaaa#cccccccaaa##a###c######a##aaacccccccc#b#ca#...........",
   ".........##abbb#cccccccaa##a##########a###accaccccccabb###...........",
   ".........##abaa#ccccca#caaa###c#bbac####aacc#accbcc#bbba##...........",
   ".........#aaab#ccbcccaaccc###acccccc#a###ccaaaccccc#bbba##...........",

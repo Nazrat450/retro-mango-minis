@@ -123,6 +123,10 @@ def convert(sid, views=('south', 'north'), slots=None, dark=32, lw=0.4, src=None
     qhex = ['ff00ff'] + hexes[1:] if lift else hexes
     F = quantize(A, qhex, dark, prefer or {}, lw)
     N = quantize(B, qhex, dark, prefer or {}, lw)
+    if views[0] == 'south':                            # front-facing: keep both eyes readable
+        from eye_keep import eye_specks, keep_eyes, _hex_lum
+        lum = dict(zip('#abc', [_hex_lum(h) for h in hexes]))
+        keep_eyes(F, eye_specks(A), lambda v: lum.get(v, -1))
     # drop specks / small detached bits on the front (the silhouette that gets printed)
     comps = components(F)
     keep = max(12, len(comps[0]) // 10)                # ground shadows / specks are dropped, real parts flagged
