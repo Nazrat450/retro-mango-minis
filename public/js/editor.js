@@ -63,7 +63,11 @@ class Workshop {
       sprite.baseSlot = plan.assign.base ?? 0;
     }
     this.syncColors();
-    this.grids = { front: toGrid(sprite.front, sprite.width, sprite.height), back: toGrid(sprite.back?.length ? sprite.back : null, sprite.width, sprite.height) };
+    this.grids = { front: toGrid(sprite.front, sprite.width, sprite.height), back: toGrid(sprite.back?.length ? sprite.back : null, sprite.width, sprite.height),
+      // depth per pixel ('.' = auto: follow the part's lift; '0'-'4' = steps out from the base)
+      frontLift: toGrid(sprite.frontLift, sprite.width, sprite.height), backLift: toGrid(sprite.backLift, sprite.width, sprite.height) };
+    this.mode = 'colour';   // 'colour' paints parts, 'depth' paints how far pixels stand out
+    this.depth = '2';       // depth brush
     if (!sprite.back?.length) this.copySilhouette();
     this.side = 'front';
     this.tool = 'pencil';
@@ -122,7 +126,30 @@ class Workshop {
     this.syncColors();
     const rows = (g) => g.map((r) => r.join(''));
     const themes = this.s.themes?.length ? this.s.themes : [{ id: 'default', name: 'Default', slots: this.s.slots.slice() }];
-    return { ...this.s, themes, front: rows(this.grids.front), back: rows(this.grids.back) };
+    const out = { ...this.s, themes, front: rows(this.grids.front), back: rows(this.grids.back) };
+    // depth maps are saved only when something is set by hand
+    for (const side of ['frontLift', 'backLift']) {
+      const g = this.grids[side];
+      if (g && g.some((r) => r.some((c) => c !== '.'))) out[side] = rows(g);
+      else delete out[side];
+    }
+    return out;
+  }
+
+  // effective depth of a pixel: hand-painted value, else the part's lift (outline sits at 0)
+  depthAt(x, y, side = this.side) {
+    const v = this.grids[`${side}Lift`]?.[y]?.[x];
+    if (v && v !== '.') return +v;
+    const k = this.grids[side][y][x];
+    if (k === '.' || k === '#') return 0;
+    const p = this.partByKey(k);
+    return (side === 'front' ? p?.liftFront : p?.liftBack) | 0;
+  }
+  setMode(mode) {
+    this.mode = mode;
+    if (mode === 'depth' && this.tool === 'select') this.setTool('pencil');
+    this.renderToolbar();
+    this.draw();
   }
 
   // colour a part is drawn in: its imported colour in Original view, else its filament
@@ -277,6 +304,7 @@ class Workshop {
     // the silhouette edge is always outlined
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (solid(x, y) && depth[y][x] === 1) B[y][x] = O;
     this.grids.back = B;
+    this.grids.backLift = toGrid(null, W, H);
   }
 
   copySilhouette() {
@@ -335,6 +363,7 @@ class Workshop {
         </div>
         <div class="ws-center">
           <div class="ws-toolbar">
+            <div class="seg small" id="ws-mode" title="Paint colours, or paint how far each pixel pops out (D switches)"><button data-v="colour">${ico('palette')}Colour</button><button data-v="depth">${ico('layers')}Depth</button></div>
             <div class="seg small" id="ws-side" title="Which side you are drawing (Tab switches)"><button data-v="front">Front</button><button data-v="back">Back</button></div>
             <span class="sep"></span>
             <div class="ws-group" role="group" aria-label="Drawing tools">
@@ -352,6 +381,17 @@ class Workshop {
               <button class="ws-tool icon-text" id="ws-drop" title="Put the copy down (Enter)">${ico('check')}<span>Drop</span></button>
             </span>
             <span class="ws-brush" id="ws-brush" title="The colour you are painting with"></span>
+            <span class="ws-depthbar hidden" id="ws-depthbar" role="group" aria-label="Depth brush">
+              <button class="ws-tool" data-depth="." title="Auto: follow the part's setting (eraser does this too)">Auto</button>
+              <button class="ws-tool" data-depth="0" title="0: flat, level with the recessed outline"><i class="lvl l0"></i>0</button>
+              <button class="ws-tool" data-depth="1" title="1: one step out"><i class="lvl l1"></i>1</button>
+              <button class="ws-tool" data-depth="2" title="2: two steps out"><i class="lvl l2"></i>2</button>
+              <button class="ws-tool" data-depth="3" title="3: three steps out"><i class="lvl l3"></i>3</button>
+              <button class="ws-tool" data-depth="4" title="4: four steps out"><i class="lvl l4"></i>4</button>
+              <span class="sep"></span>
+              <button class="ws-tool icon-text" id="ws-depth-flat" title="Set every pixel on this side to 0, then raise what should pop">${ico('layers')}<span>All flat</span></button>
+              <button class="ws-tool icon-text" id="ws-depth-auto" title="Clear hand-painted depth on this side (back to each part's setting)">${ico('rotate-ccw')}<span>All auto</span></button>
+            </span>
             <span class="sep"></span>
             <div class="ws-group" role="group" aria-label="Mirror and view">
               <button class="ws-tool icon" id="ws-mirror" title="Mirror draw (M) - paints both sides of the mirror line" aria-label="Mirror draw">${ico('flip-horizontal-2')}</button>
@@ -394,7 +434,7 @@ class Workshop {
           <ul class="hint" style="padding-left:16px;margin:0">
             <li>Keep the outline part (#) around the silhouette; the build fills a 45° dark web under anything that would print in mid-air.</li>
             <li>Eyes look best as 2 px: eye-white outside, eye-color inside.</li>
-            <li>Give shields/books a front lift of 1 to stand them proud.</li>
+            <li>Depth mode (D) paints how far pixels pop out: fill a shield with 2 or 3 to stand it proud.</li>
             <li>The back is drawn as seen from behind.</li>
           </ul>
         </div>
@@ -419,7 +459,12 @@ class Workshop {
     this.root.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === this.tool));
     if (this.canvas) this.canvas.classList.toggle('picking', this.tool === 'picker');
     if (this.canvas) this.canvas.classList.toggle('placing', this.settingAxis);
-    $('#ws-selbar', this.root)?.classList.toggle('hidden', this.tool !== 'select');
+    $('#ws-selbar', this.root)?.classList.toggle('hidden', this.tool !== 'select' || this.mode === 'depth');
+    this.root.querySelectorAll('#ws-mode [data-v]').forEach((b) => b.classList.toggle('active', b.dataset.v === this.mode));
+    $('#ws-depthbar', this.root)?.classList.toggle('hidden', this.mode !== 'depth');
+    $('#ws-brush', this.root)?.classList.toggle('hidden', this.mode === 'depth');
+    this.root.querySelectorAll('[data-depth]').forEach((b) => b.classList.toggle('on', b.dataset.depth === this.depth));
+    this.root.querySelector('[data-tool="select"]')?.toggleAttribute('disabled', this.mode === 'depth');
     $('#ws-axis', this.root)?.classList.toggle('on', this.settingAxis || this.mirrorAxis !== null);
     const bp = this.partByKey(this.part);
     const brush = $('#ws-brush', this.root);
@@ -488,6 +533,19 @@ class Workshop {
     $('#ws-axis', r).onclick = () => { this.settingAxis = !this.settingAxis; this.renderToolbar(); this.draw(); if (this.settingAxis) noteToast('Click the canvas where the mirror line should go'); };
     $('#ws-axis', r).oncontextmenu = (e) => { e.preventDefault(); this.mirrorAxis = null; this.settingAxis = false; this.renderToolbar(); this.draw(); noteToast('Mirror line back in the centre'); };
     $('#ws-flip', r).onclick = () => this.flipSel();
+    $('#ws-mode', r).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) this.setMode(b.dataset.v); };
+    $('#ws-depthbar', r).onclick = (e) => {
+      const b = e.target.closest('[data-depth]');
+      if (b) { this.depth = b.dataset.depth; if (this.tool === 'eraser' || this.tool === 'picker') this.setTool(this.lastTool || 'pencil'); this.renderToolbar(); }
+    };
+    const setAll = (v) => {
+      this.snapshot();
+      const art = this.grids[this.side], d = this.grids[`${this.side}Lift`];
+      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) d[y][x] = v === '.' || art[y][x] === '.' ? '.' : v;
+      this.refresh();
+    };
+    $('#ws-depth-flat', r).onclick = () => setAll('0');
+    $('#ws-depth-auto', r).onclick = () => setAll('.');
     $('#ws-copy', r).onclick = () => this.copySel();
     $('#ws-paste', r).onclick = () => this.pasteClip();
     $('#ws-drop', r).onclick = () => this.commitFloat();
@@ -553,6 +611,13 @@ class Workshop {
     };
     // eyedropper: take the colour under the cursor (on an empty pixel with Ghost on, from the other side behind it)
     const pick = (x, y) => {
+      if (this.mode === 'depth') {
+        if (this.grids[this.side][y][x] === '.') return false;
+        this.depth = String(this.depthAt(x, y));
+        if (this.tool === 'picker') this.tool = this.lastTool || 'pencil';
+        this.renderToolbar();
+        return true;
+      }
       let k = this.grids[this.side][y][x];
       if (k === '.' && this.onion) k = this.grids[this.side === 'front' ? 'back' : 'front'][y][this.w - 1 - x];
       if (k === '.') return false;
@@ -597,7 +662,7 @@ class Workshop {
       if (this.tool === 'fill') { this.fill(x, y, erase ? '.' : this.part); this.refresh(); return; }
       painting = true;
       start = [x, y];
-      before = this.grids[this.side].map((row) => row.slice());
+      before = this.layer().map((row) => row.slice());
       this.canvas.setPointerCapture(e.pointerId);
       this.paintAt(x, y, erase ? '.' : this.part);
       this._erase = erase;
@@ -621,7 +686,8 @@ class Workshop {
       if (!painting) return;
       const ch = this._erase ? '.' : this.part;
       if (this.tool === 'line') {
-        this.grids[this.side] = before.map((row) => row.slice());
+        if (this.mode === 'depth') this.grids[`${this.side}Lift`] = before.map((row) => row.slice());
+        else this.grids[this.side] = before.map((row) => row.slice());
         this.line(start[0], start[1], x, y, ch);
       } else {
         this.line(this._last?.[0] ?? x, this._last?.[1] ?? y, x, y, ch);
@@ -693,7 +759,16 @@ class Workshop {
     const axis = this.mirrorAxis ?? (this.w - 1) / 2;
     return Math.round(2 * axis - x);
   }
+  // the layer the brush writes to: the art, or the depth map in depth mode
+  layer() { return this.mode === 'depth' ? this.grids[`${this.side}Lift`] : this.grids[this.side]; }
   paintAt(x, y, ch) {
+    if (this.mode === 'depth') {
+      if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+      const art = this.grids[this.side], d = this.layer(), v = ch === '.' ? '.' : this.depth;
+      if (art[y][x] !== '.') d[y][x] = v;
+      if (this.mirrorDraw) { const mx = this.mirrorX(x); if (mx >= 0 && mx < this.w && art[y][mx] !== '.') d[y][mx] = v; }
+      return;
+    }
     const g = this.grids[this.side];
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
     g[y][x] = ch;
@@ -712,6 +787,22 @@ class Workshop {
     }
   }
   fill(x, y, ch) {
+    if (this.mode === 'depth') {
+      // depth fill: the whole same-colour area under the click (click the shield to raise it)
+      const art = this.grids[this.side], d = this.layer(), v = ch === '.' ? '.' : this.depth, k = art[y][x];
+      if (k === '.') return;
+      const seen = new Set(), stack = [[x, y]];
+      while (stack.length) {
+        const [cx, cy] = stack.pop();
+        const id = cy * this.w + cx;
+        if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h || seen.has(id) || art[cy][cx] !== k) continue;
+        seen.add(id);
+        d[cy][cx] = v;
+        if (this.mirrorDraw) { const mx = this.mirrorX(cx); if (mx >= 0 && mx < this.w && art[cy][mx] !== '.') d[cy][mx] = v; }
+        stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+      }
+      return;
+    }
     const g = this.grids[this.side];
     const target = g[y][x];
     if (target === ch) return;
@@ -726,10 +817,10 @@ class Workshop {
   }
   shift(dx, dy) {
     this.snapshot();
-    for (const side of ['front', 'back']) {
-      const ddx = side === 'back' ? -dx : dx;
+    for (const side of ['front', 'back', 'frontLift', 'backLift']) {
+      const ddx = side.startsWith('back') ? -dx : dx;
       const g = this.grids[side];
-      this.grids[side] = Array.from({ length: this.h }, (_, y) => Array.from({ length: this.w }, (_, x) => g[y - dy]?.[x - ddx] ?? '.'));
+      this.grids[side] = Array.from({ length: this.h }, (_, y) => Array.from({ length: this.w }, (_, x) => g?.[y - dy]?.[x - ddx] ?? '.'));
     }
     this.refresh();
   }
@@ -739,9 +830,9 @@ class Workshop {
     if (w === this.w && h === this.h) return;
     this.snapshot();
     const ox = Math.floor((w - this.w) / 2), oy = h - this.h; // keep feet on the bottom, centred
-    for (const side of ['front', 'back']) {
+    for (const side of ['front', 'back', 'frontLift', 'backLift']) {
       const g = this.grids[side];
-      this.grids[side] = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => g[y - oy]?.[x - ox] ?? '.'));
+      this.grids[side] = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => g?.[y - oy]?.[x - ox] ?? '.'));
     }
     this.s.width = w;
     this.s.height = h;
@@ -796,6 +887,7 @@ class Workshop {
       this.grids.front = toGrid(null, img.width, img.height);
       this.grids.back = toGrid(null, img.width, img.height);
     }
+    this.grids[`${side}Lift`] = toGrid(null, img.width, img.height);   // a new picture starts on auto depth
     // Unique colours -> parts. Every colour keeps its own part (and remembers it as `src`) so the picture can
     // be shown as it is; the filaments it prints with are picked from them afterwards (4 or 8).
     const colors = new Map();
@@ -884,6 +976,24 @@ class Workshop {
       g.fillStyle = hexOf.get(k) || '#ff00ff';
       g.fillRect(x * z, y * z, z, z);
     }
+    // depth view: dark = flat, warm = popping out, numbers where painted by hand
+    if (this.mode === 'depth') {
+      const lift = this.grids[`${this.side}Lift`];
+      const tint = ['rgba(5,10,14,0.62)', 'rgba(5,10,14,0.25)', 'rgba(255,176,46,0.22)', 'rgba(255,176,46,0.42)', 'rgba(255,176,46,0.6)'];
+      g.font = `700 ${Math.max(8, Math.floor(z * 0.55))}px Inter, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (grid[y][x] === '.') continue;
+        const lv = Math.min(4, this.depthAt(x, y));
+        g.fillStyle = tint[lv];
+        g.fillRect(x * z, y * z, z, z);
+        if (z >= 12 && lift?.[y]?.[x] && lift[y][x] !== '.') {
+          g.fillStyle = lv >= 2 ? '#2b1700' : '#f7f0e4';
+          g.fillText(lift[y][x], x * z + z / 2, y * z + z / 2 + 0.5);
+        }
+      }
+    }
     // the lifted copy, the selection box and the mirror line
     if (this.float) {
       for (const [dx, dy, k] of this.float.px) {
@@ -927,7 +1037,8 @@ class Workshop {
       try {
         const colors = defaultColors(sprite);
         if (this.colorView === 'original') for (const pp of this.s.parts) if (pp.src) colors[pp.id] = pp.src;
-        const mini = assembleMini({ sprite, colors, build: { size: sprite.size || 'medium' }, base: { style: 'stepped' } });
+        // show back depth too when some is painted (the app prints it with Back raised)
+        const mini = assembleMini({ sprite, colors, build: { size: sprite.size || 'medium', backLifts: !!sprite.backLift }, base: { style: 'stepped' } });
         this.viewer.setMini(mini, { keepCamera: !reframe });
         const checks = [];
         if (!mini) checks.push('Draw something to see it in 3D.');
@@ -1025,6 +1136,8 @@ class Workshop {
     const tools = { b: 'pencil', e: 'eraser', g: 'fill', l: 'line', i: 'picker', s: 'select' };
     if (tools[k]) this.setTool(tools[k]);
     if (k === 'm') { this.mirrorDraw = !this.mirrorDraw; this.renderToolbar(); }
+    if (k === 'd' && !this.float && !this.sel) { this.setMode(this.mode === 'depth' ? 'colour' : 'depth'); return; }
+    if (this.mode === 'depth' && /^[0-4]$/.test(e.key)) { this.depth = e.key; this.renderToolbar(); return; }
     if (k === 'o') { this.onion = !this.onion; this.renderToolbar(); this.draw(); }
     if (k === 'tab') { e.preventDefault(); this.commitFloat(); this.sel = null; this.side = this.side === 'front' ? 'back' : 'front'; this.renderToolbar(); this.draw(); }
   }

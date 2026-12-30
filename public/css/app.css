@@ -733,3 +733,16 @@ kbd + kbd { margin-left: 3px; }
 .ws-col h3:first-child { margin-top: 0; }
 
 .lib-group .n, .group-label .n { color: var(--faint); font-weight: 500; }
+
+/* workshop depth mode */
+#ws-mode button { display: inline-flex; align-items: center; gap: 6px; }
+#ws-mode .ico { width: 15px; height: 15px; }
+.ws-depthbar { display: inline-flex; align-items: center; gap: 3px; }
+.ws-depthbar.hidden, .ws-brush.hidden { display: none; }
+.ws-depthbar [data-depth] { min-width: 40px; padding: 4px 8px; gap: 6px; font-weight: 700; }
+.ws-depthbar [data-depth].on { background: var(--mango); color: var(--mango-ink); border-color: var(--mango); }
+.lvl { display: inline-block; width: 10px; border-radius: 2px; background: currentColor; opacity: 0.85; }
+.lvl.l0 { height: 3px; } .lvl.l1 { height: 6px; } .lvl.l2 { height: 9px; } .lvl.l3 { height: 12px; } .lvl.l4 { height: 15px; }
+.ws-tool:disabled { opacity: 0.35; cursor: not-allowed; }
+.ws-dims input { padding: 7px 6px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.ws-dims input::-webkit-outer-spin-button, .ws-dims input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
