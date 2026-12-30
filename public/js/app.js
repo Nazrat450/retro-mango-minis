@@ -28,7 +28,8 @@ const state = {
   slotOverrides: {},
   queue: [],
   exportPlate: false,
-  filter: 'All',
+  filters: { types: [], sizes: [], races: [], classes: [] }, // empty = everything
+  sort: 'type',
   search: '',
   selectedPart: null,
   paintSlot: null,
@@ -241,19 +242,147 @@ function cycleSprite(dir) {
 // ---------------------------------------------------------------- rendering: sidebar
 // Heroes (player characters) vs monsters, which carry their creature type as `category`.
 const categoryOf = (s) => (s.source === 'custom' ? 'Custom' : s.category || 'Heroes');
-function filteredSprites() {
+const SIZE_ORDER = SIZES.map((z) => z.id);
+// Facets shared by the sidebar and the full-screen library: each is a list of picked values (empty = any).
+const FACETS = [
+  { key: 'types', label: 'Type', of: categoryOf },
+  { key: 'sizes', label: 'Size', of: (s) => s.size || 'medium', name: (v) => sizeById(v).label },
+  { key: 'races', label: 'Race', of: (s) => (categoryOf(s) === 'Heroes' ? s.race : null) },
+  { key: 'classes', label: 'Class', of: (s) => (categoryOf(s) === 'Heroes' ? s.class : null) },
+];
+const facetName = (f, v) => (f.name ? f.name(v) : v);
+
+function matches(s, skip = null) {
+  for (const f of FACETS) {
+    const picked = state.filters[f.key];
+    if (f.key !== skip && picked.length && !picked.includes(f.of(s))) return false;
+  }
   const q = state.search.trim().toLowerCase();
-  return state.sprites.filter((s) => {
-    if (state.filter !== 'All' && categoryOf(s) !== state.filter) return false;
-    if (!q) return true;
-    return [s.name, s.race, s.class, s.category, s.size, ...(s.tags || [])].join(' ').toLowerCase().includes(q);
-  });
+  return !q || [s.name, s.race, s.class, s.category, s.size, ...(s.tags || [])].join(' ').toLowerCase().includes(q);
 }
 
+function sortSprites(list) {
+  const bySize = (s) => SIZE_ORDER.indexOf(s.size || 'medium');
+  if (state.sort === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name));
+  if (state.sort === 'size-asc') return [...list].sort((a, b) => bySize(a) - bySize(b) || a.name.localeCompare(b.name));
+  if (state.sort === 'size-desc') return [...list].sort((a, b) => bySize(b) - bySize(a) || a.name.localeCompare(b.name));
+  return list; // 'type': the load order (heroes first, then creature types A-Z)
+}
+
+const filteredSprites = () => sortSprites(state.sprites.filter((s) => matches(s)));
+const activeFilterCount = () => FACETS.reduce((n, f) => n + state.filters[f.key].length, 0);
+
+// Values of one facet with how many minis each would show, given every *other* active filter.
+function facetValues(f) {
+  const counts = new Map();
+  for (const s of state.sprites) {
+    const v = f.of(s);
+    if (v == null || !matches(s, f.key)) continue;
+    counts.set(v, (counts.get(v) || 0) + 1);
+  }
+  for (const v of state.filters[f.key]) if (!counts.has(v)) counts.set(v, 0);
+  const order = f.key === 'sizes' ? (a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b)
+    : f.key === 'types' ? (a, b) => (a === 'Heroes' ? -1 : b === 'Heroes' ? 1 : a.localeCompare(b))
+      : (a, b) => a.localeCompare(b);
+  return [...counts.entries()].sort((a, b) => order(a[0], b[0]));
+}
+
+function toggleFilter(key, value) {
+  const list = state.filters[key];
+  const i = list.indexOf(value);
+  if (i >= 0) list.splice(i, 1);
+  else list.push(value);
+  refreshFilters();
+}
+function clearFilters() {
+  for (const f of FACETS) state.filters[f.key] = [];
+  state.search = '';
+  $('#search').value = '';
+  $('#lib-search').value = '';
+  refreshFilters();
+}
+function refreshFilters() {
+  renderFilters();
+  renderList();
+  if (!$('#library').classList.contains('hidden')) renderLibrary();
+}
+
+// Sidebar: a Library button, quick Type / Size pickers and the active filters as removable tags.
 function renderFilters() {
-  const cats = [...new Set(state.sprites.map(categoryOf))];
-  const chips = ['All', ...['Heroes', ...cats.filter((c) => c !== 'Heroes' && c !== 'Custom').sort(), 'Custom'].filter((c) => cats.includes(c))];
-  $('#filters').innerHTML = chips.map((r) => `<button class="chip ${state.filter === r ? 'active' : ''}" data-f="${r}">${r}</button>`).join('');
+  const shown = state.sprites.filter((s) => matches(s)).length;
+  const quick = (f) => `<select data-quick="${f.key}" title="${f.label}"><option value="">Any ${f.label.toLowerCase()}</option>${facetValues(f)
+    .map(([v, n]) => `<option value="${esc(v)}" ${state.filters[f.key].length === 1 && state.filters[f.key][0] === v ? 'selected' : ''}>${esc(facetName(f, v))} (${n})</option>`).join('')}</select>`;
+  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove filter">${esc(facetName(f, v))} ✕</button>`));
+  $('#filters').innerHTML = `
+    <button class="btn block lib-open" data-open-library>▦ Library <small>${shown === state.sprites.length ? `${shown} minis` : `${shown} of ${state.sprites.length}`}</small></button>
+    <div class="quick">${quick(FACETS[0])}${quick(FACETS[1])}</div>
+    ${tags.length ? `<div class="tags">${tags.join('')}<button class="tag clear" data-clear-filters>Clear all</button></div>` : ''}`;
+}
+
+// ---------------------------------------------------------------- library (full screen)
+const libObserver = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    libObserver.unobserve(e.target);
+    const s = state.sprites.find((x) => x.id === e.target.dataset.id);
+    if (!s) continue;
+    const plan = slotPlan(s, state.maxSlots, defaultThemeId(s));
+    drawSprite(e.target, s, s.id === state.spriteId ? state.colors : colorsFromSlots(s, plan.slots, plan.assign), 'front', { scale: 3 });
+  }
+}, { rootMargin: '400px' });
+
+function openLibrary() {
+  $('#library').classList.remove('hidden');
+  document.body.classList.add('lib-open');
+  $('#lib-search').value = state.search;
+  $('#lib-sort').value = state.sort;
+  renderLibrary();
+  $('#lib-search').focus();
+}
+function closeLibrary() {
+  $('#library').classList.add('hidden');
+  document.body.classList.remove('lib-open');
+  document.querySelector(`.mini-item[data-id="${state.spriteId}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+
+function renderLibrary() {
+  const list = filteredSprites();
+  $('#lib-count').textContent = list.length === state.sprites.length ? `${list.length} minis` : `${list.length} of ${state.sprites.length} minis`;
+  $('#lib-facets').innerHTML = FACETS.map((f) => {
+    const values = facetValues(f);
+    if (!values.length) return '';
+    return `<div class="facet"><div class="facet-head"><h3>${f.label}</h3>${state.filters[f.key].length ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>
+      <div class="facet-chips">${values.map(([v, n]) => `<button class="chip ${state.filters[f.key].includes(v) ? 'active' : ''} ${n ? '' : 'empty'}" data-facet="${f.key}" data-v="${esc(v)}">${esc(facetName(f, v))}<i>${n}</i></button>`).join('')}</div></div>`;
+  }).join('') + (activeFilterCount() || state.search ? '<button class="btn block" data-clear-filters>Clear all filters</button>' : '');
+  const grid = $('#lib-grid');
+  grid.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = '<p class="hint lib-empty">No minis match these filters.</p>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  let lastGroup = null;
+  for (const s of list) {
+    const g = categoryOf(s) === 'Heroes' ? 'Heroes' : categoryOf(s);
+    if (state.sort === 'type' && g !== lastGroup) {
+      lastGroup = g;
+      const h = document.createElement('h3');
+      h.className = 'lib-group';
+      h.textContent = `${g} · ${list.filter((x) => categoryOf(x) === g).length}`;
+      frag.appendChild(h);
+    }
+    const card = document.createElement('button');
+    card.className = `lib-card ${s.id === state.spriteId ? 'active' : ''}`;
+    card.dataset.pick = s.id;
+    const c = document.createElement('canvas');
+    c.dataset.id = s.id;
+    libObserver.observe(c);
+    const size = sizeById(s.size || 'medium');
+    card.appendChild(c);
+    card.insertAdjacentHTML('beforeend', `<b>${esc(s.name)}</b><small>${esc([s.race || s.category, s.class].filter(Boolean).join(' · ') || 'Mini')}</small>${size.id !== 'medium' ? `<span class="badge small-size">${size.label}</span>` : ''}`);
+    frag.appendChild(card);
+  }
+  grid.appendChild(frag);
 }
 
 // List thumbnails are drawn when they scroll into view (there can be hundreds of minis).
@@ -272,7 +401,7 @@ function renderList() {
   const list = filteredSprites();
   const groups = new Map();
   for (const s of list) {
-    const g = s.source === 'custom' ? 'Your sprites' : s.category || s.race || 'Other';
+    const g = state.sort !== 'type' ? 'Results' : s.source === 'custom' ? 'Your sprites' : s.category || s.race || 'Other';
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g).push(s);
   }
@@ -774,13 +903,38 @@ function bind() {
     renderSteps();
     writeUrl();
   });
-  $('#search').addEventListener('input', (e) => { state.search = e.target.value; renderList(); });
-  $('#filters').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-f]');
-    if (!b) return;
-    state.filter = b.dataset.f;
+  $('#search').addEventListener('input', (e) => { state.search = e.target.value; renderFilters(); renderList(); });
+  // filters: sidebar summary + full-screen library share the same state
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-library]')) return openLibrary();
+    if (e.target.closest('[data-clear-filters]')) return clearFilters();
+    const un = e.target.closest('[data-untag]');
+    if (un) return toggleFilter(un.dataset.untag, un.dataset.v);
+    const fc = e.target.closest('[data-facet]');
+    if (fc) return toggleFilter(fc.dataset.facet, fc.dataset.v);
+    const cf = e.target.closest('[data-clear-facet]');
+    if (cf) { state.filters[cf.dataset.clearFacet] = []; return refreshFilters(); }
+  });
+  $('#filters').addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-quick]');
+    if (!sel) return;
+    state.filters[sel.dataset.quick] = sel.value ? [sel.value] : [];
+    refreshFilters();
+  });
+  $('#lib-search').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    $('#search').value = state.search;
+    renderLibrary();
     renderFilters();
     renderList();
+  });
+  $('#lib-sort').addEventListener('change', (e) => { state.sort = e.target.value; renderLibrary(); renderList(); });
+  $('#lib-close').addEventListener('click', closeLibrary);
+  $('#lib-grid').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-pick]');
+    if (!card) return;
+    selectSprite(card.dataset.pick);
+    closeLibrary();
   });
   $('#mini-list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-id]');
@@ -983,6 +1137,10 @@ function bind() {
   $('#btn-new-sprite').addEventListener('click', () => openWorkshop(null));
 
   window.addEventListener('keydown', (e) => {
+    if (!$('#library').classList.contains('hidden')) {
+      if (e.key === 'Escape') closeLibrary();
+      return;                                        // the library owns the keyboard while open
+    }
     if (e.target.matches('input, textarea, select') || !$('#workshop').classList.contains('hidden')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
@@ -1051,6 +1209,7 @@ async function loadSprites() {
 
 // ---------------------------------------------------------------- boot
 async function boot() {
+  const wantLibrary = location.hash === '#library'; // read before writeUrl() rewrites the address
   const logo = $('#logo-mango');
   if (logo) {
     const img = new Image();
@@ -1085,6 +1244,7 @@ async function boot() {
     state.themeId = match?.id || null;
   }
   renderThemes();
+  if (wantLibrary) openLibrary();
   // Warn early if the slicer can't be found; when hosted, the button downloads the 3MF instead.
   if (!state.server) {
     $('#btn-open-slicer small').textContent = 'Downloads the 3MF - open it in Anycubic Slicer Next';

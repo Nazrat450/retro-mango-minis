@@ -18636,7 +18636,7 @@
  },
  {
   "id": "dwarf-bard",
-  "name": "Dwarf Bard",
+  "name": "Dwarf Bard (Female)",
   "size": "medium",
   "race": "Dwarf",
   "class": "Bard",
@@ -18647,15 +18647,15 @@
   ],
   "slots": [
    "charcoal",
-   "plum",
+   "purple",
    "umber",
-   "amber"
+   "orange"
   ],
   "parts": [
    "Outline & shading",
-   "Plum",
+   "Royal Purple",
    "Umber Skin",
-   "Amber"
+   "Mandarin Orange"
   ],
   "themes": [
    {
@@ -18663,9 +18663,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "plum",
+     "purple",
      "umber",
-     "amber"
+     "orange"
     ]
    },
    {
@@ -18712,7 +18712,7 @@
  },
  {
   "id": "dwarf-druid",
-  "name": "Dwarf Druid",
+  "name": "Dwarf Druid (Female)",
   "size": "medium",
   "race": "Dwarf",
   "class": "Druid",
@@ -18723,15 +18723,15 @@
   ],
   "slots": [
    "charcoal",
-   "deep-brown",
-   "copper",
-   "lime"
+   "wine",
+   "umber",
+   "grass"
   ],
   "parts": [
    "Outline & shading",
-   "Deep Brown Skin",
-   "Copper",
-   "Lime Green"
+   "Wine",
+   "Umber Skin",
+   "Grass Green"
   ],
   "themes": [
    {
@@ -18739,9 +18739,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "deep-brown",
-     "copper",
-     "lime"
+     "wine",
+     "umber",
+     "grass"
     ]
    },
    {
@@ -18864,7 +18864,7 @@
  },
  {
   "id": "dwarf-monk",
-  "name": "Dwarf Monk",
+  "name": "Dwarf Monk (Female)",
   "size": "medium",
   "race": "Dwarf",
   "class": "Monk",
@@ -18876,13 +18876,13 @@
   "slots": [
    "charcoal",
    "deep-brown",
-   "terracotta",
+   "copper",
    "orange"
   ],
   "parts": [
    "Outline & shading",
    "Deep Brown Skin",
-   "Terracotta",
+   "Copper",
    "Mandarin Orange"
   ],
   "themes": [
@@ -18892,7 +18892,7 @@
     "slots": [
      "charcoal",
      "deep-brown",
-     "terracotta",
+     "copper",
      "orange"
     ]
    },
@@ -19016,7 +19016,7 @@
  },
  {
   "id": "dwarf-ranger",
-  "name": "Dwarf Ranger",
+  "name": "Dwarf Ranger (Female)",
   "size": "medium",
   "race": "Dwarf",
   "class": "Ranger",
@@ -19168,7 +19168,7 @@
  },
  {
   "id": "dwarf-sorcerer",
-  "name": "Dwarf Sorcerer",
+  "name": "Dwarf Sorcerer (Female)",
   "size": "medium",
   "race": "Dwarf",
   "class": "Sorcerer",
@@ -19179,15 +19179,15 @@
   ],
   "slots": [
    "charcoal",
-   "purple",
-   "tan",
-   "ice-blue"
+   "umber",
+   "lavender",
+   "lime"
   ],
   "parts": [
    "Outline & shading",
-   "Royal Purple",
-   "Tan Skin",
-   "Ice Blue"
+   "Umber Skin",
+   "Lavender",
+   "Lime Green"
   ],
   "themes": [
    {
@@ -19195,9 +19195,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "purple",
-     "tan",
-     "ice-blue"
+     "umber",
+     "lavender",
+     "lime"
     ]
    },
    {
@@ -19320,7 +19320,7 @@
  },
  {
   "id": "dwarf-wizard",
-  "name": "Dwarf Wizard",
+  "name": "Dwarf Wizard (Female)",
   "size": "medium",
   "race": "Dwarf",
   "class": "Wizard",
@@ -19331,13 +19331,13 @@
   ],
   "slots": [
    "charcoal",
-   "umber",
+   "deep-brown",
    "copper",
    "lavender"
   ],
   "parts": [
    "Outline & shading",
-   "Umber Skin",
+   "Deep Brown Skin",
    "Copper",
    "Lavender"
   ],
@@ -19347,7 +19347,7 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "umber",
+     "deep-brown",
      "copper",
      "lavender"
     ]
@@ -35577,13 +35577,13 @@
    "charcoal",
    "deep-brown",
    "copper",
-   "sand"
+   "bone-white"
   ],
   "parts": [
    "Outline & shading",
    "Deep Brown Skin",
    "Copper",
-   "Sand"
+   "Bone White"
   ],
   "themes": [
    {
@@ -35593,7 +35593,7 @@
      "charcoal",
      "deep-brown",
      "copper",
-     "sand"
+     "bone-white"
     ]
    },
    {
@@ -35727,15 +35727,15 @@
   ],
   "slots": [
    "charcoal",
-   "umber",
-   "steel",
-   "amber"
+   "stone-gray",
+   "silver",
+   "porcelain"
   ],
   "parts": [
    "Outline & shading",
-   "Umber Skin",
-   "Steel Blue Gray",
-   "Amber"
+   "Stone Gray",
+   "Silver",
+   "Porcelain Skin"
   ],
   "themes": [
    {
@@ -35743,9 +35743,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "umber",
-     "steel",
-     "amber"
+     "stone-gray",
+     "silver",
+     "porcelain"
     ]
    },
    {
@@ -35803,15 +35803,15 @@
   ],
   "slots": [
    "charcoal",
-   "deep-brown",
-   "terracotta",
-   "steel"
+   "steel",
+   "porcelain",
+   "snow-white"
   ],
   "parts": [
    "Outline & shading",
-   "Deep Brown Skin",
-   "Terracotta",
-   "Steel Blue Gray"
+   "Steel Blue Gray",
+   "Porcelain Skin",
+   "Snow White"
   ],
   "themes": [
    {
@@ -35819,9 +35819,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "deep-brown",
-     "terracotta",
-     "steel"
+     "steel",
+     "porcelain",
+     "snow-white"
     ]
    },
    {
@@ -35955,15 +35955,15 @@
   ],
   "slots": [
    "charcoal",
-   "crimson",
+   "navy",
    "umber",
-   "amber"
+   "steel"
   ],
   "parts": [
    "Outline & shading",
-   "Crimson",
+   "Navy",
    "Umber Skin",
-   "Amber"
+   "Steel Blue Gray"
   ],
   "themes": [
    {
@@ -35971,9 +35971,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "crimson",
+     "navy",
      "umber",
-     "amber"
+     "steel"
     ]
    },
    {
@@ -36107,15 +36107,15 @@
   ],
   "slots": [
    "charcoal",
-   "deep-brown",
-   "copper",
-   "silver"
+   "stone-gray",
+   "steel",
+   "peach"
   ],
   "parts": [
    "Outline & shading",
-   "Deep Brown Skin",
-   "Copper",
-   "Silver"
+   "Stone Gray",
+   "Steel Blue Gray",
+   "Peach Skin"
   ],
   "themes": [
    {
@@ -36123,9 +36123,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "deep-brown",
-     "copper",
-     "silver"
+     "stone-gray",
+     "steel",
+     "peach"
     ]
    },
    {
@@ -36261,13 +36261,13 @@
    "charcoal",
    "navy",
    "purple",
-   "tan"
+   "umber"
   ],
   "parts": [
    "Outline & shading",
    "Navy",
    "Royal Purple",
-   "Tan Skin"
+   "Umber Skin"
   ],
   "themes": [
    {
@@ -36277,7 +36277,7 @@
      "charcoal",
      "navy",
      "purple",
-     "tan"
+     "umber"
     ]
    },
    {
@@ -59117,15 +59117,15 @@
   ],
   "slots": [
    "charcoal",
-   "slate",
+   "umber",
    "steel",
-   "silver"
+   "sand"
   ],
   "parts": [
    "Outline & shading",
-   "Slate",
+   "Umber Skin",
    "Steel Blue Gray",
-   "Silver"
+   "Sand"
   ],
   "themes": [
    {
@@ -59133,9 +59133,9 @@
     "name": "Classic",
     "slots": [
      "charcoal",
-     "slate",
+     "umber",
      "steel",
-     "silver"
+     "sand"
     ]
    },
    {
@@ -60525,13 +60525,13 @@
    "charcoal",
    "slate",
    "stone-gray",
-   "lemon"
+   "gold"
   ],
   "parts": [
    "Outline & shading",
    "Slate",
    "Stone Gray",
-   "Lemon Yellow"
+   "Gold"
   ],
   "themes": [
    {
@@ -60541,7 +60541,7 @@
      "charcoal",
      "slate",
      "stone-gray",
-     "lemon"
+     "gold"
     ]
    },
    {
@@ -63280,6 +63280,1042 @@
      "umber",
      "grass",
      "gold"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "black-dragon-rampant",
+  "name": "Black Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "slate",
+   "stone-gray",
+   "lime"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Slate",
+   "Stone Gray",
+   "Lime Green"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "slate",
+     "stone-gray",
+     "lime"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "blue-dragon-rampant",
+  "name": "Blue Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "sky-blue",
+   "ice-blue"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Sky Blue",
+   "Ice Blue"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "ice-blue"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "green-dragon-rampant",
+  "name": "Green Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "forest",
+   "grass",
+   "sand"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Forest Green",
+   "Grass Green",
+   "Sand"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "forest",
+     "grass",
+     "sand"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "red-dragon-rampant",
+  "name": "Red Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "wine",
+   "scarlet",
+   "tan"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Wine",
+   "Scarlet Red",
+   "Tan Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "tan"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "white-dragon-rampant",
+  "name": "White Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "ice-blue",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Ice Blue",
+   "Snow White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "ice-blue",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "brass-dragon-rampant",
+  "name": "Brass Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "bronze",
+   "gold"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Bronze",
+   "Gold"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "bronze",
+     "gold"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bronze-dragon-rampant",
+  "name": "Bronze Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "deep-brown",
+   "forest",
+   "bronze"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Deep Brown Skin",
+   "Forest Green",
+   "Bronze"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "deep-brown",
+     "forest",
+     "bronze"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "copper-dragon-rampant",
+  "name": "Copper Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "wine",
+   "terracotta",
+   "peach"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Wine",
+   "Terracotta",
+   "Peach Skin"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "wine",
+     "terracotta",
+     "peach"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gold-dragon-rampant",
+  "name": "Gold Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "bronze",
+   "gold",
+   "bone-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Bronze",
+   "Gold",
+   "Bone White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "silver-dragon-rampant",
+  "name": "Silver Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "steel",
+   "silver",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Steel Blue Gray",
+   "Silver",
+   "Snow White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "steel",
+     "silver",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shadow-dragon-rampant",
+  "name": "Shadow Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "lavender",
+   "silver"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Lavender",
+   "Silver"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "lavender",
+     "silver"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "crystal-dragon-rampant",
+  "name": "Crystal Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "navy",
+   "sky-blue",
+   "ice-blue"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Navy",
+   "Sky Blue",
+   "Ice Blue"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "ice-blue"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bone-dragon-rampant",
+  "name": "Bone Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "plum",
+   "bronze",
+   "sand"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Plum",
+   "Bronze",
+   "Sand"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "plum",
+     "bronze",
+     "sand"
+    ]
+   },
+   {
+    "id": "stone",
+    "name": "Stone Statue",
+    "slots": [
+     "charcoal",
+     "stone-gray",
+     "ash-gray",
+     "snow-white"
+    ]
+   },
+   {
+    "id": "gilded",
+    "name": "Gilded",
+    "slots": [
+     "charcoal",
+     "bronze",
+     "gold",
+     "bone-white"
+    ]
+   },
+   {
+    "id": "infernal",
+    "name": "Infernal",
+    "slots": [
+     "charcoal",
+     "wine",
+     "scarlet",
+     "amber"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frostbound",
+    "slots": [
+     "charcoal",
+     "navy",
+     "sky-blue",
+     "snow-white"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "amethyst-dragon-rampant",
+  "name": "Amethyst Dragon Rampant",
+  "category": "Dragon",
+  "size": "huge",
+  "tags": [
+   "Dragon",
+   "Huge"
+  ],
+  "slots": [
+   "charcoal",
+   "purple",
+   "lavender",
+   "snow-white"
+  ],
+  "parts": [
+   "Outline & shading",
+   "Royal Purple",
+   "Lavender",
+   "Snow White"
+  ],
+  "themes": [
+   {
+    "id": "classic",
+    "name": "Classic",
+    "slots": [
+     "charcoal",
+     "purple",
+     "lavender",
+     "snow-white"
     ]
    },
    {

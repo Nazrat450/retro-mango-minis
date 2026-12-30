@@ -37,7 +37,7 @@
           <p class="muted">Pick a base sprite. Every mini has its own front and back art.</p>
         </div>
         <div class="search"><input id="search" type="search" placeholder="Search minis, races, classes…" /></div>
-        <div class="chips" id="filters"></div>
+        <div class="filterbar" id="filters"></div>
         <div class="mini-list" id="mini-list"></div>
         <button class="btn block" id="btn-new-sprite">＋ Draw a new sprite</button>
       </section>
@@ -246,6 +246,27 @@
   </main>
 
   <div id="workshop" class="workshop hidden"></div>
+
+  <!-- full-screen library: every mini with filters -->
+  <div id="library" class="library hidden" role="dialog" aria-label="Mini library">
+    <header class="lib-top">
+      <h2>Library <small id="lib-count"></small></h2>
+      <input id="lib-search" type="search" placeholder="Search names, races, classes, creature types…" />
+      <label class="lib-sort">Sort
+        <select id="lib-sort">
+          <option value="type">By type</option>
+          <option value="name">Name A–Z</option>
+          <option value="size-asc">Size: tiny first</option>
+          <option value="size-desc">Size: gargantuan first</option>
+        </select>
+      </label>
+      <button class="btn" id="lib-close" title="Close (Esc)">✕ Close</button>
+    </header>
+    <div class="lib-body">
+      <aside class="lib-facets" id="lib-facets"></aside>
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+  </div>
   <div id="toast" class="toast"></div>
 
   <script type="module" src="js/app.js"></script>

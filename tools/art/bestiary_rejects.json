@@ -310,5 +310,17 @@
   "why": "wrong creature",
   "final": true,
   "open": true
+ },
+ "shark": {
+  "tries": 1,
+  "why": "two sharks stacked",
+  "final": false,
+  "open": false
+ },
+ "dwarf-ranger": {
+  "tries": 1,
+  "why": "beard",
+  "final": false,
+  "open": false
  }
 }

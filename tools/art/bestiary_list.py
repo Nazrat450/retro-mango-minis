@@ -655,7 +655,7 @@ W4 = [
     ('Allosaurus', 'Beast', 'large', 'side', 'custom', 'large predatory dinosaur with horns above the eyes'),
     ('Dimetrodon', 'Beast', 'medium', 'side', 'custom', 'sail-backed reptile'),
     ('Giant Octopus Matriarch', 'Beast', 'huge', 'front', 'custom', 'enormous purple octopus with curling tentacles'),
-    ('Shark', 'Beast', 'large', 'side', 'custom', 'grey shark resting on its belly on the sand'),
+    ('Shark', 'Beast', 'large', 'side', 'custom', 'ONE single grey great white shark seen from the side, only one animal, resting on its belly on the sand, big dorsal fin, open toothy jaws'),
     ('Walrus', 'Beast', 'large', 'side', 'custom', 'big walrus with long tusks'),
     ('Penguin', 'Beast', 'tiny', 'front', 'custom', 'small penguin'),
     ('Fox', 'Beast', 'tiny', 'side', 'dog', 'red fox'),
@@ -719,8 +719,24 @@ TINY_BABIES = [
 ]
 
 
+# Wave 5: dragons facing the viewer (rearing up, wings spread) so the back view shows wings and spine.
+FRONT_DRAGONS = [
+    ('Shadow', 'dark purple-black scales made of swirling shadow, glowing white eyes'),
+    ('Crystal', 'glittering pale blue crystal scales, shining faceted horns'),
+    ('Bone', 'a skeleton of bones with green ghost fire inside the ribcage, tattered wings'),
+    ('Amethyst', 'faceted purple gemstone scales and a jewel on its brow'),
+]
+
+
 def slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+
+
+def race_look(race, gender):
+    """Race description for one gender (female dwarves were getting beards)."""
+    if race == 'Dwarf' and gender == 'female':
+        return 'stocky dwarf woman with long braided hair, NO beard, a clean-shaven female face'
+    return RACES[race][1]
 
 
 def entries():
@@ -745,9 +761,9 @@ def entries():
             if slug(f'{race} {cls}') in existing:
                 continue
             gender = 'male' if g % 2 else 'female'
-            out.append(dict(id=slug(f'{race} {cls}'), name=f'{race} {cls}', race=race, **{'class': cls}, size=size,
-                            view='front', template='mannequin', kind='hero',
-                            desc=f'{race} {cls}, a {gender} {rlook}, {clook}'))
+            out.append(dict(id=slug(f'{race} {cls}'), name=f'{race} {cls} ({gender.title()})', race=race, **{'class': cls},
+                            size=size, view='front', template='mannequin', kind='hero', gender=gender,
+                            desc=f'{race} {cls}, a {gender} {race_look(race, gender)}, {clook}'))
     for name, size, view, tpl, desc in BEASTS:
         out.append(dict(id=slug(name), name=name, category='Beast', size=size, view=view, template=tpl,
                         desc=f'{name}, a {desc}', kind='monster'))
@@ -762,7 +778,7 @@ def entries():
             gender = 'female' if g % 2 else 'male'
             out.append(dict(id=slug(f'{race} {cls} {gender}'), name=f'{race} {cls} ({gender.title()})', race=race,
                             **{'class': cls}, size=size, view='front', template='mannequin', kind='hero', wave=2,
-                            desc=f'{race} {cls}, a {gender} {rlook}, {clook}'))
+                            gender=gender, desc=f'{race} {cls}, a {gender} {race_look(race, gender)}, {clook}'))
     # wave 3: subclasses, hatchlings, more NPCs and monsters
     for name, cat, size, view, tpl, desc in EXTRA_MONSTERS:
         out.append(dict(id=slug(name), name=name, category=cat, size=size, view=view, template=tpl,
@@ -778,6 +794,13 @@ def entries():
     for name, cat, size, view, tpl, desc in W4 + TINY_BABIES:
         out.append(dict(id=slug(name), name=name, category=cat, size=size, view=view, template=tpl,
                         desc=f'{name}, {desc}', kind='monster', wave=4))
+    # wave 5: front-facing dragons
+    for color, look in DRAGONS + FRONT_DRAGONS:
+        name = f'{color} Dragon Rampant'
+        out.append(dict(id=slug(name), name=name, category='Dragon', size='huge', view='front', template='custom', wave=5,
+                        kind='monster', desc=f'{name}, a huge {color.lower()} dragon with {look}, rearing up on its hind legs '
+                        f'and FACING THE VIEWER head-on, front view, huge wings spread wide on both sides, roaring head, '
+                        f'scaled belly, clawed arms raised, thick tail curling on the ground behind its feet'))
     g = 0
     for race, (size, rlook) in RACES.items() if SUBCLASS_HEROES else ():
         for cls, (sub, slook) in SUBCLASSES.items():
