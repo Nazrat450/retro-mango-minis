@@ -1136,23 +1136,29 @@ export class PhotoMode {
     this.open = false;
     root.innerHTML = `
       <header class="photo-top">
-        <h2>Photo Mode</h2>
-        <div class="photo-locs" id="photo-locs">${LOCATIONS.map((l) => `<button class="chip" data-loc="${l.id}">${l.name}</button>`).join('')}</div>
-        <div class="photo-cams">
-          <button class="btn small" data-cam="hero" title="Wide shot">Wide</button>
-          <button class="btn small" data-cam="low" title="Low hero angle">Low</button>
-          <button class="btn small" data-cam="top" title="Top down">Top</button>
-          <button class="btn small" data-cam="spin" title="Slow orbit on/off">Orbit</button>
-          <button class="btn small" id="photo-q" title="Render quality (drops automatically if your device struggles)"></button>
+        <div class="photo-title"><h2>Photo Mode</h2><small>Pose minis in a scene and take a picture</small></div>
+        <div class="photo-cams seg-group" role="group" aria-label="Camera">
+          <span class="seg-label">Camera</span>
+          <button data-cam="hero" title="Wide shot">Wide</button>
+          <button data-cam="low" title="Low hero angle">Low</button>
+          <button data-cam="top" title="Top down">Top</button>
+          <button data-cam="spin" title="Slow orbit on/off">Orbit</button>
         </div>
+        <button class="btn small" id="photo-q" title="Render quality (drops automatically if your device struggles)"></button>
         <button class="btn mango" id="photo-snap">Take photo</button>
-        <button class="btn" id="photo-close" title="Close (Esc)">✕ Close</button>
+        <button class="btn" id="photo-close" title="Close (Esc)">Close</button>
       </header>
+      <nav class="photo-locs" id="photo-locs" aria-label="Location"><span class="seg-label">Scene</span>${LOCATIONS.map((l) => `<button class="chip" data-loc="${l.id}">${l.name}</button>`).join('')}</nav>
       <div class="photo-body">
         <aside class="photo-side">
-          <input id="photo-search" type="search" placeholder="Find a mini…" />
-          <p class="hint">Drag a mini into the scene (onto the floor, a table, a rock…) or tap ＋.</p>
+          <div class="search">
+            <span class="search-ico" aria-hidden="true">⌕</span>
+            <input id="photo-search" type="search" placeholder="Find a mini…" autocomplete="off" />
+          </div>
+          <div class="chip-row wrap photo-types" id="photo-types"></div>
+          <div class="photo-count" id="photo-count"></div>
           <div class="photo-list" id="photo-list"></div>
+          <p class="hint photo-tip">Drag a mini onto the floor, a table or a rock, or tap it to drop it in.</p>
         </aside>
         <div class="photo-stage" id="photo-stage">
           <div class="photo-flash" id="photo-flash"></div>
@@ -1389,7 +1395,12 @@ export class PhotoMode {
   }
 
   camShot(kind, animate = true) {
-    if (kind === 'spin') { this.controls.autoRotate = !this.controls.autoRotate; this.controls.autoRotateSpeed = 0.6; return; }
+    if (kind === 'spin') {
+      this.controls.autoRotate = !this.controls.autoRotate;
+      this.controls.autoRotateSpeed = 0.6;
+      this.root.querySelector('[data-cam="spin"]').classList.toggle('on', this.controls.autoRotate);
+      return;
+    }
     const shots = {
       hero: [new THREE.Vector3(0, 4.2 * M, 14 * M), new THREE.Vector3(0, 1.1 * M, -1 * M)],
       low: [new THREE.Vector3(2.4 * M, 0.7 * M, 6.5 * M), new THREE.Vector3(0, 1.3 * M, 0)],
@@ -1606,6 +1617,13 @@ export class PhotoMode {
     this.root.querySelector('#photo-q').addEventListener('click', () => { this.quality = (this.quality + 2) % 3; this._applyQuality(); this._perf = null; });
     this.root.querySelector('#photo-close').addEventListener('click', () => this.close());
     this.root.querySelector('#photo-search').addEventListener('input', () => this.renderList());
+    this.root.querySelector('#photo-types').addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-ptype]');
+      if (!b) return;
+      this.typeFilter = b.dataset.ptype || null;
+      this.renderList();
+      this.root.querySelector('#photo-list').scrollTop = 0;
+    });
     const list = this.root.querySelector('#photo-list');
     list.addEventListener('dragstart', (ev) => { const it = ev.target.closest('[data-mini]'); if (it) ev.dataTransfer.setData('text/mini', it.dataset.mini); });
     list.addEventListener('click', (ev) => {
@@ -1628,7 +1646,7 @@ export class PhotoMode {
         if (!e.isIntersecting) continue;
         this._thumbs.unobserve(e.target);
         const s = this.opts.sprites().find((x) => x.id === e.target.dataset.id);
-        if (s) this.opts.drawThumb(e.target, s);
+        if (s) { this.opts.drawThumb(e.target, s); e.target.classList.add('drawn'); }
       }
     }, { rootMargin: '300px' });
   }
@@ -1636,10 +1654,20 @@ export class PhotoMode {
   renderList() {
     const q = this.root.querySelector('#photo-search').value.trim().toLowerCase();
     const list = this.root.querySelector('#photo-list');
-    list.innerHTML = '';
+    const type = this.typeFilter || null;
+    const cat = this.opts.categoryOf || ((x) => x.category || 'Heroes');
+    // type chips with counts for the current search
+    const counts = new Map();
+    const hits = this.opts.sprites().filter((s) => !q || [s.name, s.race, s.class, s.category].join(' ').toLowerCase().includes(q));
+    for (const s of hits) counts.set(cat(s), (counts.get(cat(s)) || 0) + 1);
+    const types = [...counts.keys()].sort((a, b) => (a === 'Heroes' ? -1 : b === 'Heroes' ? 1 : a.localeCompare(b)));
+    this.root.querySelector('#photo-types').innerHTML = `<button class="chip ${type ? '' : 'active'}" data-ptype="">All<i>${hits.length}</i></button>`
+      + types.map((t) => `<button class="chip ${type === t ? 'active' : ''}" data-ptype="${t}">${t}<i>${counts.get(t)}</i></button>`).join('');
+    const shown = hits.filter((s) => !type || cat(s) === type);
+    this.root.querySelector('#photo-count').innerHTML = `<b>${shown.length}</b> ${shown.length === 1 ? 'mini' : 'minis'}`;
+    list.innerHTML = shown.length ? '' : '<div class="empty-state"><b>No minis match</b><p class="hint">Try another word or type.</p></div>';
     const frag = document.createDocumentFragment();
-    for (const s of this.opts.sprites()) {
-      if (q && ![s.name, s.race, s.class, s.category].join(' ').toLowerCase().includes(q)) continue;
+    for (const s of shown) {
       const it = document.createElement('div');
       it.className = 'photo-item';
       it.draggable = true;
@@ -1648,7 +1676,8 @@ export class PhotoMode {
       c.dataset.id = s.id;
       this._thumbs.observe(c);
       it.appendChild(c);
-      it.insertAdjacentHTML('beforeend', `<span>${s.name.replace(/[&<>"]/g, '')}</span><b>＋</b>`);
+      it.title = `Drag into the scene, or tap to add ${s.name}`;
+      it.insertAdjacentHTML('beforeend', `<span>${s.name.replace(/[&<>"]/g, '')}</span>`);
       frag.appendChild(it);
     }
     list.appendChild(frag);
