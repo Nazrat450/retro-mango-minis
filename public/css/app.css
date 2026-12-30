@@ -503,6 +503,11 @@ select { width: 100%; padding: 8px 10px; background: var(--bg2); border: 1px sol
 .plate-tick:hover { border-color: var(--teal); transform: scale(1.08); }
 .plate-tick.on { background: var(--teal); border-color: var(--teal); }
 .plate-tick.on::after { content: '✓'; color: #062019; }
+.spool-cycle { position: absolute; top: 36px; left: 6px; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line2); background: rgba(12, 19, 24, 0.85); cursor: pointer; display: grid; place-items: center; z-index: 1; transition: border-color 0.15s, transform 0.25s var(--ease); }
+.spool-cycle::after { content: '⟳'; color: var(--mango); font-weight: 700; font-size: 14px; line-height: 1; }
+.spool-cycle:hover { border-color: var(--mango); }
+.spool-cycle:active { transform: rotate(120deg); }
+.spool-cycle:hover::before { content: attr(data-n); position: absolute; left: 28px; top: 2px; padding: 2px 6px; border-radius: 6px; background: var(--panel3); color: var(--text); font: 600 10.5px/1.2 var(--sans); white-space: nowrap; }
 .tag.spool-tag { border-color: rgba(61, 214, 181, 0.55); background: var(--teal-soft); color: var(--teal); }
 .tag.static { cursor: default; }
 

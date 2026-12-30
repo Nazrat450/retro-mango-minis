@@ -5,7 +5,7 @@ import { SIZES, sizeById } from './core/sizes.js';
 import { PhotoMode } from './photo.js';
 import { assembleMini, defaultColors, planFilaments, export3mf, exportStl, exportStlZip, BASE_KEY, slotPlan, fitSlots, colorsFromSlots } from './core/mini.js';
 import { makeZip } from './core/zip.js';
-import { matchPlan, previewPlan, TOLERANCES } from './spools.js';
+import { matchPlan, spoolArrangements, TOLERANCES } from './spools.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -39,6 +39,7 @@ const state = {
   spoolPreview: false, // mode 2: show every mini recoloured with those spools
   spoolTol: 'normal',
   spoolPick: null, // which spool's colour picker is open
+  spoolVariant: {}, // mini id -> which spool arrangement the rearrange button is on (0 = best)
   moreFilters: false, // race / class section open in the sidebar
   selectedPart: null,
   paintSlot: null,
@@ -57,7 +58,7 @@ const history = { undo: [], redo: [] };
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
-    for (const k of ['separate', 'layFlat', 'maxSlots', 'table', 'die', 'queue', 'view', 'spoolMatch', 'spoolPreview', 'spoolTol']) if (k in p) state[k] = p[k];
+    for (const k of ['separate', 'layFlat', 'maxSlots', 'table', 'die', 'queue', 'view', 'spoolMatch', 'spoolPreview', 'spoolTol', 'spoolVariant']) if (k in p) state[k] = p[k];
     if (Array.isArray(p.printerSpools) && p.printerSpools.length === 4) state.spools = p.printerSpools;
     if (p.base) {
       // Old defaults (6x2 mm open pocket, 0.15 mm peg fit) -> 8x3 mm sealed magnets, snug peg.
@@ -70,10 +71,10 @@ function loadPrefs() {
   } catch { /* first run */ }
 }
 function savePrefs() {
-  const { build, base, separate, layFlat, maxSlots, table, die, queue, view, spools, spoolMatch, spoolPreview, spoolTol } = state;
+  const { build, base, separate, layFlat, maxSlots, table, die, queue, view, spools, spoolMatch, spoolPreview, spoolTol, spoolVariant } = state;
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({ build, base, separate, layFlat, maxSlots, table, die, queue, view, spools: getCustomFilaments(),
-      printerSpools: spools, spoolMatch, spoolPreview, spoolTol }));
+      printerSpools: spools, spoolMatch, spoolPreview, spoolTol, spoolVariant }));
   } catch { /* storage full / private mode */ }
 }
 
@@ -277,17 +278,57 @@ function spoolMatchOf(s) {
   if (!c.has(s.id)) c.set(s.id, matchPlan(s, state.spools, tolDe()));
   return c.get(s.id);
 }
-function spoolPreviewOf(s) {
+function spoolArrangementsOf(s) {
   const c = spoolCaches().preview;
-  if (!c.has(s.id)) c.set(s.id, previewPlan(s, state.spools, defaultThemeId(s)));
+  if (!c.has(s.id)) c.set(s.id, spoolArrangements(s, state.spools, defaultThemeId(s)));
   return c.get(s.id);
+}
+// how many colour arrangements the rearrange button cycles through for a mini in the active mode
+// (match mode: its matched colours first, then every arrangement; preview: every arrangement)
+// match mode cycles through the arrangements that differ from the matched colouring
+function matchAlternatives(s, m) {
+  const key = JSON.stringify(m.plan.assign);
+  return spoolArrangementsOf(s).filter((p) => JSON.stringify(p.assign) !== key);
+}
+function spoolVariants(s) {
+  if (state.spoolPreview) return spoolArrangementsOf(s).length;
+  const m = spoolMatchOf(s);
+  return m ? matchAlternatives(s, m).length + 1 : 1;
 }
 // the plan a spool mode shows a mini in (preview wins; match shows matching minis in your spools)
 function spoolPlanFor(s) {
-  if (state.spoolPreview) return spoolPreviewOf(s);
-  if (state.spoolMatch) return spoolMatchOf(s)?.plan || null;
+  const v = state.spoolVariant[s.id] || 0;
+  const list = () => spoolArrangementsOf(s);
+  if (state.spoolPreview) return list()[v % list().length];
+  if (state.spoolMatch) {
+    const m = spoolMatchOf(s);
+    if (!m) return null;
+    if (v === 0) return m.plan;
+    const alt = matchAlternatives(s, m);
+    return alt.length ? alt[(v - 1) % alt.length] : m.plan;
+  }
   return null;
 }
+// the rearrange button: next (or previous) way of putting the spools on the mini's parts
+function cycleSpools(id, dir = 1) {
+  const s = state.sprites.find((x) => x.id === id);
+  if (!s) return;
+  const n = spoolVariants(s);
+  const v = ((state.spoolVariant[id] || 0) + dir + n) % n;
+  if (v) state.spoolVariant[id] = v;
+  else delete state.spoolVariant[id];
+  const plan = spoolPlanFor(s);
+  if (id === state.spriteId && plan) { setPlan(plan); applyColors(); }
+  const q = state.queue.find((x) => x.spriteId === id);
+  if (q && plan) Object.assign(q, { colors: colorsFromSlots(s, plan.slots, plan.assign), slots: [...plan.slots], assign: { ...plan.assign } });
+  savePrefs();
+  if (q) renderQueue();
+  document.querySelectorAll(`canvas[data-id="${id}"]`).forEach((c) => {
+    if (c.closest('.mini-item, .lib-card')) { drawSprite(c, s, thumbColors(s), 'front', { scale: 3 }); c.classList.add('drawn'); }
+  });
+  document.querySelectorAll(`[data-cycle="${id}"]`).forEach((b) => { b.title = cycleTitle(s); b.dataset.n = `${v + 1}/${n}`; });
+}
+const cycleTitle = (s) => `Rearrange which spool goes on which part (${(state.spoolVariant[s.id] || 0) + 1} of ${spoolVariants(s)}) - right-click to go back`;
 // colours for a thumbnail: the mini being edited, else the active spool mode, else its default theme
 function thumbColors(s) {
   if (s.id === state.spriteId) return state.colors;
@@ -316,7 +357,13 @@ function togglePlate(id) {
   renderSpools();
   toast(i >= 0 ? `${s.name} taken off the plate` : `${s.name} added to the plate (${state.queue.length})`);
 }
-const plateTick = (id) => (spoolMode() ? `<span class="plate-tick ${onPlate(id) ? 'on' : ''}" data-plate="${id}" role="button" title="Add to / remove from the print plate"></span>` : '');
+const plateTick = (id) => {
+  if (!spoolMode()) return '';
+  const s = state.sprites.find((x) => x.id === id);
+  const cyc = s && (!state.spoolMatch || state.spoolPreview || spoolMatchOf(s))
+    ? `<span class="spool-cycle" data-cycle="${id}" role="button" data-n="${(state.spoolVariant[id] || 0) + 1}/${spoolVariants(s)}" title="${esc(cycleTitle(s))}"></span>` : '';
+  return `<span class="plate-tick ${onPlate(id) ? 'on' : ''}" data-plate="${id}" role="button" title="Add to / remove from the print plate"></span>${cyc}`;
+};
 
 function renderSpools() {
   const el = $('#spool-card');
@@ -1115,6 +1162,16 @@ function bind() {
   $('#lib-sort').addEventListener('change', (e) => { state.sort = e.target.value; renderLibrary(); renderFilters(); renderList(); });
   $('#lib-close').addEventListener('click', closeLibrary);
   $('#btn-photo').addEventListener('click', openPhoto);
+  for (const el of [$('#lib-grid'), $('#mini-list')]) {
+    el.addEventListener('click', (e) => {
+      const c = e.target.closest('[data-cycle]');
+      if (c) { e.stopImmediatePropagation(); cycleSpools(c.dataset.cycle, 1); }
+    }, true);
+    el.addEventListener('contextmenu', (e) => {
+      const c = e.target.closest('[data-cycle]');
+      if (c) { e.preventDefault(); cycleSpools(c.dataset.cycle, -1); }
+    });
+  }
   $('#lib-grid').addEventListener('click', (e) => {
     const tick = e.target.closest('[data-plate]');
     if (tick) { e.stopPropagation(); togglePlate(tick.dataset.plate); return; }

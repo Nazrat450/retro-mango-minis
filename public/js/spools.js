@@ -75,23 +75,32 @@ function* arrangements(n, k, used = [], out = []) {
   }
 }
 
-/** The mini's default theme recoloured onto the spools: each colour it uses gets its own spool,
- *  chosen to keep lightness order first and hue second. */
-export function previewPlan(sprite, spools, themeId = null) {
+/** Every way to put the mini's colours onto the spools (each colour on its own spool), best fit first:
+ *  lightness order matters most, then hue. The first one is the preview; the rest are what the
+ *  rearrange button cycles through. */
+export function spoolArrangements(sprite, spools, themeId = null) {
   const plan = slotPlan(sprite, 4, themeId ?? sprite.themes?.[0]?.id ?? null);
   const used = usedSlots(plan);
   const sp = spools.map((r) => lab(hexOf(r)));
   const src = used.map((i) => lab(hexOf(plan.slots[i])));
   const cost = (a, b) => 2.2 * Math.abs(a[0] - b[0]) + Math.hypot(a[1] - b[1], a[2] - b[2]) * 0.6;
-  let best = null;
+  const all = [];
   for (const perm of arrangements(sp.length, Math.min(used.length, sp.length))) {
     let c = 0;
     perm.forEach((j, n) => { c += cost(src[n], sp[j]); });
-    if (!best || c < best.c) best = { c, perm };
+    all.push({ c, perm });
   }
-  const map = {};
-  used.forEach((i, n) => { map[i] = best ? best.perm[n] ?? 0 : 0; });
-  return planOnSpools(plan, spools, map);
+  all.sort((a, b) => a.c - b.c);
+  return all.map(({ perm }) => {
+    const map = {};
+    used.forEach((i, n) => { map[i] = perm[n] ?? 0; });
+    return planOnSpools(plan, spools, map);
+  });
+}
+
+/** The mini's default theme recoloured onto the spools (the best arrangement). */
+export function previewPlan(sprite, spools, themeId = null) {
+  return spoolArrangements(sprite, spools, themeId)[0];
 }
 
 export { BASE_KEY };
