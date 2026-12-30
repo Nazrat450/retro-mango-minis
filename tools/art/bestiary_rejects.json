@@ -208,5 +208,65 @@
   "why": "face on the back",
   "final": false,
   "open": false
+ },
+ "halfling-barbarian-female": {
+  "tries": 1,
+  "why": "messy face",
+  "final": false,
+  "open": false
+ },
+ "halfling-rogue-female": {
+  "tries": 1,
+  "why": "messy face",
+  "final": false,
+  "open": false
+ },
+ "gnome-barbarian-female": {
+  "tries": 1,
+  "why": "messy face",
+  "final": false,
+  "open": false
+ },
+ "gnome-cleric-female": {
+  "tries": 1,
+  "why": "messy face",
+  "final": false,
+  "open": false
+ },
+ "gnome-rogue-female": {
+  "tries": 1,
+  "why": "messy face",
+  "final": false,
+  "open": false
+ },
+ "half-elf-bard-male": {
+  "tries": 1,
+  "why": "face",
+  "final": false,
+  "open": false
+ },
+ "half-orc-bard-male": {
+  "tries": 1,
+  "why": "face",
+  "final": false,
+  "open": false
+ },
+ "half-orc-monk-male": {
+  "tries": 1,
+  "why": "face",
+  "final": false,
+  "open": false
+ },
+ "half-orc-paladin-female": {
+  "tries": 1,
+  "why": "face",
+  "final": false,
+  "open": false
+ },
+ "half-orc-warlock-female": {
+  "tries": 1,
+  "why": "face",
+  "final": false,
+  "open": false
  }
 }
