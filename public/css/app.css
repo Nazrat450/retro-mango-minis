@@ -124,6 +124,19 @@ body.focus .layout { height: 100%; }
 .panel-head h2 { font-size: 18px; }
 .panel-head p { margin: 5px 0 0; font-size: 13px; }
 
+/* library / my designs tabs */
+.lib-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 12px; background: #0b1217; border: 1px solid var(--line); }
+.lib-tabs button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-weight: 700; font-size: 13px; transition: background 0.15s, color 0.15s; }
+.lib-tabs button i { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--panel3); color: var(--muted); }
+.lib-tabs button:hover { color: var(--text); }
+.lib-tabs button.on { background: var(--panel3); color: var(--text); box-shadow: inset 0 0 0 1px var(--line2); }
+.lib-tabs button.on i { background: var(--mango); color: var(--mango-ink); }
+.mine-actions { margin-top: 10px; padding: 12px; border-radius: var(--radius); border: 1px dashed var(--line2); }
+.mine-actions .hint { margin: 0 0 10px; }
+.mine-btns { display: flex; gap: 8px; }
+.mine-btns .btn { flex: 1; }
+.ws-local-note { margin: 0 8px; }
+
 /* search */
 .search { position: relative; margin-top: 14px; }
 .search input {

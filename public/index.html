@@ -37,6 +37,17 @@
           <div class="head-row"><h2>Choose your mini</h2><button class="btn small" data-open-library title="Browse every mini full screen">Browse all</button></div>
           <p class="muted">Heroes, monsters and beasts, each with its own front and back art.</p>
         </div>
+        <div class="lib-tabs" id="lib-tabs" role="tablist">
+          <button role="tab" data-tab="library">Library <i id="tab-lib-n"></i></button>
+          <button role="tab" data-tab="mine">My designs <i id="tab-mine-n"></i></button>
+        </div>
+        <div class="mine-actions hidden" id="mine-actions">
+          <p class="hint">Draw your own mini or turn a pixel-art PNG into one. Your designs are saved in this browser only - the shared library never changes.</p>
+          <div class="mine-btns">
+            <button class="btn mango small" data-new-sprite>＋ Draw a sprite</button>
+            <button class="btn small" data-upload-sprite>⇪ Upload a PNG</button>
+          </div>
+        </div>
         <div class="search">
           <span class="search-ico" aria-hidden="true">⌕</span>
           <input id="search" type="search" placeholder="Search name, race, class, type…" autocomplete="off" />
@@ -60,7 +71,7 @@
         <p class="hint">Every part prints in one of these loaded filaments. Click a filament to change its color.</p>
         <h3>Themes</h3>
         <div class="themes" id="themes"></div>
-        <div class="row between"><h3>My designs</h3><button class="btn small" id="btn-save-design">＋ Save design</button></div>
+        <div class="row between"><h3>Saved colour schemes</h3><button class="btn small" id="btn-save-design">＋ Save colours</button></div>
         <div class="save-design hidden" id="save-design-row">
           <input type="text" id="design-name" maxlength="40" placeholder="Name this design…" />
           <button class="btn small mango" id="btn-save-design-ok">Save</button>

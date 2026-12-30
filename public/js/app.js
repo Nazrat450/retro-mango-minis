@@ -34,6 +34,7 @@ const state = {
   sort: 'type',
   search: '',
   view: 'grid', // sidebar list: 'grid' tiles or 'list' rows
+  tab: 'library', // 'library' = the shared catalog, 'mine' = sprites drawn / uploaded here
   spools: ['charcoal', 'snow-white', 'orange', 'royal-blue'], // the 4 filaments loaded in the printer
   spoolMatch: false, // mode 1: only show minis that print with those spools
   spoolPreview: false, // mode 2: show every mini recoloured with those spools
@@ -254,7 +255,7 @@ function cycleSprite(dir) {
 
 // ---------------------------------------------------------------- rendering: sidebar
 // Heroes (player characters) vs monsters, which carry their creature type as `category`.
-const categoryOf = (s) => (s.source === 'custom' ? 'Custom' : s.category || 'Heroes');
+const categoryOf = (s) => (s.source === 'custom' ? 'My designs' : s.category || 'Heroes');
 const SIZE_ORDER = SIZES.map((z) => z.id);
 // Facets shared by the sidebar and the full-screen library: each is a list of picked values (empty = any).
 const FACETS = [
@@ -424,6 +425,7 @@ function spoolsChanged() {
 }
 
 function matches(s, skip = null) {
+  if ((state.tab === 'mine') !== (s.source === 'custom')) return false;
   if (state.spoolMatch && !spoolMatchOf(s)) return false;
   for (const f of FACETS) {
     const picked = state.filters[f.key];
@@ -484,7 +486,21 @@ const SIZE_SHORT = { tiny: 'T', small: 'S', medium: 'M', large: 'L', huge: 'H', 
 function chipRow(f, values, { short = false } = {}) {
   return values.map(([v, n]) => `<button class="chip ${state.filters[f.key].includes(v) ? 'active' : ''} ${n ? '' : 'empty'}" data-facet="${f.key}" data-v="${esc(v)}" title="${esc(facetName(f, v))} (${n})">${short ? `<b>${SIZE_SHORT[v] || esc(v)}</b>` : esc(facetName(f, v))}<i>${n}</i></button>`).join('');
 }
+function renderTabs() {
+  const mine = state.sprites.filter((s) => s.source === 'custom').length;
+  $$('#lib-tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
+  $('#tab-lib-n').textContent = state.sprites.length - mine;
+  $('#tab-mine-n').textContent = mine;
+  $('#mine-actions').classList.toggle('hidden', state.tab !== 'mine');
+}
+function setTab(tab) {
+  if (state.tab === tab) return;
+  state.tab = tab;
+  renderTabs();
+  refreshFilters();
+}
 function renderFilters() {
+  renderTabs();
   const shown = state.sprites.filter((s) => matches(s)).length;
   const total = state.sprites.length;
   const el = $('#filters');
@@ -635,7 +651,11 @@ function renderList() {
   const el = $('#mini-list');
   el.classList.toggle('grid', state.view === 'grid');
   el.innerHTML = '';
-  if (!list.length) el.innerHTML = '<div class="empty-state"><b>No minis match</b><p class="hint">Try fewer filters or another word.</p><button class="btn small" data-clear-filters>Clear filters</button></div>';
+  if (!list.length) {
+    el.innerHTML = state.tab === 'mine' && !state.sprites.some((s) => s.source === 'custom')
+      ? '<div class="empty-state"><b>No designs yet</b><p class="hint">Draw a mini from scratch or upload a pixel-art PNG.</p><button class="btn small mango" data-new-sprite>＋ Draw a sprite</button> <button class="btn small" data-upload-sprite>⇪ Upload a PNG</button></div>'
+      : '<div class="empty-state"><b>No minis match</b><p class="hint">Try fewer filters or another word.</p><button class="btn small" data-clear-filters>Clear filters</button></div>';
+  }
   for (const [g, items] of groups) {
     const lab = document.createElement('div');
     lab.className = 'group-label';
@@ -1414,6 +1434,11 @@ function bind() {
   });
   $('#btn-workshop').addEventListener('click', () => openWorkshop(sprite()));
   $('#btn-new-sprite').addEventListener('click', () => openWorkshop(null));
+  $('#lib-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-new-sprite]')) openWorkshop(null);
+    else if (e.target.closest('[data-upload-sprite]')) openWorkshop(null, { upload: true });
+  });
 
   window.addEventListener('keydown', (e) => {
     if (photo?.open) return;                         // photo mode has its own keys
@@ -1454,22 +1479,62 @@ function changed(keepCamera = false) {
 }
 
 // ---------------------------------------------------------------- workshop
-async function openWorkshop(base) {
-  if (!state.server) return;
+// Where Workshop sprites go: the local app's custom folder, or (on the website) this browser only.
+// Either way the shared library is never changed: library ids can't be reused, and only your own
+// sprites can be deleted.
+const MY_SPRITES_KEY = 'rmm.mysprites.v1';
+function mySprites(list) {
+  try {
+    if (list) localStorage.setItem(MY_SPRITES_KEY, JSON.stringify(list));
+    return JSON.parse(localStorage.getItem(MY_SPRITES_KEY) || '[]');
+  } catch (e) {
+    if (list) throw e;
+    return [];
+  }
+}
+const spriteStore = {
+  async save(sprite) {
+    if (state.server) {
+      const res = await fetch('api/sprites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sprite) }).catch(() => null);
+      const j = res ? await res.json().catch(() => ({})) : { error: 'The local app is not running' };
+      return res?.ok ? { ok: true, id: j.id } : { ok: false, error: j.error || 'Save failed' };
+    }
+    const id = String(sprite.id || sprite.name || 'my-sprite').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-sprite';
+    if (state.sprites.some((s) => s.id === id && s.source !== 'custom')) return { ok: false, error: 'That name belongs to a library mini - pick another name' };
+    const list = mySprites().filter((s) => s.id !== id);
+    list.push({ ...sprite, id, source: undefined });
+    try { mySprites(list); } catch { return { ok: false, error: 'Your browser storage is full - delete a sprite or use Download' }; }
+    return { ok: true, id };
+  },
+  async remove(id) {
+    if (state.server) {
+      const res = await fetch(`api/sprites/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => null);
+      return !!res?.ok;
+    }
+    try { mySprites(mySprites().filter((s) => s.id !== id)); } catch { return false; }
+    return true;
+  },
+};
+
+async function openWorkshop(base, { upload = false } = {}) {
   const { openWorkshop: open } = await import('./editor.js');
   open({
     sprite: base,
     sprites: state.sprites,
+    store: spriteStore,
+    local: !state.server,
     onSaved: async (saved) => {
       await loadSprites();
+      state.tab = 'mine';
       selectSprite(saved.id);
-      toast(`Saved "${saved.name}" to your library`);
+      toast(state.server ? `Saved "${saved.name}" to your library` : `Saved "${saved.name}" to My designs (this browser only)`);
     },
     onDeleted: async () => {
       await loadSprites();
-      selectSprite(state.sprites[0]?.id);
+      selectSprite((filteredSprites()[0] || state.sprites[0])?.id);
     },
   });
+  if (upload) setTimeout(() => document.querySelector('#workshop [data-import="front"]')?.click(), 60);
 }
 
 async function loadSprites() {
@@ -1483,6 +1548,9 @@ async function loadSprites() {
       list = await Promise.all(idx.map((f) => fetch(`sprites/base/${f}`).then((r) => r.json())));
     }
     list = list.map((s) => ({ ...s, source: 'base' }));
+    // sprites drawn / uploaded in this browser (never part of the shared catalog)
+    const ids = new Set(list.map((s) => s.id));
+    list = list.concat(mySprites().filter((s) => s?.id && !ids.has(s.id)).map((s) => ({ ...s, source: 'custom' })));
   }
   const order = ['Human', 'Elf', 'Dwarf', 'Halfling'];
   const rank = (s) => (s.source === 'custom' ? 2 : s.category ? 1 : 0);
@@ -1534,9 +1602,6 @@ async function boot() {
   if (!state.server) {
     $('#btn-open-slicer small').textContent = 'Downloads the 3MF - open it in Anycubic Slicer Next';
     $('#btn-open-folder').classList.add('hidden');
-    // the hosted library is read-only: no sprite editing, adding or deleting
-    $('#btn-workshop').classList.add('hidden');
-    $('#btn-new-sprite').classList.add('hidden');
   } else if (!slicer.found) {
     $('#btn-open-slicer small').textContent = 'Slicer not found - set slicerPath in config.json';
   }

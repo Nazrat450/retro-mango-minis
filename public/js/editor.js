@@ -37,7 +37,7 @@ function toGrid(rows, w, h) {
   return Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => (rows?.[y]?.[x] ?? '.')));
 }
 
-export function openWorkshop({ sprite, sprites, onSaved, onDeleted }) {
+export function openWorkshop({ sprite, sprites, onSaved, onDeleted, store, local }) {
   if (ws) ws.close();
   const src = sprite ? JSON.parse(JSON.stringify(sprite)) : blankSprite();
   const isCustom = sprite?.source === 'custom';
@@ -46,7 +46,7 @@ export function openWorkshop({ sprite, sprites, onSaved, onDeleted }) {
     src.name = `${sprite.name} (remix)`;
   }
   delete src.source;
-  ws = new Workshop(src, { sprites, onSaved, onDeleted, isCustom });
+  ws = new Workshop(src, { sprites, onSaved, onDeleted, isCustom, store, local });
 }
 
 class Workshop {
@@ -136,7 +136,8 @@ class Workshop {
         <button class="btn small" id="ws-download">⬇ JSON</button>
         <button class="btn small" id="ws-png">⬇ PNG sheet</button>
         ${this.opts.isCustom ? '<button class="btn small" id="ws-delete">Delete</button>' : ''}
-        <button class="btn mango small" id="ws-save">Save to library</button>
+        ${this.opts.local ? '<span class="hint ws-local-note">Saves in this browser only - the shared library stays as it is</span>' : ''}
+        <button class="btn mango small" id="ws-save">${this.opts.local ? 'Save to My designs' : 'Save to library'}</button>
         <button class="btn ghost small" id="ws-close">✕ Close</button>
       </div>
       <div class="ws-body">
@@ -584,18 +585,16 @@ class Workshop {
   async save() {
     const sprite = this.toSprite();
     sprite.id = sprite.id && this.opts.isCustom ? sprite.id : (sprite.name || 'my-sprite').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const res = await fetch('api/sprites', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sprite) }).catch(() => null);
-    const offline = { error: 'Saving needs the local app (start.bat) - use Download instead' };
-    const j = res ? await res.json().catch(() => offline) : offline;
-    if (!res?.ok) { alertToast(j.error || 'Save failed'); return; }
+    const j = await this.opts.store.save(sprite);
+    if (!j.ok) { alertToast(j.error || 'Save failed'); return; }
     sprite.id = j.id;
     this.close();
     this.opts.onSaved?.(sprite);
   }
   async remove() {
     if (!this.opts.isCustom) return;
-    const res = await fetch(`api/sprites/${encodeURIComponent(this.s.id)}`, { method: 'DELETE' }).catch(() => null);
-    if (!res?.ok) { alertToast('Delete failed'); return; }
+    const ok = await this.opts.store.remove(this.s.id);
+    if (!ok) { alertToast('Delete failed'); return; }
     this.close();
     this.opts.onDeleted?.();
   }
