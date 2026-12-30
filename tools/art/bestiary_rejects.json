@@ -280,5 +280,35 @@
   "why": "dark face",
   "final": true,
   "open": true
+ },
+ "bulette-pup": {
+  "tries": 3,
+  "why": "came out as a shark",
+  "final": true,
+  "open": true
+ },
+ "wolpertinger": {
+  "tries": 3,
+  "why": "came out as a duck",
+  "final": true,
+  "open": true
+ },
+ "giant-dragonfly": {
+  "tries": 3,
+  "why": "wrong creature",
+  "final": true,
+  "open": true
+ },
+ "giant-slug": {
+  "tries": 3,
+  "why": "wrong creature",
+  "final": true,
+  "open": true
+ },
+ "allosaurus": {
+  "tries": 3,
+  "why": "wrong creature",
+  "final": true,
+  "open": true
  }
 }

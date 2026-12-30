@@ -1,0 +1,225 @@
+{
+ "id": "will-wisp-swarm-mother",
+ "name": "Will Wisp Swarm Mother",
+ "category": "Fey",
+ "size": "small",
+ "tags": [
+  "Fey",
+  "Small"
+ ],
+ "slots": [
+  "charcoal",
+  "royal-blue",
+  "sky-blue",
+  "ice-blue"
+ ],
+ "themes": [
+  {
+   "id": "classic",
+   "name": "Classic",
+   "slots": [
+    "charcoal",
+    "royal-blue",
+    "sky-blue",
+    "ice-blue"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "royal-blue",
+    "filament_2": "sky-blue",
+    "filament_3": "ice-blue",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "stone",
+   "name": "Stone Statue",
+   "slots": [
+    "charcoal",
+    "stone-gray",
+    "ash-gray",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "stone-gray",
+    "filament_2": "ash-gray",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded",
+   "slots": [
+    "charcoal",
+    "bronze",
+    "gold",
+    "bone-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "bronze",
+    "filament_2": "gold",
+    "filament_3": "bone-white",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "infernal",
+   "name": "Infernal",
+   "slots": [
+    "charcoal",
+    "wine",
+    "scarlet",
+    "amber"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "wine",
+    "filament_2": "scarlet",
+    "filament_3": "amber",
+    "base": "charcoal"
+   }
+  },
+  {
+   "id": "frost",
+   "name": "Frostbound",
+   "slots": [
+    "charcoal",
+    "navy",
+    "sky-blue",
+    "snow-white"
+   ],
+   "colors": {
+    "outline": "charcoal",
+    "filament_1": "navy",
+    "filament_2": "sky-blue",
+    "filament_3": "snow-white",
+    "base": "charcoal"
+   }
+  }
+ ],
+ "parts": [
+  {
+   "id": "outline",
+   "key": "#",
+   "label": "Outline & shading",
+   "slot": 0,
+   "color": "charcoal"
+  },
+  {
+   "id": "filament_1",
+   "key": "a",
+   "label": "Royal Blue",
+   "slot": 1,
+   "color": "royal-blue"
+  },
+  {
+   "id": "filament_2",
+   "key": "b",
+   "label": "Sky Blue",
+   "slot": 2,
+   "color": "sky-blue"
+  },
+  {
+   "id": "filament_3",
+   "key": "c",
+   "label": "Ice Blue",
+   "slot": 3,
+   "color": "ice-blue"
+  }
+ ],
+ "baseSlot": 0,
+ "baseColor": "charcoal",
+ "width": 38,
+ "height": 42,
+ "front": [
+  "......................................",
+  ".aaaa.........##......##.........aaaa.",
+  ".aaaaaa.......b#......#a.......aaaaaa.",
+  ".aacaaba.....#c#.####.#c#.....abaacaa.",
+  ".aaabaabaa...#c##aaaa##c#...aabaabaaa.",
+  "..aaababbca..#bcaabbaacb#..acbbabaaa..",
+  "..aaaabbbbca..#babccbab#..acbbbbaaaa..",
+  "...aabbcbbbca#aababbabaa#acbbbcbbaa...",
+  "...aaabbcbbbc#aaa#aa#aaa#cbbbcbbaaa...",
+  "...aaabbbcbbb##a######a##bbbcbbaaa....",
+  "....aacbbbccc############cbcbbbcaa....",
+  "....aabbbbcccc##ab##ba##ccbcbbbaa.....",
+  ".....aaccccccca########accccccbaa.....",
+  ".....aabbbbccc#a##aa##a#cccbbbba......",
+  "......abbbbcccc########ccccbbba.......",
+  ".......aabbccc###aaaa###ccbbba........",
+  ".........aaaa############aaaa.........",
+  "............a###ac##ca###a............",
+  "..........aa####abbbba####aa..........",
+  ".........ab####c#aaaa#c####ba.........",
+  "........ab#c#a#c#aaaa#c#a#c#ba........",
+  ".......ab#ba##c#aaaaaa#c##ab#ba.......",
+  ".......##ba#bc#aaaaaaaa#cb#ab##.......",
+  "......#a#a#bcb#acbbbbca#bcb#a#a#......",
+  "......#####cb#abcbbbbcba#bc#####......",
+  "......aaabcbb#ac#bbbb#ca#bbcbaaa......",
+  "......aabbbbb#b##cbbc##b#bbbbbaa......",
+  "......abcbbba##aa#cc#aa##abbacba......",
+  "......abbbaa..######a#a#..aaabba......",
+  "......aaaa....####a#####....aaaa......",
+  "...............########...............",
+  "...............######a#...............",
+  "...............#####aa#...............",
+  "...............#b###ba#...............",
+  "...............#acb#a#................",
+  "................#ba#a#................",
+  "................#aa#a#................",
+  "................#aa##.................",
+  ".................#b#..................",
+  ".................#b#..................",
+  ".................###..................",
+  "......................................"
+ ],
+ "back": [
+  "......................................",
+  ".aaaa.........##......##.........aaaa.",
+  ".aaaaaa.......a#......#c.......aaaaaa.",
+  ".aacbbaa.....#b#.####.#c#.....aabacaa.",
+  ".aaacbbbaa...#ac#abbb##b#...aabbbcaaa.",
+  "..aabcbbbaa..##cbcccccca#..aabbbcaaa..",
+  "..cabbccbcca..#bccccccb#..accbccbaac..",
+  "...abcccbbbca##accccccba#acbbbcccba...",
+  "...cbbbbcbcbca#abcccccaaaccbbcbbbac...",
+  "....bbccccbbbcaaabbbbaaaccccccccbaa...",
+  "....cbbbbbcccccaaaaaaaacccccbbbbbc....",
+  ".....bbbbbccccccaaaaaaccccccbbbbba....",
+  ".....bbcccccccccc#aa#ccccccccccbb.....",
+  "......bbbbcccccccb##bcccccccbbbbb.....",
+  ".......bbbccccccccaaccccccccbbba......",
+  "........bbccccccccaacccccccbbba.......",
+  ".........aaaaabbccccccbaaaaaa.........",
+  "............acccccccccccca............",
+  "..........abccccccaaccccccba..........",
+  ".........abbccccccaaccccccbba.........",
+  "........bbbbccccccaabcccccbbbb........",
+  ".......aabbccccccaaaaccccccbbaa.......",
+  ".......#abbcccccbaaaaacccccbaa#.......",
+  "......#aacccbccbaaaaaabccbcccaa#......",
+  "......#abbbbbccabaaaabaccbbbbaa#......",
+  "......aaabbbbca#caaaac#acbbbaaaa......",
+  "......aaacbbba#a#bbbc#a#abbbcaaa......",
+  "......abcbbba###a####a###abbbcba......",
+  "......abbbaa..#a########..aabbba......",
+  "......aaaa....##########....aaaa......",
+  "...............########...............",
+  "...............########...............",
+  "...............#bb##bb#...............",
+  "...............#a####a#...............",
+  "................###b#a#...............",
+  "................###a##................",
+  "................###a##................",
+  ".................##a##................",
+  "..................#b#.................",
+  "..................#b#.................",
+  "..................###.................",
+  "......................................"
+ ]
+}
