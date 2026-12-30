@@ -274,5 +274,11 @@
   "why": "unreadable face / floating parts",
   "final": true,
   "open": true
+ },
+ "blacksmith": {
+  "tries": 3,
+  "why": "dark face",
+  "final": true,
+  "open": true
  }
 }
