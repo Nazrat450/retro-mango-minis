@@ -16,16 +16,16 @@
       <span class="brand-name">Retro Mango <em>Minis</em></span>
     </a>
     <nav class="steps" id="steps">
-      <button data-step="mini" class="step"><span class="num">1</span>Mini</button>
-      <span class="chev">›</span>
-      <button data-step="colors" class="step"><span class="num">2</span>Colors</button>
-      <span class="chev">›</span>
-      <button data-step="print" class="step"><span class="num">3</span>Print</button>
+      <button data-step="mini" class="step"><span class="num">1</span><span class="step-txt">Pick<small>a mini</small></span></button>
+      <span class="chev"></span>
+      <button data-step="colors" class="step"><span class="num">2</span><span class="step-txt">Paint<small>with filaments</small></span></button>
+      <span class="chev"></span>
+      <button data-step="print" class="step"><span class="num">3</span><span class="step-txt">Print<small>size &amp; export</small></span></button>
     </nav>
     <div class="top-actions">
-      <button class="btn ghost" id="btn-photo" title="Pose minis together in a D&D scene">📸 Photo Mode</button>
-      <button class="btn ghost" id="btn-workshop" title="Draw or edit your own sprites">✎ Sprite Workshop</button>
-      <button class="btn ghost" id="btn-share" title="Copy a link to this exact mini">⤴ Share</button>
+      <button class="btn ghost" id="btn-photo" title="Pose minis together in a D&D scene">Photo Mode</button>
+      <button class="btn ghost" id="btn-workshop" title="Draw or edit your own sprites">Sprite Workshop</button>
+      <button class="btn ghost" id="btn-share" title="Copy a link to this exact mini">Share link</button>
     </div>
   </header>
 
@@ -34,10 +34,15 @@
       <!-- STEP 1: choose a mini -->
       <section class="panel" data-panel="mini">
         <div class="panel-head">
-          <h2>Who's joining the party?</h2>
-          <p class="muted">Pick a base sprite. Every mini has its own front and back art.</p>
+          <div class="head-row"><h2>Choose your mini</h2><button class="btn small" data-open-library title="Browse every mini full screen">Browse all</button></div>
+          <p class="muted">Heroes, monsters and beasts, each with its own front and back art.</p>
         </div>
-        <div class="search"><input id="search" type="search" placeholder="Search minis, races, classes…" /></div>
+        <div class="search">
+          <span class="search-ico" aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Search name, race, class, type…" autocomplete="off" />
+          <span class="search-count" id="search-count"></span>
+          <button class="search-clear hidden" id="search-clear" title="Clear search" aria-label="Clear search">✕</button>
+        </div>
         <div class="filterbar" id="filters"></div>
         <div class="mini-list" id="mini-list"></div>
         <button class="btn block" id="btn-new-sprite">＋ Draw a new sprite</button>
@@ -46,8 +51,8 @@
       <!-- STEP 2: colors -->
       <section class="panel" data-panel="colors">
         <div class="panel-head">
-          <h2>Give it some personality</h2>
-          <p class="muted">Click a part here or right on the 3D mini.</p>
+          <h2>Paint it</h2>
+          <p class="muted">Pick a theme, or click any part here or on the 3D mini.</p>
         </div>
         <div class="row between"><h3>Your filaments</h3><span class="pill" id="color-count"></span></div>
         <div class="slotbar" id="slotbar"></div>
@@ -63,16 +68,16 @@
         <h3>Parts</h3>
         <div class="parts" id="parts"></div>
         <div class="row gap">
-          <button class="btn small" id="btn-reset-colors">↺ Reset to default</button>
-          <button class="btn small" id="btn-random-colors">🎲 Surprise me</button>
+          <button class="btn small" id="btn-reset-colors">Reset colours</button>
+          <button class="btn small" id="btn-random-colors">Surprise me</button>
         </div>
       </section>
 
       <!-- STEP 3: print / export -->
       <section class="panel" data-panel="print">
         <div class="panel-head">
-          <h2>Ready the forge</h2>
-          <p class="muted">Size it, pick a stand, send it to your printer.</p>
+          <h2>Print it</h2>
+          <p class="muted">Choose a size and stand, then send it to your slicer.</p>
         </div>
 
         <h3>Size</h3>
@@ -93,7 +98,7 @@
           <button data-v="one">One piece</button>
           <button data-v="separate">Figure + stand separately</button>
         </div>
-        <p class="hint tip" id="flat-tip">💡 Multi-color tip: printing <b>figure + stand separately</b> lays the figure flat, so colors change on only a few layers (about 1 h instead of ~10 h standing).</p>
+        <p class="hint tip" id="flat-tip"><b>Tip:</b> printing <b>figure + stand separately</b> lays the figure flat, so colors change on only a few layers (about 1 h instead of ~10 h standing).</p>
         <p class="hint" id="separate-hint">The figure gets a peg; the stand gets a matching slot (fit tolerance below).</p>
         <label class="check" id="lay-flat-row"><input type="checkbox" id="lay-flat" /> Print the figure lying on its back <span class="muted">(no supports, strongest)</span></label>
         <label class="check"><input type="checkbox" id="magnet" /> Magnet in the stand <span class="muted">(8 × 3 mm discs)</span></label>
@@ -186,7 +191,7 @@
         <button class="tool" id="t-table" title="Gaming table with 1-inch squares"><i>▦</i><span>On table</span></button>
         <button class="tool" id="t-die" title="Show a 20 mm die for scale"><i>⬡</i><span>d20</span></button>
         <button class="tool" id="t-spin" title="Turntable"><i>⟳</i><span>Spin</span></button>
-        <button class="tool" id="t-torch" title="Torch light - see it on a dungeon table"><i>🔥</i><span>Torch</span></button>
+        <button class="tool" id="t-torch" title="Torch light - see it on a dungeon table"><i>✺</i><span>Torch</span></button>
         <button class="tool" id="t-explode" title="Lift the figure off its stand"><i>⇡</i><span>Explode</span></button>
       </div>
       <div class="viewdots" id="viewdots">
@@ -232,7 +237,7 @@
           <div class="swatches" id="pop-spools"></div>
         </div>
         <details class="mix">
-          <summary>🎨 Mix your own color</summary>
+          <summary>Mix your own colour</summary>
           <div class="row gap">
             <input type="color" id="pop-custom" />
             <input type="text" id="pop-custom-name" placeholder="Name (e.g. Kobra Silk Gold)" />
@@ -255,7 +260,7 @@
   <div id="library" class="library hidden" role="dialog" aria-label="Mini library">
     <header class="lib-top">
       <h2>Library <small id="lib-count"></small></h2>
-      <input id="lib-search" type="search" placeholder="Search names, races, classes, creature types…" />
+      <div class="lib-search-wrap"><span class="search-ico" aria-hidden="true">⌕</span><input id="lib-search" type="search" placeholder="Search names, races, classes, creature types…  ( / )" autocomplete="off" /></div>
       <label class="lib-sort">Sort
         <select id="lib-sort">
           <option value="type">By type</option>
@@ -268,7 +273,10 @@
     </header>
     <div class="lib-body">
       <aside class="lib-facets" id="lib-facets"></aside>
-      <div class="lib-grid" id="lib-grid"></div>
+      <div class="lib-main">
+        <div class="lib-active" id="lib-active"></div>
+        <div class="lib-grid" id="lib-grid"></div>
+      </div>
     </div>
   </div>
   <div id="toast" class="toast"></div>

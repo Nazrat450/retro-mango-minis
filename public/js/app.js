@@ -32,6 +32,8 @@ const state = {
   filters: { types: [], sizes: [], races: [], classes: [] }, // empty = everything
   sort: 'type',
   search: '',
+  view: 'grid', // sidebar list: 'grid' tiles or 'list' rows
+  moreFilters: false, // race / class section open in the sidebar
   selectedPart: null,
   paintSlot: null,
   pickMode: false,
@@ -49,7 +51,7 @@ const history = { undo: [], redo: [] };
 function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
-    for (const k of ['separate', 'layFlat', 'maxSlots', 'table', 'die', 'queue']) if (k in p) state[k] = p[k];
+    for (const k of ['separate', 'layFlat', 'maxSlots', 'table', 'die', 'queue', 'view']) if (k in p) state[k] = p[k];
     if (p.base) {
       // Old defaults (6x2 mm open pocket, 0.15 mm peg fit) -> 8x3 mm sealed magnets, snug peg.
       if (p.base.magnetDiameter === 6.2 && p.base.magnetDepth === 2.2) Object.assign(p.base, { magnetDiameter: 8.3, magnetDepth: 3.2 });
@@ -61,9 +63,9 @@ function loadPrefs() {
   } catch { /* first run */ }
 }
 function savePrefs() {
-  const { build, base, separate, layFlat, maxSlots, table, die, queue } = state;
+  const { build, base, separate, layFlat, maxSlots, table, die, queue, view } = state;
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify({ build, base, separate, layFlat, maxSlots, table, die, queue, spools: getCustomFilaments() }));
+    localStorage.setItem(LS_KEY, JSON.stringify({ build, base, separate, layFlat, maxSlots, table, die, queue, view, spools: getCustomFilaments() }));
   } catch { /* storage full / private mode */ }
 }
 
@@ -308,16 +310,41 @@ function refreshFilters() {
   if (!$('#library').classList.contains('hidden')) renderLibrary();
 }
 
-// Sidebar: a Library button, quick Type / Size pickers and the active filters as removable tags.
+// Sidebar: type chips, size chips, race / class (folded away), active filters, sort, view and the library.
+const SIZE_SHORT = { tiny: 'T', small: 'S', medium: 'M', large: 'L', huge: 'H', gargantuan: 'G' };
+function chipRow(f, values, { short = false } = {}) {
+  return values.map(([v, n]) => `<button class="chip ${state.filters[f.key].includes(v) ? 'active' : ''} ${n ? '' : 'empty'}" data-facet="${f.key}" data-v="${esc(v)}" title="${esc(facetName(f, v))} (${n})">${short ? `<b>${SIZE_SHORT[v] || esc(v)}</b>` : esc(facetName(f, v))}<i>${n}</i></button>`).join('');
+}
 function renderFilters() {
   const shown = state.sprites.filter((s) => matches(s)).length;
-  const quick = (f) => `<select data-quick="${f.key}" title="${f.label}"><option value="">Any ${f.label.toLowerCase()}</option>${facetValues(f)
-    .map(([v, n]) => `<option value="${esc(v)}" ${state.filters[f.key].length === 1 && state.filters[f.key][0] === v ? 'selected' : ''}>${esc(facetName(f, v))} (${n})</option>`).join('')}</select>`;
-  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove filter">${esc(facetName(f, v))} ✕</button>`));
-  $('#filters').innerHTML = `
-    <button class="btn block lib-open" data-open-library>▦ Library <small>${shown === state.sprites.length ? `${shown} minis` : `${shown} of ${state.sprites.length}`}</small></button>
-    <div class="quick">${quick(FACETS[0])}${quick(FACETS[1])}</div>
-    ${tags.length ? `<div class="tags">${tags.join('')}<button class="tag clear" data-clear-filters>Clear all</button></div>` : ''}`;
+  const total = state.sprites.length;
+  const el = $('#filters');
+  const [types, sizes, races, classes] = FACETS;
+  const heroFacets = state.filters.races.length + state.filters.classes.length;
+  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove filter">${esc(facetName(f, v))} <span>✕</span></button>`));
+  const moreValues = [races, classes].map((f) => [f, facetValues(f)]).filter(([, v]) => v.length);
+  const label = (f) => `<div class="filter-label"><span>${f.label}</span>${state.filters[f.key].length ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>`;
+  const sortOpt = (v, t) => `<option value="${v}" ${state.sort === v ? 'selected' : ''}>${t}</option>`;
+  el.innerHTML = `
+    ${label(types)}
+    <div class="chip-row wrap type-row">${chipRow(types, facetValues(types))}</div>
+    ${label(sizes)}
+    <div class="chip-row size-row">${chipRow(sizes, facetValues(sizes), { short: true })}</div>
+    ${moreValues.length ? `<details class="more-filters" ${state.moreFilters || heroFacets ? 'open' : ''}>
+      <summary>Race &amp; class${heroFacets ? ` <span class="count-dot">${heroFacets}</span>` : ''}</summary>
+      ${moreValues.map(([f, v]) => `${label(f)}<div class="chip-row wrap">${chipRow(f, v)}</div>`).join('')}
+    </details>` : ''}
+    ${tags.length ? `<div class="tags">${tags.join('')}<button class="tag clear" data-clear-filters>Clear all</button></div>` : ''}
+    <div class="list-bar">
+      <span class="result-count"><b>${shown}</b> ${shown === total ? 'minis' : `of ${total}`}</span>
+      <select data-sort title="Sort">${sortOpt('type', 'By type')}${sortOpt('name', 'A–Z')}${sortOpt('size-asc', 'Smallest')}${sortOpt('size-desc', 'Biggest')}</select>
+      <div class="view-toggle" role="group" aria-label="View">
+        <button class="${state.view === 'grid' ? 'on' : ''}" data-view-mode="grid" title="Tiles">▦</button>
+        <button class="${state.view === 'list' ? 'on' : ''}" data-view-mode="list" title="List">☰</button>
+      </div>
+    </div>`;
+  $('#search-count').textContent = state.search ? `${shown}` : '';
+  $('#search-clear').classList.toggle('hidden', !state.search);
 }
 
 // ---------------------------------------------------------------- library (full screen)
@@ -329,6 +356,7 @@ const libObserver = new IntersectionObserver((entries) => {
     if (!s) continue;
     const plan = slotPlan(s, state.maxSlots, defaultThemeId(s));
     drawSprite(e.target, s, s.id === state.spriteId ? state.colors : colorsFromSlots(s, plan.slots, plan.assign), 'front', { scale: 3 });
+    e.target.classList.add('drawn');
   }
 }, { rootMargin: '400px' });
 
@@ -373,12 +401,19 @@ function closeLibrary() {
 function renderLibrary() {
   const list = filteredSprites();
   $('#lib-count').textContent = list.length === state.sprites.length ? `${list.length} minis` : `${list.length} of ${state.sprites.length} minis`;
-  $('#lib-facets').innerHTML = FACETS.map((f) => {
+  const facets = $('#lib-facets');
+  const scroll = facets.scrollTop;
+  facets.innerHTML = FACETS.map((f) => {
     const values = facetValues(f);
     if (!values.length) return '';
-    return `<div class="facet"><div class="facet-head"><h3>${f.label}</h3>${state.filters[f.key].length ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>
-      <div class="facet-chips">${values.map(([v, n]) => `<button class="chip ${state.filters[f.key].includes(v) ? 'active' : ''} ${n ? '' : 'empty'}" data-facet="${f.key}" data-v="${esc(v)}">${esc(facetName(f, v))}<i>${n}</i></button>`).join('')}</div></div>`;
-  }).join('') + (activeFilterCount() || state.search ? '<button class="btn block" data-clear-filters>Clear all filters</button>' : '');
+    const n = state.filters[f.key].length;
+    return `<div class="facet"><div class="facet-head"><h3>${f.label}${n ? ` <span class="count-dot">${n}</span>` : ''}</h3>${n ? `<button class="link" data-clear-facet="${f.key}">clear</button>` : ''}</div>
+      <div class="facet-chips">${values.map(([v, c]) => `<button class="chip ${state.filters[f.key].includes(v) ? 'active' : ''} ${c ? '' : 'empty'}" data-facet="${f.key}" data-v="${esc(v)}">${esc(facetName(f, v))}<i>${c}</i></button>`).join('')}</div></div>`;
+  }).join('');
+  facets.scrollTop = scroll;
+  const tags = FACETS.flatMap((f) => state.filters[f.key].map((v) => `<button class="tag" data-untag="${f.key}" data-v="${esc(v)}" title="Remove filter">${esc(facetName(f, v))} <span>✕</span></button>`));
+  if (state.search) tags.unshift(`<button class="tag" data-clear-search title="Clear search">“${esc(state.search)}” <span>✕</span></button>`);
+  $('#lib-active').innerHTML = `<span class="result-count"><b>${list.length}</b> ${list.length === state.sprites.length ? 'minis' : `of ${state.sprites.length} minis`}</span>${tags.join('')}${tags.length ? '<button class="tag clear" data-clear-filters>Clear all</button>' : '<span class="hint">Pick filters on the left to narrow it down</span>'}`;
   const grid = $('#lib-grid');
   grid.innerHTML = '';
   if (!list.length) {
@@ -419,6 +454,7 @@ const thumbObserver = new IntersectionObserver((entries) => {
     if (!s) continue;
     const listPlan = slotPlan(s, state.maxSlots, defaultThemeId(s));
     drawSprite(e.target, s, s.id === state.spriteId ? state.colors : colorsFromSlots(s, listPlan.slots, listPlan.assign), 'front', { scale: 3 });
+    e.target.classList.add('drawn');
   }
 }, { rootMargin: '300px' });
 
@@ -431,8 +467,9 @@ function renderList() {
     groups.get(g).push(s);
   }
   const el = $('#mini-list');
+  el.classList.toggle('grid', state.view === 'grid');
   el.innerHTML = '';
-  if (!list.length) el.innerHTML = '<p class="hint">No minis match that search.</p>';
+  if (!list.length) el.innerHTML = '<div class="empty-state"><b>No minis match</b><p class="hint">Try fewer filters or another word.</p><button class="btn small" data-clear-filters>Clear filters</button></div>';
   for (const [g, items] of groups) {
     const lab = document.createElement('div');
     lab.className = 'group-label';
@@ -457,7 +494,7 @@ function renderList() {
 // Only the selected mini's thumbnail changes when recoloring.
 function refreshActiveThumb() {
   const c = document.querySelector(`.mini-item[data-id="${state.spriteId}"] canvas`);
-  if (c) drawSprite(c, sprite(), state.colors, 'front', { scale: 3 });
+  if (c) { drawSprite(c, sprite(), state.colors, 'front', { scale: 3 }); c.classList.add('drawn'); }
 }
 
 let urlTimer;
@@ -929,6 +966,7 @@ function bind() {
     writeUrl();
   });
   $('#search').addEventListener('input', (e) => { state.search = e.target.value; renderFilters(); renderList(); });
+  $('#search-clear').addEventListener('click', () => { state.search = ''; $('#search').value = ''; $('#lib-search').value = ''; refreshFilters(); $('#search').focus(); });
   // filters: sidebar summary + full-screen library share the same state
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-open-library]')) return openLibrary();
@@ -938,9 +976,14 @@ function bind() {
     const fc = e.target.closest('[data-facet]');
     if (fc) return toggleFilter(fc.dataset.facet, fc.dataset.v);
     const cf = e.target.closest('[data-clear-facet]');
-    if (cf) { state.filters[cf.dataset.clearFacet] = []; return refreshFilters(); }
+    if (cf) { e.preventDefault(); state.filters[cf.dataset.clearFacet] = []; return refreshFilters(); }
+    const vm = e.target.closest('[data-view-mode]');
+    if (vm) { state.view = vm.dataset.viewMode; savePrefs(); renderFilters(); renderList(); return; }
+    if (e.target.closest('[data-clear-search]')) { state.search = ''; $('#search').value = ''; $('#lib-search').value = ''; refreshFilters(); }
   });
+  $('#filters').addEventListener('toggle', (e) => { if (e.target.matches('.more-filters')) state.moreFilters = e.target.open; }, true);
   $('#filters').addEventListener('change', (e) => {
+    if (e.target.matches('[data-sort]')) { state.sort = e.target.value; $('#lib-sort').value = state.sort; refreshFilters(); return; }
     const sel = e.target.closest('[data-quick]');
     if (!sel) return;
     state.filters[sel.dataset.quick] = sel.value ? [sel.value] : [];
@@ -953,7 +996,7 @@ function bind() {
     renderFilters();
     renderList();
   });
-  $('#lib-sort').addEventListener('change', (e) => { state.sort = e.target.value; renderLibrary(); renderList(); });
+  $('#lib-sort').addEventListener('change', (e) => { state.sort = e.target.value; renderLibrary(); renderFilters(); renderList(); });
   $('#lib-close').addEventListener('click', closeLibrary);
   $('#btn-photo').addEventListener('click', openPhoto);
   $('#lib-grid').addEventListener('click', (e) => {
@@ -1166,12 +1209,14 @@ function bind() {
     if (photo?.open) return;                         // photo mode has its own keys
     if (!$('#library').classList.contains('hidden')) {
       if (e.key === 'Escape') closeLibrary();
+      else if (e.key === '/' && !e.target.matches('input, textarea, select')) { e.preventDefault(); $('#lib-search').focus(); }
       return;                                        // the library owns the keyboard while open
     }
     if (e.target.matches('input, textarea, select') || !$('#workshop').classList.contains('hidden')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     else if (e.key === 'Escape') { closePopover(); if (state.pickMode) { state.pickMode = false; state.paintSlot = null; renderTools(); } document.body.classList.remove('focus'); $('#t-focus').classList.remove('on'); }
+    else if (e.key === '/') { e.preventDefault(); if (state.step !== 'mini') { state.step = 'mini'; renderSteps(); } $('#search').focus(); }
     else if (e.key === 'ArrowRight' && state.step === 'mini') cycleSprite(1);
     else if (e.key === 'ArrowLeft' && state.step === 'mini') cycleSprite(-1);
     else if (e.key.toLowerCase() === 'f') $('#t-focus').click();

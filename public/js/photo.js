@@ -1139,13 +1139,13 @@ export class PhotoMode {
         <h2>Photo Mode</h2>
         <div class="photo-locs" id="photo-locs">${LOCATIONS.map((l) => `<button class="chip" data-loc="${l.id}">${l.name}</button>`).join('')}</div>
         <div class="photo-cams">
-          <button class="btn small" data-cam="hero" title="Wide shot">🎬</button>
-          <button class="btn small" data-cam="low" title="Low hero angle">⤓</button>
-          <button class="btn small" data-cam="top" title="Top down">⤒</button>
-          <button class="btn small" data-cam="spin" title="Slow orbit on/off">⟳</button>
+          <button class="btn small" data-cam="hero" title="Wide shot">Wide</button>
+          <button class="btn small" data-cam="low" title="Low hero angle">Low</button>
+          <button class="btn small" data-cam="top" title="Top down">Top</button>
+          <button class="btn small" data-cam="spin" title="Slow orbit on/off">Orbit</button>
           <button class="btn small" id="photo-q" title="Render quality (drops automatically if your device struggles)"></button>
         </div>
-        <button class="btn mango" id="photo-snap">📸 Take photo</button>
+        <button class="btn mango" id="photo-snap">Take photo</button>
         <button class="btn" id="photo-close" title="Close (Esc)">✕ Close</button>
       </header>
       <div class="photo-body">
@@ -1162,8 +1162,8 @@ export class PhotoMode {
             <b id="photo-sel-name"></b>
             <button class="btn small" data-act="left" title="Rotate left (Q)">⟲</button>
             <button class="btn small" data-act="right" title="Rotate right (E)">⟳</button>
-            <button class="btn small" data-act="dup" title="Duplicate (D)">⧉</button>
-            <button class="btn small" data-act="del" title="Remove (Del)">🗑</button>
+            <button class="btn small" data-act="dup" title="Duplicate (D)">Copy</button>
+            <button class="btn small" data-act="del" title="Remove (Del)">Remove</button>
           </div>
         </div>
       </div>`;
@@ -1263,7 +1263,7 @@ export class PhotoMode {
       this.sun.shadow.map = null;
     }
     const b = this.root.querySelector('#photo-q');
-    if (b) b.textContent = ['✨ Low', '✨ Med', '✨ High'][q];
+    if (b) b.textContent = ['Quality: Low', 'Quality: Med', 'Quality: High'][q];
     if (this.kit && this.kit.reflectSize !== [0, 256, 512][q]) this.setLocation(this.locationId, true);   // swap mirror water
     this._perf = { n: 0, sum: 0 };
     this._resize();

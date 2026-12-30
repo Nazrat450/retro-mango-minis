@@ -9,7 +9,7 @@ function gridTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = '#2a2433';
+  g.fillStyle = '#1b2b35';
   g.fillRect(0, 0, 256, 256);
   // wood-ish speckle
   for (let i = 0; i < 900; i++) {
@@ -41,7 +41,7 @@ export class Viewer {
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(compact ? '#17141d' : '#151219');
+    this.scene.background = new THREE.Color(compact ? '#111c23' : '#0e171d');
     this.scene.fog = new THREE.Fog(this.scene.background, 260, 620);
 
     this.camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
@@ -54,7 +54,7 @@ export class Viewer {
     this.controls.maxPolarAngle = Math.PI * 0.52;
 
     // Lights: warm key, cool rim, soft fill.
-    this.scene.add(new THREE.HemisphereLight('#fff4e6', '#2a2232', 1.1));
+    this.scene.add(new THREE.HemisphereLight('#fff4e6', '#1a2a30', 1.1));
     const key = new THREE.DirectionalLight('#fff1dc', 2.4);
     key.position.set(60, 120, 90);
     key.castShadow = true;
@@ -311,7 +311,7 @@ export class Viewer {
     this.animate(500, (k) => {
       for (const n of ['key', 'rim', 'fill', 'head', 'hemi']) L[n].intensity = from[n] + (target[n] - from[n]) * k;
     }, 'torch');
-    this.scene.background.set(on ? '#0d0a0c' : (this.compact ? '#17141d' : '#151219'));
+    this.scene.background.set(on ? '#0d0a0c' : (this.compact ? '#111c23' : '#0e171d'));
     this.scene.fog.color.copy(this.scene.background);
   }
 

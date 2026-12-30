@@ -135,7 +135,7 @@ class Workshop {
         <span class="spacer"></span>
         <button class="btn small" id="ws-download">⬇ JSON</button>
         <button class="btn small" id="ws-png">⬇ PNG sheet</button>
-        ${this.opts.isCustom ? '<button class="btn small" id="ws-delete">🗑 Delete</button>' : ''}
+        ${this.opts.isCustom ? '<button class="btn small" id="ws-delete">Delete</button>' : ''}
         <button class="btn mango small" id="ws-save">Save to library</button>
         <button class="btn ghost small" id="ws-close">✕ Close</button>
       </div>
@@ -170,12 +170,12 @@ class Workshop {
             <span class="sep"></span>
             <button class="ws-tool" data-tool="pencil" title="Pencil (B)">✏ Pencil</button>
             <button class="ws-tool" data-tool="eraser" title="Eraser (E)">⌫ Erase</button>
-            <button class="ws-tool" data-tool="fill" title="Fill (G)">🪣 Fill</button>
+            <button class="ws-tool" data-tool="fill" title="Fill (G)">Fill</button>
             <button class="ws-tool" data-tool="line" title="Line (L)">╱ Line</button>
-            <button class="ws-tool" data-tool="picker" title="Pick part (I)">💧 Pick</button>
+            <button class="ws-tool" data-tool="picker" title="Pick part (I)">Pick</button>
             <span class="sep"></span>
             <button class="ws-tool" id="ws-mirror" title="Mirror drawing left/right (M)">⇋ Mirror draw</button>
-            <button class="ws-tool" id="ws-onion" title="Ghost the other side (O)">👻 Ghost</button>
+            <button class="ws-tool" id="ws-onion" title="Ghost the other side (O)">Ghost</button>
             <button class="ws-tool" id="ws-gridbtn" title="Pixel grid">▦ Grid</button>
             <span class="sep"></span>
             <button class="ws-tool" id="ws-silhouette" title="Make the back silhouette match the front">⧉ Match silhouette</button>
