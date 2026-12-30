@@ -83,6 +83,7 @@ class Workshop {
     this.shapeFill = false;    // shapes: outline or filled
     this.shape = null;         // a live shape {kind, x0, y0, x1, y1} that can still be moved and resized
     this.shadeDir = -1;        // shading brush: -1 darker, +1 lighter
+    this.outlineOpts = { style: 'outside', both: true, flat: true };   // Auto outline settings
     this.onion = true;
     this.grid = true;
     this.undoStack = [];
@@ -311,6 +312,58 @@ class Workshop {
     this.grids.backLift = toGrid(null, W, H);
   }
 
+  /** A black outline around the silhouette, flat (depth 0) so it sits below the colours.
+   *  outside: a 1 px ring round the shape (the canvas grows a pixel if the shape touches its edge);
+   *  edge: the outermost pixels of the shape become outline. */
+  autoOutline() {
+    const { style, both, flat } = this.outlineOpts;
+    const sides = both ? ['front', 'back'] : [this.side];
+    this.snapshot();
+    if (style === 'outside') {
+      // room for the ring: grow by a pixel on any side the shape touches
+      const touch = { l: false, r: false, t: false, b: false };
+      for (const sd of sides) {
+        const g = this.grids[sd];
+        for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+          if (g[y][x] === '.') continue;
+          // the back is stored as seen from behind, so its left / right are swapped
+          const lx = sd === 'back' ? this.w - 1 - x : x;
+          if (lx === 0) touch.l = true;
+          if (lx === this.w - 1) touch.r = true;
+          if (y === 0) touch.t = true;
+          if (y === this.h - 1) touch.b = true;
+        }
+      }
+      const padL = touch.l ? 1 : 0, padR = touch.r ? 1 : 0, padT = touch.t ? 1 : 0, padB = touch.b ? 1 : 0;
+      if (padL || padR || padT || padB) {
+        const W = Math.min(96, this.w + padL + padR), H = Math.min(128, this.h + padT + padB);
+        for (const layer of ['front', 'back', 'frontLift', 'backLift']) {
+          const g = this.grids[layer], back = layer.startsWith('back');
+          const ox = back ? padR : padL;
+          this.grids[layer] = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => g?.[y - padT]?.[x - ox] ?? '.'));
+        }
+        this.s.width = W;
+        this.s.height = H;
+      }
+    }
+    const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let added = 0;
+    for (const sd of sides) {
+      const g = this.grids[sd], d = this.grids[`${sd}Lift`];
+      const solid = (x, y) => x >= 0 && y >= 0 && x < this.w && y < this.h && g[y][x] !== '.';
+      const mark = [];
+      for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+        if (style === 'outside') {
+          if (!solid(x, y) && N4.some(([dx, dy]) => solid(x + dx, y + dy))) mark.push([x, y]);
+        } else if (solid(x, y) && N4.some(([dx, dy]) => !solid(x + dx, y + dy))) mark.push([x, y]);
+      }
+      for (const [x, y] of mark) { if (g[y][x] !== '#') added++; g[y][x] = '#'; }
+      if (flat) for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (g[y][x] === '#') d[y][x] = '0';
+    }
+    this.refresh(true);
+    noteToast(added ? `Outline added (${added} px)${flat ? ', kept flat' : ''}` : 'Already outlined - nothing to add');
+  }
+
   copySilhouette() {
     const f = this.grids.front, b = this.grids.back;
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
@@ -422,6 +475,17 @@ class Workshop {
             <div class="ws-group" role="group" aria-label="Back helpers">
               <button class="ws-tool icon" id="ws-silhouette" title="Match silhouette - make the back outline match the front" aria-label="Match silhouette - make the back outline match the front">${ico('copy')}</button>
               <button class="ws-tool icon" id="ws-copyfront" title="Back = front - start the back as a mirrored copy of the front" aria-label="Back = front - start the back as a mirrored copy of the front">${ico('flip-horizontal-2')}</button>
+              <button class="ws-tool icon-text" id="ws-autooutline" title="Add a black outline around the silhouette that stays flat (not raised)">${ico('frame')}<span>Auto outline</span></button>
+              <details class="ws-menu" id="ws-outline-menu">
+                <summary class="ws-tool icon" title="Auto outline options" aria-label="Auto outline options">${ico('chevron-down')}</summary>
+                <div class="ws-menu-body">
+                  <b>Auto outline</b>
+                  <label class="check small"><input type="radio" name="ol-style" value="outside" checked /> Around the outside <span class="muted">(adds a ring)</span></label>
+                  <label class="check small"><input type="radio" name="ol-style" value="edge" /> On the edge <span class="muted">(outermost pixels turn black)</span></label>
+                  <label class="check small"><input type="checkbox" id="ol-both" checked /> Front and back</label>
+                  <label class="check small"><input type="checkbox" id="ol-flat" checked /> Keep the outline flat</label>
+                </div>
+              </details>
               <button class="ws-tool icon-text" id="ws-autoback" title="Make a back from the front: mirrored, outlined, without eyes, mouth and front details">${ico('wand-sparkles')}<span>Auto back</span></button>
             </div>
             <span class="sep"></span>
@@ -561,6 +625,12 @@ class Workshop {
     $('#ws-axis', r).onclick = () => { this.settingAxis = !this.settingAxis; this.renderToolbar(); this.draw(); if (this.settingAxis) noteToast('Click the canvas where the mirror line should go'); };
     $('#ws-axis', r).oncontextmenu = (e) => { e.preventDefault(); this.mirrorAxis = null; this.settingAxis = false; this.renderToolbar(); this.draw(); noteToast('Mirror line back in the centre'); };
     $('#ws-flip', r).onclick = () => this.flipSel();
+    $('#ws-autooutline', r).onclick = () => { this.commitShape(); this.commitFloat(); this.autoOutline(); };
+    $('#ws-outline-menu', r).onchange = (e) => {
+      if (e.target.name === 'ol-style') this.outlineOpts.style = e.target.value;
+      if (e.target.id === 'ol-both') this.outlineOpts.both = e.target.checked;
+      if (e.target.id === 'ol-flat') this.outlineOpts.flat = e.target.checked;
+    };
     $('#ws-size', r).onclick = (e) => { const b = e.target.closest('[data-size]'); if (b) { this.brush = +b.dataset.size; this.renderToolbar(); this.draw(); } };
     $('#ws-shapefill', r).onclick = (e) => { const b = e.target.closest('[data-fill]'); if (b) { this.shapeFill = b.dataset.fill === '1'; this.renderToolbar(); this.draw(); } };
     $('#ws-shadedir', r).onclick = (e) => { const b = e.target.closest('[data-shade]'); if (b) { this.shadeDir = +b.dataset.shade; this.renderToolbar(); } };
@@ -1050,14 +1120,16 @@ class Workshop {
     }
     if (!colors.size) { alertToast('That picture is empty (fully transparent)'); return; }
     const darkest = [...colors.keys()].sort((a, b) => lab(a)[0] - lab(b)[0])[0];
+    // only a near-black colour is the picture's outline; otherwise the outline stays charcoal (for Auto outline)
+    const hasOutline = lab(darkest)[0] < 28;
     const outline = this.s.parts.find((p) => p.id === 'outline');
-    if (outline) outline.src = darkest;
-    const keyFor = new Map([[darkest, '#']]);
+    if (outline) outline.src = hasOutline ? darkest : '#232325';
+    const keyFor = new Map(hasOutline ? [[darkest, '#']] : []);
     for (const hex of [...colors.keys()].sort((a, b) => colors.get(b) - colors.get(a))) {
       if (keyFor.has(hex)) continue;
       // near-identical shades (anti-aliasing noise) share a part
       let match = this.s.parts.find((p) => p.src && p.id !== 'outline' && deltaE(p.src, hex) < 3)
-        || (outline && deltaE(darkest, hex) < 3 ? outline : null);
+        || (outline && hasOutline && deltaE(darkest, hex) < 3 ? outline : null);
       if (!match) {
         const nm = FILAMENTS.find((f) => deltaE(f.hex, hex) < 10);
         match = this.addPart(0, nm ? nm.name : `Colour ${hex.toUpperCase()}`);
