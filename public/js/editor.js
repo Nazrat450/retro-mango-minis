@@ -4,6 +4,7 @@ import { Viewer } from './viewer.js';
 import { FILAMENTS, resolveColor, hexToRgb, colorDistance } from './core/palette.js';
 import { SIZES } from './core/sizes.js';
 import { assembleMini, defaultColors, slotPlan } from './core/mini.js';
+import { lab, deltaE } from './spools.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const KEYS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVXYZ0123456789@$%&*+=?';
@@ -53,6 +54,7 @@ class Workshop {
   constructor(sprite, opts) {
     this.opts = opts;
     this.s = sprite;
+    this.colorView = sprite.parts.some((p) => p.src) ? 'original' : 'filament';
     if (!sprite.slots || sprite.parts.some((p) => p.slot === undefined)) {
       const plan = slotPlan(sprite, 4);
       sprite.slots = plan.slots;
@@ -117,6 +119,160 @@ class Workshop {
     return { ...this.s, themes, front: rows(this.grids.front), back: rows(this.grids.back) };
   }
 
+  // colour a part is drawn in: its imported colour in Original view, else its filament
+  shownHex(p) {
+    return this.colorView === 'original' && p.src ? p.src : resolveColor(p.color).hex;
+  }
+
+  renderColorView() {
+    const el = $('#ws-colors', this.root);
+    if (!el) return;
+    const v = this.colorView === 'original' ? 'original' : String(this.s.slots.length > 4 ? 8 : 4);
+    el.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('active', b.dataset.v === v));
+    $('#ws-colors-hint', this.root).textContent = this.colorView === 'original'
+      ? `Showing the picture's own ${this.s.parts.filter((p) => p.src).length} colours. It prints with the ${this.s.slots.length} filaments below.`
+      : `Showing how it prints with ${this.s.slots.length} filaments. Original shows the picture's colours again.`;
+  }
+
+  /** Pick k filaments for the imported colours: the darkest stays the outline (T1), the rest are chosen to be
+   *  as different from each other as possible (so a small red mouth can win over a third shade of blue),
+   *  then refined by weighted k-means in Lab. Every part moves to its nearest filament. */
+  reduceColors(k) {
+    const counts = {};
+    for (const side of ['front', 'back']) for (const row of this.grids[side]) for (const ch of row) counts[ch] = (counts[ch] || 0) + 1;
+    const parts = this.s.parts.filter((p) => p.src && (counts[p.key] || p.id === 'outline'));
+    if (parts.length < 2) {
+      // drawn by hand: just grow / shrink the filament list
+      while (this.s.slots.length < k) this.s.slots.push(['tan', 'forest', 'snow-white', 'crimson', 'royal-blue', 'gold', 'ash-gray'][this.s.slots.length - 1] || 'snow-white');
+      this.s.slots.length = Math.min(this.s.slots.length, k);
+      for (const p of this.s.parts) if ((p.slot ?? 0) >= k) p.slot = k - 1;
+      this.syncColors();
+      return;
+    }
+    const outline = parts.find((p) => p.id === 'outline') || parts.reduce((a, b) => (lab(a.src)[0] < lab(b.src)[0] ? a : b));
+    const pts = parts.map((p) => ({ p, c: lab(p.src), w: counts[p.key] || 1 }));
+    const dist = (a, b) => Math.hypot((a[0] - b[0]) * 0.6, a[1] - b[1], a[2] - b[2]);
+    const centres = [lab(outline.src)];
+    const rest = pts.filter((q) => q.p !== outline);
+    if (rest.length) centres.push(rest.reduce((a, b) => (b.w > a.w ? b : a)).c);
+    while (centres.length < k && centres.length < pts.length) {
+      let best = null, bs = -1;
+      for (const q of rest) {
+        const d = Math.min(...centres.map((c) => dist(q.c, c)));
+        const score = Math.pow(q.w, 0.25) * d;
+        if (score > bs) { bs = score; best = q; }
+      }
+      if (!best || bs <= 0) break;
+      centres.push(best.c);
+    }
+    let assign = [];
+    for (let it = 0; it < 8; it++) {
+      assign = pts.map((q) => (q.p === outline ? 0 : centres.reduce((bi, c, i) => (i && dist(q.c, c) < dist(q.c, centres[bi]) ? i : bi), 1 < centres.length ? 1 : 0)));
+      for (let i = 1; i < centres.length; i++) {
+        const mem = pts.filter((_, n) => assign[n] === i);
+        const W = mem.reduce((t, q) => t + q.w, 0);
+        if (W) centres[i] = [0, 1, 2].map((d) => mem.reduce((t, q) => t + q.c[d] * q.w, 0) / W);
+      }
+    }
+    // each filament is the closest real colour of its group, snapped to a named filament when it is close
+    this.s.slots = centres.map((c, i) => {
+      const mem = pts.filter((_, n) => assign[n] === i);
+      const rep = (mem.length ? mem : pts).reduce((a, b) => (dist(b.c, c) < dist(a.c, c) ? b : a)).p.src;
+      const nm = FILAMENTS.find((f) => deltaE(f.hex, rep) < 8);
+      return nm ? nm.id : rep;
+    });
+    pts.forEach((q, n) => { q.p.slot = assign[n]; });
+    for (const p of this.s.parts) if (!p.src && (p.slot ?? 0) >= this.s.slots.length) p.slot = 0;
+    this.s.baseSlot = 0;
+    this.syncColors();
+  }
+
+  /** A back made from the front, no AI: mirror it (so hands and feet face the right way), outline the edge,
+   *  then remove front-only details - small specks (eyes, mouth, buttons) and big areas enclosed inside the
+   *  body (a belly / chest plate) take the colour around them, and lines that only separated details go. */
+  autoBack() {
+    const W = this.w, H = this.h, O = '#';
+    const f = this.grids.front;
+    const B = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => f[y][W - 1 - x]));
+    const solid = (x, y) => x >= 0 && y >= 0 && x < W && y < H && B[y][x] !== '.';
+    // areas are judged by filament (all the shades of the skin count as one area); outline-filament pixels are lines
+    const slotOf = new Map(this.s.parts.map((p) => [p.key, p.key === O ? 0 : p.slot ?? 0]));
+    const grp = (v) => (v === O ? 0 : slotOf.get(v) ?? 0);
+    const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const N8 = [...N4, [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    let total = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (solid(x, y)) total++;
+    if (!total) return;
+    // distance (in px, 4-steps) to the outside, for "enclosed" tests
+    const depth = Array.from({ length: H }, () => Array(W).fill(0));
+    let frontier = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (solid(x, y) && N4.some(([dx, dy]) => !solid(x + dx, y + dy))) { depth[y][x] = 1; frontier.push([x, y]); }
+    }
+    for (let d = 2; frontier.length; d++) {
+      const next = [];
+      for (const [x, y] of frontier) for (const [dx, dy] of N4) {
+        const nx = x + dx, ny = y + dy;
+        if (solid(nx, ny) && !depth[ny][nx]) { depth[ny][nx] = d; next.push([nx, ny]); }
+      }
+      frontier = next;
+    }
+    const small = Math.max(6, Math.round(total * 0.015));
+    // the body colour(s): what most of the rim just inside the outline is made of. Enclosed areas of the body
+    // colour (a face inside a hood) stay; enclosed areas of other colours (a belly, a chest plate) are front-only
+    const rim = new Map();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (solid(x, y) && depth[y][x] >= 2 && depth[y][x] <= 3 && grp(B[y][x]) !== 0) rim.set(grp(B[y][x]), (rim.get(grp(B[y][x])) || 0) + 1);
+    }
+    const rimTotal = [...rim.values()].reduce((a, b) => a + b, 0) || 1;
+    const top = [...rim.entries()].sort((a, b) => b[1] - a[1]);
+    const body = new Set(top.filter(([, n], i) => i === 0 || n / rimTotal > 0.3).map(([g]) => g));
+    for (let pass = 0; pass < 3; pass++) {
+      // regions of one colour (outline excluded)
+      const seen = Array.from({ length: H }, () => Array(W).fill(false));
+      let changed = false;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (seen[y][x] || !solid(x, y) || grp(B[y][x]) === 0) continue;
+        const k = grp(B[y][x]), reg = [], stack = [[x, y]];
+        seen[y][x] = true;
+        while (stack.length) {
+          const [cx, cy] = stack.pop();
+          reg.push([cx, cy]);
+          for (const [dx, dy] of N4) {
+            const nx = cx + dx, ny = cy + dy;
+            if (solid(nx, ny) && !seen[ny][nx] && grp(B[ny][nx]) === k) { seen[ny][nx] = true; stack.push([nx, ny]); }
+          }
+        }
+        const enclosed = reg.every(([rx, ry]) => depth[ry][rx] > 2);
+        if (reg.length > small && !(enclosed && !body.has(k) && reg.length < total * 0.4)) continue;
+        // colour around the region (ignoring outline lines, looking one step past them)
+        const tally = new Map();
+        const inReg = new Set(reg.map(([rx, ry]) => ry * W + rx));
+        for (const [rx, ry] of reg) for (const [dx, dy] of N8) for (const step of [1, 2]) {
+          const nx = rx + dx * step, ny = ry + dy * step;
+          if (!solid(nx, ny) || inReg.has(ny * W + nx)) continue;
+          const v = B[ny][nx];
+          if (grp(v) !== 0 && grp(v) !== k) { tally.set(v, (tally.get(v) || 0) + 1); break; }
+          if (grp(v) !== 0) break;
+        }
+        if (!tally.size) continue;
+        const around = [...tally.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        for (const [rx, ry] of reg) B[ry][rx] = around;
+        changed = true;
+      }
+      // inner lines that now sit inside one colour were front details: fill them in
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (grp(B[y][x]) !== 0 || depth[y][x] <= 1) continue;
+        const nb = N4.map(([dx, dy]) => (solid(x + dx, y + dy) ? B[y + dy][x + dx] : '.')).filter((v) => v !== '.' && grp(v) !== 0);
+        if (nb.length >= 3 && nb.every((v) => grp(v) === grp(nb[0]))) { B[y][x] = nb[0]; changed = true; }
+      }
+      if (!changed) break;
+    }
+    // the silhouette edge is always outlined
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (solid(x, y) && depth[y][x] === 1) B[y][x] = O;
+    this.grids.back = B;
+  }
+
   copySilhouette() {
     const f = this.grids.front, b = this.grids.back;
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
@@ -151,14 +307,21 @@ class Workshop {
             <label class="ws-field">Drawn as<select id="ws-size">${SIZES.map((z) => `<option value="${z.id}" ${z.id === (s.size || 'medium') ? 'selected' : ''}>${z.label}</option>`).join('')}</select></label>
             <label class="ws-field">Canvas<span class="row gap" style="margin:0"><input id="ws-w" type="number" min="8" max="96" value="${s.width}" style="width:52px" />×<input id="ws-h" type="number" min="8" max="128" value="${s.height}" style="width:52px" /></span></label>
           </div>
-          <h3>Filaments <small class="muted">(max 4)</small></h3>
+          <h3>Colours</h3>
+          <div class="seg small" id="ws-colors" style="margin:0 0 6px">
+            <button data-v="original" title="Show the imported picture's own colours">Original</button>
+            <button data-v="8" title="Reduce to 8 filaments (2 multi-colour units)">8 colours</button>
+            <button data-v="4" title="Reduce to 4 filaments (one multi-colour unit)">4 colours</button>
+          </div>
+          <p class="hint" id="ws-colors-hint"></p>
+          <h3>Filaments <small class="muted">(what it prints with)</small></h3>
           <div class="ws-slots" id="ws-slots"></div>
           <h3>Parts <small class="muted">(click = brush)</small></h3>
           <div id="ws-parts"></div>
           <button class="btn small block" id="ws-add-part">＋ Add part</button>
           <div id="ws-part-edit"></div>
           <h3>Import</h3>
-          <p class="hint">PNG from Aseprite etc. Each colour becomes a part, the darkest becomes the outline.</p>
+          <p class="hint">Pixel-art PNG (Aseprite etc., up to 96 × 128). Every colour is kept as its own part; the darkest becomes the outline. Importing a front also makes a back automatically.</p>
           <div class="row gap">
             <button class="btn small" data-import="front">Front PNG…</button>
             <button class="btn small" data-import="back">Back PNG…</button>
@@ -181,6 +344,7 @@ class Workshop {
             <span class="sep"></span>
             <button class="ws-tool" id="ws-silhouette" title="Make the back silhouette match the front">⧉ Match silhouette</button>
             <button class="ws-tool" id="ws-copyfront" title="Start the back as a mirrored copy of the front">⇆ Back = front</button>
+            <button class="ws-tool" id="ws-autoback" title="Make a back from the front: mirrored, outlined, without eyes, mouth and front details">Auto back</button>
             <span class="sep"></span>
             <button class="ws-tool" data-shift="-1,0" title="Shift left">←</button>
             <button class="ws-tool" data-shift="1,0" title="Shift right">→</button>
@@ -239,11 +403,12 @@ class Workshop {
   renderParts() {
     this.syncColors();
     this.renderSlots();
+    this.renderColorView();
     const counts = {};
     for (const side of ['front', 'back']) for (const row of this.grids[side]) for (const ch of row) counts[ch] = (counts[ch] || 0) + 1;
     $('#ws-parts', this.root).innerHTML = this.s.parts.map((p) => `
       <div class="ws-part ${p.key === this.part ? 'on' : ''}" data-key="${esc(p.key)}">
-        <span class="sw" style="background:${resolveColor(p.color).hex}"></span>
+        <span class="sw" style="background:${this.shownHex(p)}"></span>
         <span>${esc(p.label || p.id)} <small class="muted">${counts[p.key] || 0}px</small></span>
         <span class="key">${esc(p.key)}</span>
       </div>`).join('');
@@ -284,6 +449,21 @@ class Workshop {
     $('#ws-onion', r).onclick = () => { this.onion = !this.onion; this.renderToolbar(); this.draw(); };
     $('#ws-gridbtn', r).onclick = () => { this.grid = !this.grid; this.renderToolbar(); this.draw(); };
     $('#ws-silhouette', r).onclick = () => { this.snapshot(); this.copySilhouette(); this.refresh(); };
+    $('#ws-autoback', r).onclick = () => { this.snapshot(); this.autoBack(); this.side = 'back'; this.renderToolbar(); this.refresh(); };
+    $('#ws-colors', r).onclick = (e) => {
+      const b = e.target.closest('[data-v]');
+      if (!b) return;
+      if (b.dataset.v === 'original') {
+        if (!this.s.parts.some((pp) => pp.src)) { alertToast('Original colours come from an imported PNG'); return; }
+        this.colorView = 'original';
+      } else {
+        this.snapshot();
+        this.reduceColors(+b.dataset.v);
+        this.colorView = 'filament';
+      }
+      this.renderColorView();
+      this.refresh();
+    };
     $('#ws-copyfront', r).onclick = () => {
       this.snapshot();
       this.grids.back = this.grids.front.map((row) => row.slice().reverse());
@@ -463,49 +643,55 @@ class Workshop {
       this.grids.front = toGrid(null, img.width, img.height);
       this.grids.back = toGrid(null, img.width, img.height);
     }
-    // Unique colours -> parts (darkest = outline, otherwise match existing parts by colour).
+    // Unique colours -> parts. Every colour keeps its own part (and remembers it as `src`) so the picture can
+    // be shown as it is; the filaments it prints with are picked from them afterwards (4 or 8).
     const colors = new Map();
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] < 128) continue;
       const hex = `#${[data[i], data[i + 1], data[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
       colors.set(hex, (colors.get(hex) || 0) + 1);
     }
-    const lum = (hex) => { const [r, gg, b] = hexToRgb(hex); return 0.2126 * r + 0.7152 * gg + 0.0722 * b; };
-    const darkest = [...colors.keys()].sort((a, b) => lum(a) - lum(b))[0];
-    // The image's main colours become the 4 filaments (darkest = T1 outline).
-    const byUse = [...colors.entries()].sort((a, b) => b[1] - a[1]).map(([h]) => h).filter((h) => h !== darkest);
-    const named = (hex) => FILAMENTS.find((f) => colorDistance(f.hex, hex) < 40)?.id || hex;
-    this.s.slots = [named(darkest), ...byUse.slice(0, 3).map(named)];
-    while (this.s.slots.length < 4) this.s.slots.push(['tan', 'forest', 'snow-white'][this.s.slots.length - 1]);
-    const nearestSlot = (hex) => {
-      let best = 0, bd = Infinity;
-      this.s.slots.forEach((ref, i) => { const d = colorDistance(resolveColor(ref).hex, hex); if (d < bd) { bd = d; best = i; } });
-      return best;
-    };
-    const keyFor = new Map();
-    for (const hex of colors.keys()) {
-      if (hex === darkest) { keyFor.set(hex, '#'); continue; }
-      let match = this.s.parts.find((p) => p.id !== 'outline' && p._src === hex);
+    if (!colors.size) { alertToast('That picture is empty (fully transparent)'); return; }
+    const darkest = [...colors.keys()].sort((a, b) => lab(a)[0] - lab(b)[0])[0];
+    const outline = this.s.parts.find((p) => p.id === 'outline');
+    if (outline) outline.src = darkest;
+    const keyFor = new Map([[darkest, '#']]);
+    for (const hex of [...colors.keys()].sort((a, b) => colors.get(b) - colors.get(a))) {
+      if (keyFor.has(hex)) continue;
+      // near-identical shades (anti-aliasing noise) share a part
+      let match = this.s.parts.find((p) => p.src && p.id !== 'outline' && deltaE(p.src, hex) < 3)
+        || (outline && deltaE(darkest, hex) < 3 ? outline : null);
       if (!match) {
-        const nm = FILAMENTS.find((f) => colorDistance(f.hex, hex) < 40);
-        match = this.addPart(nearestSlot(hex), nm ? nm.name : `Color ${hex.toUpperCase()}`);
-        if (!match) break;
-        match._src = hex;
+        const nm = FILAMENTS.find((f) => deltaE(f.hex, hex) < 10);
+        match = this.addPart(0, nm ? nm.name : `Colour ${hex.toUpperCase()}`);
+        if (!match) { alertToast('That picture has too many colours - the rest were merged'); break; }
+        match.src = hex;
       }
       keyFor.set(hex, match.key);
     }
-    this.s.parts.forEach((p) => delete p._src);
+    const nearestKey = (hex) => {
+      let best = '#', bd = Infinity;
+      for (const [h, k] of keyFor) { const d = deltaE(h, hex); if (d < bd) { bd = d; best = k; } }
+      return best;
+    };
     const grid = this.grids[side];
     for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
       const i = (y * img.width + x) * 4;
       let ch = '.';
       if (data[i + 3] >= 128) {
         const hex = `#${[data[i], data[i + 1], data[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-        ch = keyFor.get(hex) || '#';
+        ch = keyFor.get(hex) || nearestKey(hex);
       }
       grid[y][x] = ch;
     }
-    if (side === 'front' && this.grids.back.every((row) => row.every((c2) => c2 === '.'))) this.copySilhouette();
+    // starter parts of a new sprite that the picture didn't use
+    const used = new Set();
+    for (const sd of ['front', 'back']) for (const row of this.grids[sd]) for (const ch of row) used.add(ch);
+    this.s.parts = this.s.parts.filter((p) => p.id === 'outline' || p.src || used.has(p.key));
+    this.reduceColors(this.s.slots.length > 4 ? 8 : 4);
+    if (side === 'front' && this.grids.back.every((row) => row.every((c2) => c2 === '.' || c2 === '#'))) this.autoBack();
+    this.colorView = 'original';
+    this.renderColorView();
     this.side = side;
     this.renderParts();
     this.renderToolbar();
@@ -525,7 +711,7 @@ class Workshop {
     }
     g.fillStyle = 'rgba(255,166,43,0.08)';
     g.fillRect(Math.floor(w / 2) * z - 1, 0, 2, h * z);
-    const hexOf = new Map(this.s.parts.map((p) => [p.key, resolveColor(p.color).hex]));
+    const hexOf = new Map(this.s.parts.map((p) => [p.key, this.shownHex(p)]));
     if (this.onion) {
       const other = this.grids[this.side === 'front' ? 'back' : 'front'];
       g.globalAlpha = 0.18;
@@ -559,7 +745,9 @@ class Workshop {
     this._t = setTimeout(() => {
       const sprite = this.toSprite();
       try {
-        const mini = assembleMini({ sprite, colors: defaultColors(sprite), build: { size: sprite.size || 'medium' }, base: { style: 'stepped' } });
+        const colors = defaultColors(sprite);
+        if (this.colorView === 'original') for (const pp of this.s.parts) if (pp.src) colors[pp.id] = pp.src;
+        const mini = assembleMini({ sprite, colors, build: { size: sprite.size || 'medium' }, base: { style: 'stepped' } });
         this.viewer.setMini(mini, { keepCamera: !reframe });
         const checks = [];
         if (!mini) checks.push('Draw something to see it in 3D.');
