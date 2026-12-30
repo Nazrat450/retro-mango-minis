@@ -328,6 +328,29 @@ function cycleSpools(id, dir = 1) {
   });
   document.querySelectorAll(`[data-cycle="${id}"]`).forEach((b) => { b.title = cycleTitle(s); b.dataset.n = `${v + 1}/${n}`; });
 }
+// rearrange every mini in the current list at once (dir 0 = back to the best fit)
+function cycleAll(dir = 1) {
+  for (const s of filteredSprites()) {
+    if (state.spoolMatch && !state.spoolPreview && !spoolMatchOf(s)) continue;
+    const n = spoolVariants(s);
+    const v = dir ? ((state.spoolVariant[s.id] || 0) + dir + n) % n : 0;
+    if (v) state.spoolVariant[s.id] = v;
+    else delete state.spoolVariant[s.id];
+  }
+  for (const q of state.queue) {
+    const s = state.sprites.find((x) => x.id === q.spriteId);
+    const plan = s && spoolPlanFor(s);
+    if (plan) Object.assign(q, { colors: colorsFromSlots(s, plan.slots, plan.assign), slots: [...plan.slots], assign: { ...plan.assign } });
+  }
+  const cur = sprite();
+  const plan = cur && spoolPlanFor(cur);
+  if (plan) { setPlan(plan); applyColors(); }
+  savePrefs();
+  renderQueue();
+  renderList();
+  if (!$('#library').classList.contains('hidden')) renderLibrary();
+  toast(dir ? 'Rearranged every mini in the list' : 'Back to the best fit for every mini');
+}
 const cycleTitle = (s) => `Rearrange which spool goes on which part (${(state.spoolVariant[s.id] || 0) + 1} of ${spoolVariants(s)}) - right-click to go back`;
 // colours for a thumbnail: the mini being edited, else the active spool mode, else its default theme
 function thumbColors(s) {
@@ -391,6 +414,7 @@ function renderSpools() {
     </div>
     ${state.spoolMatch ? `<div class="seg small tol-seg">${TOLERANCES.map((t) => `<button class="${state.spoolTol === t.id ? 'active' : ''}" data-spool-tol="${t.id}" title="${t.hint}">${t.label}</button>`).join('')}</div>
       <p class="hint">${(TOLERANCES.find((t) => t.id === state.spoolTol) || TOLERANCES[1]).hint}</p>` : ''}
+    ${spoolMode() ? `<div class="cycle-bar"><button class="btn small" data-cycle-all="1" title="Every mini in the list moves to its next colour arrangement (right-click goes back)">⟳ Rearrange all</button><button class="btn small ghost" data-cycle-all="0" title="Every mini back to its best fit">Reset</button></div>` : ''}
     ${spoolMode() ? `<div class="plate-bar"><span>Tick minis to batch them: <b>${plate}</b> on the plate</span>${plate ? '<button class="btn small" data-goto-print>Print plate</button>' : ''}</div>` : ''}`;
 }
 function spoolsChanged() {
@@ -1139,7 +1163,12 @@ function bind() {
     }
     const tol = e.target.closest('[data-spool-tol]');
     if (tol) { state.spoolTol = tol.dataset.spoolTol; return spoolsChanged(); }
+    const ca = e.target.closest('[data-cycle-all]');
+    if (ca) { cycleAll(+ca.dataset.cycleAll); return; }
     if (e.target.closest('[data-goto-print]')) { state.step = 'print'; state.exportPlate = true; renderSteps(); renderPrintPanel(); writeUrl(); }
+  });
+  $('#spool-card').addEventListener('contextmenu', (e) => {
+    if (e.target.closest('[data-cycle-all="1"]')) { e.preventDefault(); cycleAll(-1); }
   });
   $('#spool-card').addEventListener('change', (e) => {
     if (e.target.matches('[data-spool-custom]') && state.spoolPick !== null) { state.spools[state.spoolPick] = e.target.value; state.spoolPick = null; spoolsChanged(); }
@@ -1186,6 +1215,10 @@ function bind() {
     const b = e.target.closest('[data-id]');
     if (b) selectSprite(b.dataset.id);
   });
+  // double-clicking the small tile buttons (rearrange / plate tick) must not open the next step
+  document.addEventListener('dblclick', (e) => {
+    if (e.target.closest('[data-cycle], [data-plate], [data-cycle-all]')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   $('#mini-list').addEventListener('dblclick', (e) => {
     const b = e.target.closest('[data-id]');
     if (b) { state.step = 'colors'; renderSteps(); }

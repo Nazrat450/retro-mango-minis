@@ -496,6 +496,8 @@ select { width: 100%; padding: 8px 10px; background: var(--bg2); border: 1px sol
 .mode-btn.on b::before { content: '● '; color: var(--teal); }
 .tol-seg { margin: 8px 0 0; }
 .tol-seg + .hint { margin: 4px 0 0; }
+.cycle-bar { display: flex; gap: 6px; margin-top: 10px; }
+.cycle-bar .btn:first-child { flex: 1; }
 .plate-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .plate-bar b { color: var(--text); }
 .plate-tick { position: absolute; top: 6px; left: 6px; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line2); background: rgba(12, 19, 24, 0.85); cursor: pointer; display: grid; place-items: center; z-index: 1; transition: background 0.15s, border-color 0.15s, transform 0.12s var(--ease); }

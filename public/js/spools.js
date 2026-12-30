@@ -84,8 +84,12 @@ export function spoolArrangements(sprite, spools, themeId = null) {
   const sp = spools.map((r) => lab(hexOf(r)));
   const src = used.map((i) => lab(hexOf(plan.slots[i])));
   const cost = (a, b) => 2.2 * Math.abs(a[0] - b[0]) + Math.hypot(a[1] - b[1], a[2] - b[2]) * 0.6;
+  // the outline (the dark frame around everything) always stays on the darkest spool
+  const outlineAt = used.indexOf(plan.assign.outline ?? 0);
+  const darkest = sp.reduce((best, c, j) => (c[0] < sp[best][0] ? j : best), 0);
   const all = [];
   for (const perm of arrangements(sp.length, Math.min(used.length, sp.length))) {
+    if (outlineAt >= 0 && perm[outlineAt] !== darkest) continue;
     let c = 0;
     perm.forEach((j, n) => { c += cost(src[n], sp[j]); });
     all.push({ c, perm });
