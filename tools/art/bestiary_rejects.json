@@ -192,10 +192,10 @@
   "open": false
  },
  "elf-paladin-female": {
-  "tries": 1,
-  "why": "face problems",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "still wrong after regeneration",
+  "final": true,
+  "open": true
  },
  "human-druid-male": {
   "tries": 1,
@@ -204,10 +204,10 @@
   "open": false
  },
  "dwarf-druid-male": {
-  "tries": 1,
-  "why": "face on the back",
-  "final": false,
-  "open": false
+  "tries": 3,
+  "why": "still wrong after regeneration",
+  "final": true,
+  "open": true
  },
  "halfling-barbarian-female": {
   "tries": 1,
