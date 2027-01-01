@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 from canvas import save, from_aseprite, filament_parts, filament_palette  # noqa: E402
 
 OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'public', 'sprites', 'base'))
-MODULES = ['human_fighter', 'elf_wizard', 'dwarf_cleric', 'halfling_rogue', 'elf_ranger', 'rove_r', 'inmate_45', 'log_elf_rogue', 'lana', 'horse_puncher', 'luther', 'percefanie']
+MODULES = ['human_fighter', 'elf_wizard', 'dwarf_cleric', 'halfling_rogue', 'elf_ranger', 'rove_r', 'inmate_45', 'log_elf_rogue', 'lana', 'horse_puncher', 'luther', 'percefanie', 'pickle_man']
 BESTIARY = os.path.join(HERE, 'bestiary.json')
 FILAMENT_HEX = {}
 
