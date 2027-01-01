@@ -41,27 +41,30 @@ function planOnSpools(plan, spools, map) {
   return { slots: spools.slice(), assign };
 }
 
-/** The mini's own colours (its first theme) printed with the spools within `maxDe`, as a plan on the
- *  spools; or null. The generated alternative themes are left out: this answers "does it use my colours". */
+/** Does the mini already come in the loaded colours? Each of its own colours (first theme) must sit
+ *  within `maxDe` of a different spool, so no two of its colours share one. Returns its own colours
+ *  moved onto the slots holding the matching spools (it is not recoloured), or null. */
 export function matchPlan(sprite, spools, maxDe) {
   const sp = spools.map(hexOf);
-  const themes = [sprite.themes?.[0]?.id ?? null];
+  const themeId = sprite.themes?.[0]?.id ?? null;
+  const plan = slotPlan(sprite, 4, themeId);
+  const used = usedSlots(plan);
+  if (used.length > sp.length) return null;
+  const d = used.map((i) => sp.map((s) => deltaE(hexOf(plan.slots[i]), s)));
   let best = null;
-  for (const t of themes) {
-    const plan = slotPlan(sprite, 4, t);
-    const map = {};
-    let worst = 0;
-    for (const i of usedSlots(plan)) {
-      const h = hexOf(plan.slots[i]);
-      let k = 0, d = Infinity;
-      sp.forEach((s, j) => { const e = deltaE(h, s); if (e < d) { d = e; k = j; } });
-      map[i] = k;
-      worst = Math.max(worst, d);
-      if (worst > maxDe) break;
-    }
-    if (worst <= maxDe && (!best || worst < best.worst)) best = { worst, themeId: t, plan: planOnSpools(plan, spools, map) };
+  for (const perm of arrangements(sp.length, used.length)) {
+    let worst = 0, sum = 0;
+    perm.forEach((j, n) => { worst = Math.max(worst, d[n][j]); sum += d[n][j]; });
+    if (worst <= maxDe && (!best || worst < best.worst || (worst === best.worst && sum < best.sum))) best = { worst, sum, perm };
   }
-  return best;
+  if (!best) return null;
+  // a slot the mini doesn't use keeps the spool that is loaded there
+  const slots = spools.slice();
+  const map = {};
+  used.forEach((i, n) => { slots[best.perm[n]] = plan.slots[i]; map[i] = best.perm[n]; });
+  const assign = {};
+  for (const [k, i] of Object.entries(plan.assign)) assign[k] = map[i] ?? 0;
+  return { worst: best.worst, themeId, plan: { slots, assign } };
 }
 
 // permutations of k items out of n

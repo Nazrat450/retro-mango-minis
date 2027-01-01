@@ -290,30 +290,18 @@ function spoolArrangementsOf(s) {
   if (!c.has(s.id)) c.set(s.id, spoolArrangements(s, state.spools, defaultThemeId(s)));
   return c.get(s.id);
 }
-// how many colour arrangements the rearrange button cycles through for a mini in the active mode
-// (match mode: its matched colours first, then every arrangement; preview: every arrangement)
-// match mode cycles through the arrangements that differ from the matched colouring
-function matchAlternatives(s, m) {
-  const key = JSON.stringify(m.plan.assign);
-  return spoolArrangementsOf(s).filter((p) => JSON.stringify(p.assign) !== key);
-}
+// how many colour arrangements the rearrange button cycles through (preview only: match mode keeps
+// each mini in its own colours, so there is nothing to rearrange)
 function spoolVariants(s) {
-  if (state.spoolPreview) return spoolArrangementsOf(s).length;
-  const m = spoolMatchOf(s);
-  return m ? matchAlternatives(s, m).length + 1 : 1;
+  return state.spoolPreview ? spoolArrangementsOf(s).length : 1;
 }
-// the plan a spool mode shows a mini in (preview wins; match shows matching minis in your spools)
+// the plan a spool mode shows a mini in (preview recolours it; match keeps its own colours, on the
+// slots that hold the matching spools)
 function spoolPlanFor(s) {
   const v = state.spoolVariant[s.id] || 0;
   const list = () => spoolArrangementsOf(s);
   if (state.spoolPreview) return list()[v % list().length];
-  if (state.spoolMatch) {
-    const m = spoolMatchOf(s);
-    if (!m) return null;
-    if (v === 0) return m.plan;
-    const alt = matchAlternatives(s, m);
-    return alt.length ? alt[(v - 1) % alt.length] : m.plan;
-  }
+  if (state.spoolMatch) return spoolMatchOf(s)?.plan || null;
   return null;
 }
 // the rearrange button: next (or previous) way of putting the spools on the mini's parts
@@ -390,7 +378,7 @@ function togglePlate(id) {
 const plateTick = (id) => {
   if (!spoolMode()) return '';
   const s = state.sprites.find((x) => x.id === id);
-  const cyc = s && (!state.spoolMatch || state.spoolPreview || spoolMatchOf(s))
+  const cyc = s && state.spoolPreview
     ? `<span class="spool-cycle" data-cycle="${id}" role="button" data-n="${(state.spoolVariant[id] || 0) + 1}/${spoolVariants(s)}" title="${esc(cycleTitle(s))}">${ico('shuffle')}</span>` : '';
   return `<span class="plate-tick ${onPlate(id) ? 'on' : ''}" data-plate="${id}" role="button" title="Add to or remove from the print plate">${ico('plus', 'i-off')}${ico('check', 'i-on')}</span>${cyc}`;
 };
@@ -421,14 +409,14 @@ function renderSpools() {
     <div class="spools">${sw}</div>
     ${picker}
     <div class="spool-modes">
-      <button class="mode-btn ${state.spoolMatch ? 'on' : ''}" data-spool-mode="match" title="Only show minis whose colours are close to these 4 spools">
-        <b>${ico('filter')}Match spools</b><small>${state.spoolMatch ? `${matchCount} minis print with these 4` : 'only show minis that use these colours'}</small></button>
+      <button class="mode-btn ${state.spoolMatch ? 'on' : ''}" data-spool-mode="match" title="Only show minis that already come in these 4 colours (they keep their own colours)">
+        <b>${ico('filter')}Match spools</b><small>${state.spoolMatch ? `${matchCount} minis already in these colours` : 'only show minis that use these colours'}</small></button>
       <button class="mode-btn ${state.spoolPreview ? 'on' : ''}" data-spool-mode="preview" title="Show every mini recoloured with these 4 spools">
         <b>${ico('eye')}Preview spools</b><small>${state.spoolPreview ? 'every mini shown in these 4' : 'recolour every mini with these 4'}</small></button>
     </div>
     ${state.spoolMatch ? `<div class="seg small tol-seg">${TOLERANCES.map((t) => `<button class="${state.spoolTol === t.id ? 'active' : ''}" data-spool-tol="${t.id}" title="${t.hint}">${t.label}</button>`).join('')}</div>
       <p class="hint">${(TOLERANCES.find((t) => t.id === state.spoolTol) || TOLERANCES[1]).hint}</p>` : ''}
-    ${spoolMode() ? `<div class="cycle-bar"><button class="btn small icon-text" data-cycle-all="1" title="Every mini in the list moves to its next colour arrangement (right-click goes back)">${ico('shuffle')}<span>Rearrange all</span></button><button class="btn small icon-text ghost" data-cycle-all="0" title="Every mini back to its best fit">${ico('rotate-ccw')}<span>Reset</span></button></div>` : ''}
+    ${state.spoolPreview ? `<div class="cycle-bar"><button class="btn small icon-text" data-cycle-all="1" title="Every mini in the list moves to its next colour arrangement (right-click goes back)">${ico('shuffle')}<span>Rearrange all</span></button><button class="btn small icon-text ghost" data-cycle-all="0" title="Every mini back to its best fit">${ico('rotate-ccw')}<span>Reset</span></button></div>` : ''}
     ${spoolMode() ? `<div class="plate-bar"><span>Tick minis to batch them: <b>${plate}</b> on the plate</span>${plate ? `<button class="btn small icon-text" data-goto-print title="Go to the print step with the plate selected">${ico('printer')}<span>Print plate</span></button>` : ''}</div>` : ''}`;
 }
 function spoolsChanged() {
@@ -672,7 +660,9 @@ function renderList() {
   if (!list.length) {
     el.innerHTML = state.tab === 'mine' && !state.sprites.some((s) => s.source === 'custom')
       ? `<div class="empty-state"><b>No designs yet</b><p class="hint">Draw a mini from scratch or upload a pixel-art PNG.</p><div class="btn-row center"><button class="btn small mango icon-text" data-new-sprite>${ico('plus')}<span>Draw</span></button><button class="btn small icon-text" data-upload-sprite>${ico('upload')}<span>Upload PNG</span></button></div></div>`
-      : '<div class="empty-state"><b>No minis match</b><p class="hint">Try fewer filters or another word.</p><button class="btn small" data-clear-filters>Clear filters</button></div>';
+      : state.spoolMatch && !state.spoolPreview
+        ? '<div class="empty-state"><b>No minis come in these colours</b><p class="hint">None of them already use your 4 spools. Try Loose, change a spool, or use Preview spools to recolour minis with them.</p><button class="btn small" data-clear-filters>Clear filters</button></div>'
+        : '<div class="empty-state"><b>No minis match</b><p class="hint">Try fewer filters or another word.</p><button class="btn small" data-clear-filters>Clear filters</button></div>';
   }
   for (const [g, items] of groups) {
     const lab = document.createElement('div');
