@@ -73,6 +73,8 @@ class Workshop {
     this.tool = 'pencil';
     this.part = sprite.parts.find((p) => p.id !== 'outline')?.key || '#';
     this.zoom = 14;
+    // on a phone, start zoomed so the whole canvas fits the screen width
+    if (window.matchMedia('(max-width: 760px)').matches) this.zoom = Math.max(4, Math.min(14, Math.floor((window.innerWidth - 24) / sprite.width)));
     this.mirrorDraw = false;
     this.mirrorAxis = null;    // column the mirror line sits on (x.5 = between two columns); null = centre
     this.settingAxis = false;  // next click on the canvas places the mirror line
