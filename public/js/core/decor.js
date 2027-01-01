@@ -75,7 +75,56 @@ const MUSHROOM = {
   ],
 };
 
-export const DECOR = [MUSHROOM];
+// A jar of pickles with a gold lid and a crowned label (Pickle-man's). Generated with PixelLab
+// (create-image-pixen 16x16, aseprite/pixellab/pickle-jar-s2), mapped to 4 filaments; from behind
+// there is no label, just pickles through the glass.
+const PICKLE_JAR = {
+  id: 'pickle-jar',
+  name: 'Pickle jar',
+  size: 'medium',
+  width: 10,
+  height: 14,
+  parts: [
+    { id: 'outline', key: '#', label: 'Outline & label frame', color: 'charcoal' },
+    { id: 'pickles', key: 'a', label: 'Pickles', color: 'grass' },
+    { id: 'lid', key: 'b', label: 'Lid & crown', color: 'gold' },
+    { id: 'glass', key: 'c', label: 'Glass shine & label', color: 'snow-white' },
+  ],
+  front: [
+    '..######..',
+    '.#bbbbbb#.',
+    '#bbbbbbbb#',
+    '.#bbbbbb#.',
+    '.caaccaac.',
+    '#caaaaaac#',
+    '#aaa##aaa#',
+    '#a##bb##a#',
+    '#a#cbbc#a#',
+    '#a#cccc#a#',
+    '#aa####aa#',
+    '#aaaaaaaa#',
+    '.#aaccaa#.',
+    '..######..',
+  ],
+  back: [
+    '..######..',
+    '.#bbbbbb#.',
+    '#bbbbbbbb#',
+    '.#bbbbbb#.',
+    '.caaccaac.',
+    '#caaaaaac#',
+    '#aaaaaaaa#',
+    '#aaaaaaca#',
+    '#aaaaaaaa#',
+    '#aaaaaaaa#',
+    '#aaaaaaaa#',
+    '#aaaaaaaa#',
+    '.#aaccaa#.',
+    '..######..',
+  ],
+};
+
+export const DECOR = [MUSHROOM, PICKLE_JAR];
 export const decorById = (id) => DECOR.find((d) => d.id === id) || null;
 
 // Which loaded filament each decoration part prints with, by default: the nearest colour.
