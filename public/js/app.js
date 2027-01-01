@@ -1881,10 +1881,13 @@ async function loadSprites() {
   let list = res && res.ok ? await res.json() : null;
   if (!list) {
     // Opened without the server (e.g. GitHub Pages): one bundle of every base sprite, else the index.
-    list = await fetch('sprites/all.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // no-cache: always ask the host whether the sprites changed (a cheap 304 when they didn't), so a
+    // browser never keeps showing an old drawing after a deploy
+    const fresh = { cache: 'no-cache' };
+    list = await fetch('sprites/all.json', fresh).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (!list) {
-      const idx = await fetch('sprites/index.json').then((r) => r.json()).catch(() => []);
-      list = await Promise.all(idx.map((f) => fetch(`sprites/base/${f}`).then((r) => r.json())));
+      const idx = await fetch('sprites/index.json', fresh).then((r) => r.json()).catch(() => []);
+      list = await Promise.all(idx.map((f) => fetch(`sprites/base/${f}`, fresh).then((r) => r.json())));
     }
     list = list.map((s) => ({ ...s, source: 'base' }));
     // sprites drawn / uploaded in this browser (never part of the shared catalog)
