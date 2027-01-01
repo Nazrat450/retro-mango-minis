@@ -207,7 +207,9 @@ export function buildBase(diameterMm, heightMm, o = DEFAULT_BASE, slot = null) {
   // set by the 0.1 mm clearance, so this is invisible.
   slots.forEach((s, k) => {
     const e = k * 0.003;
-    holes.push({ poly: rectPoly(s.x0 - c + e, s.y0 - c + e, s.x1 + c + e, s.y1 + c + e), z0: h - slotDepth, z1: h });
+    // a turned decoration peg arrives as a polygon that already includes the clearance
+    const poly = s.poly ? s.poly.map(([x, y]) => [x + e, y + e]) : rectPoly(s.x0 - c + e, s.y0 - c + e, s.x1 + c + e, s.y1 + c + e);
+    holes.push({ poly, z0: h - slotDepth, z1: h });
   });
   const mesh = prismStack(tiers, holes);
   mesh.heightMm = h;

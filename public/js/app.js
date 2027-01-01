@@ -7,7 +7,7 @@ import { assembleMini, defaultColors, planFilaments, export3mf, exportStl, expor
 import { makeZip } from './core/zip.js';
 import { matchPlan, spoolArrangements, TOLERANCES } from './spools.js';
 import { ico, loadIcons, initTooltips } from './ui.js';
-import { DECOR, DECOR_SLOTS, MAX_DECOR, decorById } from './core/decor.js';
+import { DECOR, DECOR_SLOTS, MAX_DECOR, DECOR_GAPS, DEFAULT_DECOR_GAP, DEFAULT_DECOR_FILS, decorById } from './core/decor.js';
 
 loadIcons();
 initTooltips();
@@ -29,7 +29,9 @@ const state = {
   step: 'mini',
   build: { size: 'medium', scalePct: 100, mirror: false, coreVoxels: 4, reliefVoxels: 1, backReliefVoxels: 0, backLifts: false, colorDepth: 1, outlineMode: 'recessed', lifts: true },
   base: { style: 'stepped', magnet: false, magnetMode: 'sealed', magnetDiameter: 8.3, magnetDepth: 3.2, clearance: 0.1, decor: [],
-    decorSlots: ['charcoal', 'scarlet', 'snow-white', 'bone-white'] }, // decorations' own 4 filaments (own print job)
+    decorGap: DEFAULT_DECOR_GAP, // mm between the figure and its decorations
+    decorSeed: 1, // which scatter of the decorations round the figure
+    decorSlots: DEFAULT_DECOR_FILS.slice() }, // filaments the next new decoration starts with (each has its own)
   decorSlot: null,
   decorPick: null, // which decoration filament's colour picker is open // base decoration place being edited in the Decorate base panel
   stepBeforeBase: 'print',
@@ -103,7 +105,9 @@ function writeUrl() {
   if (state.separate) q.set('separate', '1');
   q.set('slots', state.slotColors.join(','));
   q.set('a', [...s.parts.map((p) => state.assign[p.id] ?? 0), state.assign[BASE_KEY] ?? 0].map((i) => i.toString(36)).join(''));
-  if (decorList().length) { q.set('d', encodeDecor()); q.set('ds', decorFils().join(',')); }
+  if (decorList().length) q.set('d', encodeDecor());
+  if (decorList().length && (state.base.decorGap ?? DEFAULT_DECOR_GAP) !== DEFAULT_DECOR_GAP) q.set('dg', String(state.base.decorGap));
+  if (decorList().length && (state.base.decorSeed ?? 1) !== 1) q.set('dp', String(state.base.decorSeed));
   q.set('step', state.step === 'base' ? state.stepBeforeBase : state.step);
   window.history.replaceState(null, '', `?${q.toString()}`);
 }
@@ -884,7 +888,7 @@ function renderPrintPanel() {
   $('.decor-open').classList.toggle('hidden', state.base.style === 'none');
   $('#btn-open-slicer-decor').classList.toggle('hidden', !hasDecor());
   $('[data-export="3mf-decor"]').classList.toggle('hidden', !hasDecor());
-  $('#open-decor-note').textContent = `Their own print job · ${[...new Set(decorFils().map((r) => resolveColor(r).name))].join(', ')}`;
+  renderDecorJobs();
   $('#decor-open-label').textContent = decorList().length ? `Decorate the base (${decorList().length} of ${MAX_DECOR})` : 'Decorate the base';
   $('#flat-tip').classList.toggle('hidden', state.separate && state.layFlat);
   $('#lay-flat').checked = state.layFlat;
@@ -1054,19 +1058,22 @@ function onModelPick(partId) {
 // three behind. They print as a job of their own, on their own 4 filaments, and clip into slots in
 // the stand.
 const decorList = () => state.base.decor || [];
-const decorFils = () => state.base.decorSlots || (state.base.decorSlots = ['charcoal', 'scarlet', 'snow-white', 'bone-white']);
-const slotIndexOf = (i) => (i < decorFils().length ? i : 0);
+// each decoration has its own 4 filaments; new ones start from the last ones you set
+const newDecorFils = () => (state.base.decorSlots?.length ? state.base.decorSlots : DEFAULT_DECOR_FILS).slice(0, 4);
+const decorFils = (d = decorList().find((x) => x.slot === state.decorSlot)) => (d?.fils?.length ? d.fils : newDecorFils());
+const slotIndexOf = (i) => (i < 4 ? i : 0);
 const decorColors = (d) => {
   const spr = decorById(d.id);
-  return Object.fromEntries(spr.parts.map((p) => [p.id, decorFils()[slotIndexOf(d.assign?.[p.id] ?? 0)]]));
+  const fils = decorFils(d);
+  return Object.fromEntries(spr.parts.map((p) => [p.id, fils[slotIndexOf(d.assign?.[p.id] ?? 0)] || fils[0]]));
 };
 
 // Ways to put the decoration filaments on a piece's parts (outline on T1), closest to the piece's own
 // colours first. Each new piece takes the next one, so a row of mushrooms comes out in different colours.
-function decorVariants(spr) {
+function decorVariants(spr, fils = newDecorFils()) {
   const outline = 0;
   const parts = spr.parts.filter((p) => p.id !== 'outline');
-  const others = decorFils().map((_, i) => i).filter((i) => i !== outline);
+  const others = fils.map((_, i) => i).filter((i) => i !== outline);
   const out = [];
   const walk = (pick) => {
     if (pick.length === parts.length) { out.push(pick.slice()); return; }
@@ -1076,7 +1083,7 @@ function decorVariants(spr) {
   };
   if (others.length) walk([]);
   else out.push(parts.map(() => outline));
-  const cost = (v) => v.reduce((c, i, n) => c + colorDistance(resolveColor(decorFils()[i]).hex, resolveColor(parts[n].color).hex), 0);
+  const cost = (v) => v.reduce((c, i, n) => c + colorDistance(resolveColor(fils[i]).hex, resolveColor(parts[n].color).hex), 0);
   const seen = new Set();
   return out.filter((v) => { const k = v.join(); if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => cost(a) - cost(b))
@@ -1097,9 +1104,10 @@ function setDecor(list) {
 function addDecor(slot, id) {
   const spr = decorById(id);
   if (!spr || !slot) return;
-  const vars = decorVariants(spr);
+  const fils = newDecorFils();
+  const vars = decorVariants(spr, fils);
   const assign = vars[decorList().length % vars.length];
-  setDecor([...decorList().filter((d) => d.slot !== slot), { slot, id, mirror: false, assign }]);
+  setDecor([...decorList().filter((d) => d.slot !== slot), { slot, id, mirror: false, fils, assign }]);
 }
 
 function updateDecor(slot, patch) {
@@ -1130,7 +1138,7 @@ function pickDecor(key) {
     // the eyedropper works on decorations too
     if (state.paintSlot === null) {
       state.paintSlot = slotIndexOf(d.assign?.[partId] ?? 0);
-      toast(`Picked decoration T${state.paintSlot + 1} ${resolveColor(decorFils()[state.paintSlot]).name} - click parts to use it`);
+      toast(`Picked decoration T${state.paintSlot + 1} ${resolveColor(decorFils(d)[state.paintSlot]).name} - click parts to use it`);
     } else updateDecor(slot, { assign: { ...d.assign, [partId]: slotIndexOf(state.paintSlot) } });
     renderTools();
     return;
@@ -1163,15 +1171,19 @@ function renderDecor() {
     const spr = decorById(d.id);
     const rows = spr.parts.map((p) => {
       const cur = slotIndexOf(d.assign?.[p.id] ?? 0);
-      const chips = decorFils().map((ref, i) => {
+      const chips = decorFils(d).map((ref, i) => {
         const c = resolveColor(ref);
         return `<button class="chip-sw ${i === cur ? 'on' : ''}" data-decor-part="${p.id}" data-decor-to="${i}" style="background:${c.hex}" title="Print the ${esc(p.label.toLowerCase())} in T${i + 1} ${esc(c.name)}" aria-label="T${i + 1} ${esc(c.name)}"></button>`;
       }).join('');
-      return `<div class="part decor-part"><span class="sw" style="background:${resolveColor(decorFils()[cur]).hex}"></span><b>${esc(p.label)}</b><span class="chips">${chips}</span></div>`;
+      return `<div class="part decor-part"><span class="sw" style="background:${resolveColor(decorFils(d)[cur]).hex}"></span><b>${esc(p.label)}</b><span class="chips">${chips}</span></div>`;
     }).join('');
     edit = `<div class="sec-head"><h3>${esc(spr.name)} · ${z.label.toLowerCase()}</h3></div>
       <div class="parts">${rows}</div>
-      <p class="hint">Each part prints in one of the decoration filaments below.</p>
+      <div class="sec-head"><h3>This ${esc(spr.name.toLowerCase())}'s filaments</h3><button class="btn small icon-text" data-decor-act="match" title="Load the same 4 filaments as the mini">${ico('copy')}<span>Same as the mini</span></button></div>
+      <div class="slotbar">${decorFils(d).map((ref, i) => { const c = resolveColor(ref); return `<button class="slotbtn ${state.decorPick === i ? 'active' : ''}" data-decor-fil="${i}" title="T${i + 1}: ${esc(c.name)} - click to change"><span class="big-sw" style="background:${c.hex}"></span><b>T${i + 1}</b><small>${esc(c.name)}</small></button>`; }).join('')}</div>
+      ${state.decorPick !== null ? `<div class="spool-picker"><div class="spool-swatches">${[...FILAMENTS, ...getCustomFilaments()].map((f) => `<button class="swatch ${resolveColor(decorFils(d)[state.decorPick]).hex === f.hex ? 'active' : ''}" data-decor-set="${f.id}" style="background:${f.hex}" title="${esc(f.name)}"></button>`).join('')}</div></div>` : ''}
+      <p class="hint">Each decoration has its own 4 filaments and can print on its own, so every piece can be a different set of colours.</p>
+      ${list.length > 1 ? `<button class="btn small icon-text" data-decor-act="copyall" title="Give every decoration these 4 filaments">${ico('copy')}<span>Use these filaments on every decoration</span></button>` : ''}
       <div class="btn-row">
         <button class="btn small icon-text" data-decor-act="shuffle" title="Try the next colour arrangement">${ico('shuffle')}<span>Shuffle colours</span></button>
         <button class="btn small icon-text ${d.mirror ? 'on' : ''}" data-decor-act="mirror" title="Flip it left/right">${ico('flip-horizontal-2')}<span>Mirror</span></button>
@@ -1186,15 +1198,13 @@ function renderDecor() {
     </div>
     <div class="decor-size"><b>${list.length}</b> of ${MAX_DECOR} places used · stand Ø <b>${fmt(mini?.baseMm || 0)} mm</b>${grew ? ` <span class="muted">(grew from ${fmt(mini.size.baseMm)} mm to fit)</span>` : ''}</div>
     ${edit}
-    <div class="sec-head"><h3>Decoration filaments</h3><button class="btn small icon-text" data-decor-act="match" title="Load the same 4 filaments as the mini">${ico('copy')}<span>Same as the mini</span></button></div>
-    <div class="slotbar">${decorFils().map((ref, i) => { const c = resolveColor(ref); return `<button class="slotbtn ${state.decorPick === i ? 'active' : ''}" data-decor-fil="${i}" title="Decoration filament T${i + 1}: ${esc(c.name)} - click to change"><span class="big-sw" style="background:${c.hex}"></span><b>T${i + 1}</b><small>${esc(c.name)}</small></button>`; }).join('')}</div>
-    ${state.decorPick !== null ? `<div class="spool-picker"><div class="spool-swatches">${[...FILAMENTS, ...getCustomFilaments()].map((f) => `<button class="swatch ${resolveColor(decorFils()[state.decorPick]).hex === f.hex ? 'active' : ''}" data-decor-set="${f.id}" style="background:${f.hex}" title="${esc(f.name)}"></button>`).join('')}</div></div>` : ''}
-    <p class="hint">Decorations print as their own job, so they can use a different set of 4 filaments from the mini.</p>
+    <div class="sec-head"><h3>Placement</h3><button class="btn small icon-text" data-decor-act="scatter" title="Scatter the pieces differently round the figure">${ico('dices')}<span>Shuffle placement</span></button></div>
+    <div class="seg small">${DECOR_GAPS.map((g) => `<button class="${(state.base.decorGap ?? DEFAULT_DECOR_GAP) === g.mm ? 'active' : ''}" data-decor-gap="${g.mm}" title="${fmt(g.mm)} mm between the figure and the pieces">${g.label}</button>`).join('')}</div>
     <div class="btn-row">
       ${list.length < MAX_DECOR ? `<button class="btn small icon-text" data-decor-act="fill" title="Put a mushroom on every empty place">${ico('plus')}<span>Fill every place</span></button>` : ''}
       ${list.length ? `<button class="btn small icon-text ghost" data-decor-act="clear" title="Take every decoration off">${ico('x')}<span>Clear all</span></button>` : ''}
     </div>
-    <p class="hint tip-box">Decorations are their own print job: they lie flat with a peg and clip into slots in the stand. Open them from the Print step.</p>`;
+    <p class="hint tip-box">Decorations print lying flat with a peg and clip into slots in the stand. In the Print step, open them all together or each one on its own.</p>`;
   const s = sprite();
   if (s) drawSprite($('#decor-fig', el), s, state.colors, 'front', { scale: 2, mirror: state.build.mirror });
   $$('[data-decor-thumb]', el).forEach((c) => { const x = at(c.dataset.decorThumb); drawSprite(c, decorById(x.id), decorColors(x), 'front', { scale: 3, mirror: x.mirror }); });
@@ -1211,21 +1221,20 @@ function onDecorClick(e) {
   if (slotBtn) { state.decorSlot = slotBtn.dataset.decorSlot; return renderDecor(); }
   const add = e.target.closest('[data-decor-add]');
   if (add) return addDecor(state.decorSlot, add.dataset.decorAdd);
+  const gap = e.target.closest('[data-decor-gap]');
+  if (gap) { state.base.decorGap = +gap.dataset.decorGap; return setDecor(decorList().slice()); }
+  if (e.target.closest('[data-decor-act="scatter"]')) { state.base.decorSeed = 1 + Math.floor(Math.random() * 99999); return setDecor(decorList().slice()); }
+  const d = decorList().find((x) => x.slot === state.decorSlot);
   const fil = e.target.closest('[data-decor-fil]');
   if (fil) { state.decorPick = state.decorPick === +fil.dataset.decorFil ? null : +fil.dataset.decorFil; return renderDecor(); }
   const set = e.target.closest('[data-decor-set]');
-  if (set && state.decorPick !== null) {
-    const fils = decorFils().slice();
+  if (set && state.decorPick !== null && d) {
+    const fils = decorFils(d).slice();
     fils[state.decorPick] = set.dataset.decorSet;
-    state.base.decorSlots = fils;
+    state.base.decorSlots = fils; // new pieces start from these
     state.decorPick = null;
-    savePrefs();
-    if (mini) { mini.setColors(state.colors, fils); pushViewerColors(); }
-    renderDecor();
-    writeUrlSoon();
-    return;
+    return updateDecor(d.slot, { fils });
   }
-  const d = decorList().find((x) => x.slot === state.decorSlot);
   const part = e.target.closest('[data-decor-part]');
   if (part && d) return updateDecor(d.slot, { assign: { ...d.assign, [part.dataset.decorPart]: +part.dataset.decorTo } });
   const act = e.target.closest('[data-decor-act]')?.dataset.decorAct;
@@ -1233,43 +1242,44 @@ function onDecorClick(e) {
   if (act === 'fill') {
     const list = decorList().slice();
     const spr = decorById(d?.id || DECOR[0].id);
-    const vars = decorVariants(spr);
-    for (const z of DECOR_SLOTS) if (!list.some((x) => x.slot === z.id)) list.push({ slot: z.id, id: spr.id, mirror: list.length % 2 === 1, assign: vars[list.length % vars.length] });
+    const fils = d ? decorFils(d).slice() : newDecorFils();
+    const vars = decorVariants(spr, fils);
+    for (const z of DECOR_SLOTS) if (!list.some((x) => x.slot === z.id)) list.push({ slot: z.id, id: spr.id, mirror: list.length % 2 === 1, fils: fils.slice(), assign: vars[list.length % vars.length] });
     return setDecor(list);
   }
   if (act === 'clear') return setDecor([]);
-  if (act === 'match') {
-    state.base.decorSlots = state.slotColors.slice(0, 4);
-    while (state.base.decorSlots.length < 4) state.base.decorSlots.push(state.slotColors[0]);
-    savePrefs();
-    if (mini) { mini.setColors(state.colors, state.base.decorSlots); pushViewerColors(); }
-    renderDecor();
-    writeUrlSoon();
-    return;
-  }
   if (!d) return;
+  if (act === 'match') {
+    const fils = state.slotColors.slice(0, 4);
+    while (fils.length < 4) fils.push(state.slotColors[0]);
+    state.base.decorSlots = fils;
+    return updateDecor(d.slot, { fils });
+  }
+  if (act === 'copyall') return setDecor(decorList().map((x) => ({ ...x, fils: decorFils(d).slice() })));
   if (act === 'remove') return setDecor(decorList().filter((x) => x.slot !== d.slot));
   if (act === 'mirror') return updateDecor(d.slot, { mirror: !d.mirror });
   if (act === 'shuffle') {
-    const vars = decorVariants(decorById(d.id));
+    const vars = decorVariants(decorById(d.id), decorFils(d));
     const i = vars.findIndex((v) => Object.keys(v).every((k) => v[k] === d.assign?.[k]));
     return updateDecor(d.slot, { assign: vars[(i + 1) % vars.length] });
   }
 }
 
-// Share links carry the decorations: place.id.assign (base 36 per part)[.m = mirrored], joined by ~
+// Share links carry the decorations: place.id.assign (base 36 per part).flags (m = mirrored).filaments,
+// one piece per ~ (older links had no filaments: they come from the ds list or the defaults)
 function encodeDecor() {
   return decorList().map((d) => {
     const spr = decorById(d.id);
-    return `${d.slot}.${d.id}.${spr.parts.map((p) => (d.assign?.[p.id] ?? 0).toString(36)).join('')}${d.mirror ? '.m' : ''}`;
+    return `${d.slot}.${d.id}.${spr.parts.map((p) => (d.assign?.[p.id] ?? 0).toString(36)).join('')}.${d.mirror ? 'm' : ''}.${decorFils(d).join(',')}`;
   }).join('~');
 }
-function decodeDecor(str) {
+function decodeDecor(str, fallbackFils = null) {
   return String(str || '').split('~').filter(Boolean).flatMap((t) => {
-    const [slot, id, a = '', m] = t.split('.');
+    const [slot, id, a = '', m, f] = t.split('.');
     const spr = decorById(id);
     if (!spr || !DECOR_SLOTS.some((z) => z.id === slot)) return [];
-    return [{ slot, id, mirror: m === 'm', assign: Object.fromEntries(spr.parts.map((p, i) => [p.id, parseInt(a[i] || '0', 36) || 0])) }];
+    const fils = f ? f.split(',').filter(Boolean).slice(0, 4) : (fallbackFils || DEFAULT_DECOR_FILS).slice(0, 4);
+    return [{ slot, id, mirror: m === 'm', fils, assign: Object.fromEntries(spr.parts.map((p, i) => [p.id, parseInt(a[i] || '0', 36) || 0])) }];
   });
 }
 
@@ -1324,29 +1334,52 @@ function comboMinis() {
   });
 }
 
-// The decorations' filaments: their own 4, in the order they were set (their own print job).
-function decorPlanFor(minis) {
+// The decorations' filaments for a job: one piece keeps its own 4 in order; together they share a
+// plan (colours beyond the printer's slots merge into the nearest, like a plate of minis).
+function decorPlanFor(minis, onlySlot = null) {
   const overrides = {};
-  if (minis.length === 1) decorFils().forEach((ref, i) => { const h = resolveColor(ref).hex; if (!overrides[h]) overrides[h] = i + 1; });
-  return planFilaments(minis.flatMap((m) => m.decorHexes()), { maxSlots: state.maxSlots, overrides });
+  const items = minis.length === 1 ? decorList().filter((d) => !onlySlot || d.slot === onlySlot) : [];
+  const same = items.length && items.every((d) => decorFils(d).join() === decorFils(items[0]).join());
+  if (same) decorFils(items[0]).forEach((ref, i) => { const h = resolveColor(ref).hex; if (!overrides[h]) overrides[h] = i + 1; });
+  return planFilaments(minis.flatMap((m) => m.decorHexes(onlySlot)), { maxSlots: state.maxSlots, overrides });
+}
+// Print step: every decoration together (one job), or each one as its own job with its own filaments.
+function renderDecorJobs() {
+  const el = $('#decor-jobs');
+  const plate = state.exportPlate && state.queue.length;
+  const list = plate || state.base.style === 'none' ? [] : decorList();
+  const hexes = new Set(list.flatMap((d) => Object.values(decorColors(d)).map((r) => resolveColor(r).hex)));
+  $('#btn-open-slicer-decor span').textContent = list.length > 1 ? 'Open all decorations together' : 'Open decorations in Anycubic Slicer';
+  $('#open-decor-note').textContent = plate ? 'Every decoration on the plate, one job'
+    : hexes.size > state.maxSlots ? `One job · together they use ${hexes.size} colours, so some merge` : `One job · ${hexes.size} colour${hexes.size === 1 ? '' : 's'}`;
+  if (list.length < 2) { el.innerHTML = ''; return; }
+  el.innerHTML = `<p class="hint">Or print them one at a time, each with its own filaments:</p>` + list.map((d) => {
+    const cols = [...new Set(Object.values(decorColors(d)))].map((r) => resolveColor(r));
+    return `<div class="decor-job"><canvas data-dj="${d.slot}"></canvas>
+      <div class="info"><b>${esc(decorLabel(d.slot))}</b><span class="mini-sw">${cols.map((c) => `<i style="background:${c.hex}" title="${esc(c.name)}"></i>`).join('')}</span></div>
+      <button class="btn small" data-decor-open="${d.slot}" title="Open just this one in Anycubic Slicer">${ico('printer')}<span>Open</span></button>
+      <button class="btn small icon" data-decor-dl="${d.slot}" title="Download just this one as a 3MF" aria-label="Download">${ico('download')}</button></div>`;
+  }).join('');
+  $$('[data-dj]', el).forEach((c) => { const d = list.find((x) => x.slot === c.dataset.dj); drawSprite(c, decorById(d.id), decorColors(d), 'front', { scale: 3, mirror: d.mirror }); });
 }
 const hasDecor = () => (state.exportPlate && state.queue.length ? state.queue.some((q) => q.base?.decor?.length && q.base.style !== 'none') : decorList().length > 0 && state.base.style !== 'none');
 
-async function build3mfBytes(kind = '3mf', only = 'all', minis = exportMinis()) {
-  const plan = only === 'decor' ? decorPlanFor(minis) : currentPlan(minis);
+async function build3mfBytes(kind = '3mf', only = 'all', minis = exportMinis(), decorSlot = null) {
+  const plan = only === 'decor' ? decorPlanFor(minis, decorSlot) : currentPlan(minis);
   const thumb = await viewer.snapshot(512).catch(() => null);
   const tpl = kind === '3mf' ? await loadTemplate() : null;
-  return { bytes: export3mf(minis, plan, { template: tpl, thumbnailPng: thumb, colored: state.maxSlots > 1, only }), minis, plan };
+  return { bytes: export3mf(minis, plan, { template: tpl, thumbnailPng: thumb, colored: state.maxSlots > 1, only, decorSlot }), minis, plan };
 }
+const decorLabel = (slot) => `${decorById(decorList().find((d) => d.slot === slot)?.id)?.name || 'Decoration'} (${(DECOR_SLOTS.find((z) => z.id === slot)?.label || slot).toLowerCase()})`;
 
-async function doExport(kind) {
+async function doExport(kind, decorSlot = null) {
   if (!mini) return;
   try {
-    const minis = exportMinis();
+    const minis = decorSlot ? [mini] : exportMinis();
     const name = exportName(minis);
     if (kind === '3mf-decor') {
-      const { bytes } = await build3mfBytes('3mf', 'decor');
-      download(bytes, `${name}-decorations.3mf`, 'model/3mf');
+      const { bytes } = await build3mfBytes('3mf', 'decor', minis, decorSlot);
+      download(bytes, `${name}-${decorSlot ? `decoration-${decorSlot}` : 'decorations'}.3mf`, 'model/3mf');
     } else if (kind === '3mf-combo') {
       const combo = comboMinis();
       const { bytes } = await build3mfBytes('3mf', 'all', combo);
@@ -1376,25 +1409,25 @@ async function doExport(kind) {
   }
 }
 
-async function openInSlicer(which = 'auto') {
+async function openInSlicer(which = 'auto', decorSlot = null) {
   if (!mini) return;
   const combo = which === 'combo';
   const only = which === 'stand' ? 'stand' : which === 'decor' ? 'decor' : combo ? 'all' : printsSeparately() ? 'figure' : 'all';
   if (!state.server) {
     // Static hosting: no local server to launch the slicer, so hand over the 3MF instead.
-    await doExport(combo ? '3mf-combo' : only === 'all' ? '3mf' : `3mf-${only}`);
+    await doExport(combo ? '3mf-combo' : only === 'all' ? '3mf' : `3mf-${only}`, decorSlot);
     toast('Downloaded - open the .3mf in Anycubic Slicer Next', false, 5000);
     return;
   }
-  const btn = $(combo ? '#btn-open-slicer-combo' : only === 'decor' ? '#btn-open-slicer-decor' : only === 'stand' ? '#btn-open-slicer-stand' : '#btn-open-slicer');
+  const btn = decorSlot ? $(`[data-decor-open="${decorSlot}"]`) : $(combo ? '#btn-open-slicer-combo' : only === 'decor' ? '#btn-open-slicer-decor' : only === 'stand' ? '#btn-open-slicer-stand' : '#btn-open-slicer');
   btn.disabled = true;
   try {
-    const { bytes, minis } = await build3mfBytes('3mf', only, combo ? comboMinis() : exportMinis());
-    const name = `${exportName(minis)}${combo ? '-combo' : only === 'decor' ? '-decorations' : only === 'all' ? '' : `-${only}`}`;
+    const { bytes, minis } = await build3mfBytes('3mf', only, combo ? comboMinis() : decorSlot ? [mini] : exportMinis(), decorSlot);
+    const name = `${exportName(minis)}${combo ? '-combo' : only === 'decor' ? (decorSlot ? `-decoration-${decorSlot}` : '-decorations') : only === 'all' ? '' : `-${only}`}`;
     const res = await fetch(`api/open-in-slicer?name=${encodeURIComponent(name)}`, { method: 'POST', body: bytes, headers: { 'Content-Type': 'application/octet-stream' } });
     const j = await res.json();
     if (j.ok) toast(combo ? `Opening ${minis.length > 1 ? `${minis.length} figures and their stands` : 'figure + stand'} on one plate in Anycubic Slicer Next…${minis.some((m) => m.base?.pauseZ) ? ' it pauses for the magnet.' : ''}`
-      : only === 'decor' ? 'Opening the decorations in Anycubic Slicer Next… (their own job and filaments)'
+      : only === 'decor' ? (decorSlot ? `Opening the ${decorLabel(decorSlot).toLowerCase()} in Anycubic Slicer Next… (its own job)` : 'Opening every decoration together in Anycubic Slicer Next…')
       : only === 'stand' ? 'Opening the stand in Anycubic Slicer Next… (its own print job)'
       : only === 'figure' ? 'Opening the figure in Anycubic Slicer Next… print the stand as a second job.'
       : 'Opening in Anycubic Slicer Next… (Kobra 3 Combo, colors on ACE slots)', false, 5000);
@@ -1723,6 +1756,12 @@ function bind() {
   $('#btn-open-slicer-stand').addEventListener('click', () => openInSlicer('stand'));
   $('#btn-open-slicer-combo').addEventListener('click', () => openInSlicer('combo'));
   $('#btn-open-slicer-decor').addEventListener('click', () => openInSlicer('decor'));
+  $('#decor-jobs').addEventListener('click', (e) => {
+    const o = e.target.closest('[data-decor-open]');
+    if (o) return openInSlicer('decor', o.dataset.decorOpen);
+    const dl = e.target.closest('[data-decor-dl]');
+    if (dl) doExport('3mf-decor', dl.dataset.decorDl);
+  });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-open-decor]')) openDecor(); });
   $('#btn-decor-done').addEventListener('click', () => closeDecor());
   $('#decor-body').addEventListener('click', onDecorClick);
@@ -1886,8 +1925,10 @@ async function boot() {
     plan = { slots, assign };
   }
   if (['mini', 'colors', 'print'].includes(q.step)) state.step = q.step;
-  if (q.model) state.base.decor = decodeDecor(q.d); // a shared link brings its own decorations (or none)
-  if (q.ds) state.base.decorSlots = q.ds.split(',').filter(Boolean).slice(0, 4);
+  // a shared link brings its own decorations (or none)
+  if (q.model) state.base.decor = decodeDecor(q.d, q.ds ? q.ds.split(',') : null);
+  if (q.dg) state.base.decorGap = +q.dg || DEFAULT_DECOR_GAP;
+  if (q.model) state.base.decorSeed = +q.dp || 1;
   if (q.separate === '1') state.separate = true;
   selectSprite(s.id, { plan });
   if (q.size && sizeById(q.size).id === q.size) { state.build.size = q.size; }
