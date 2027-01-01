@@ -858,9 +858,16 @@ function renderPrintPanel() {
   $('[data-export="3mf"]').classList.toggle('hidden', twoJobs);
   $('[data-export="3mf-figure"]').classList.toggle('hidden', !twoJobs);
   $('[data-export="3mf-stand"]').classList.toggle('hidden', !twoJobs);
-  const standNote = state.base.magnet && state.base.magnetMode !== 'open' ? 'Its own print job · magnet pause included' : 'Its own print job';
+  const sealed = state.base.magnet && state.base.magnetMode !== 'open';
+  const standNote = sealed ? 'Its own print job · magnet pause included' : 'Its own print job';
   $('#open-stand-note').textContent = standNote;
   $('#dl-stand-note').textContent = `Kobra 3 project, ${standNote.toLowerCase()}`;
+  // combo: figure and stand side by side on one plate, one job (the magnet pause covers the whole plate)
+  const combo = twoJobs && hasStand();
+  $('#btn-open-slicer-combo').classList.toggle('hidden', !combo);
+  $('[data-export="3mf-combo"]').classList.toggle('hidden', !combo);
+  $('#open-combo-note').textContent = sealed ? 'One plate · pauses for the magnet' : 'One plate, one print job';
+  $('#dl-combo-note').textContent = sealed ? 'Kobra 3 project, one plate, magnet pause' : 'Kobra 3 project, one plate';
   $('#lay-flat-row').classList.toggle('hidden', !state.separate);
   $('#flat-tip').classList.toggle('hidden', state.separate && state.layFlat);
   $('#lay-flat').checked = state.layFlat;
@@ -1058,6 +1065,11 @@ function printsSeparately() {
   return state.exportPlate && state.queue.length ? state.queue.some((q) => q.separate) : state.separate;
 }
 
+// does anything being exported have a stand? (the combo plate needs one)
+function hasStand() {
+  return state.exportPlate && state.queue.length ? state.queue.some((q) => q.separate && q.base?.style !== 'none') : state.base.style !== 'none';
+}
+
 async function build3mfBytes(kind = '3mf', only = 'all') {
   const minis = exportMinis();
   const plan = currentPlan(minis);
@@ -1071,7 +1083,10 @@ async function doExport(kind) {
   try {
     const minis = exportMinis();
     const name = exportName(minis);
-    if (kind === '3mf-figure' || kind === '3mf-stand') {
+    if (kind === '3mf-combo') {
+      const { bytes } = await build3mfBytes('3mf', 'all');
+      download(bytes, `${name}-combo.3mf`, 'model/3mf');
+    } else if (kind === '3mf-figure' || kind === '3mf-stand') {
       const only = kind === '3mf-figure' ? 'figure' : 'stand';
       const { bytes } = await build3mfBytes('3mf', only);
       download(bytes, `${name}-${only}.3mf`, 'model/3mf');
@@ -1098,21 +1113,23 @@ async function doExport(kind) {
 
 async function openInSlicer(which = 'auto') {
   if (!mini) return;
-  const only = which === 'stand' ? 'stand' : printsSeparately() ? 'figure' : 'all';
+  const combo = which === 'combo';
+  const only = which === 'stand' ? 'stand' : combo ? 'all' : printsSeparately() ? 'figure' : 'all';
   if (!state.server) {
     // Static hosting: no local server to launch the slicer, so hand over the 3MF instead.
-    await doExport(only === 'all' ? '3mf' : `3mf-${only}`);
+    await doExport(combo ? '3mf-combo' : only === 'all' ? '3mf' : `3mf-${only}`);
     toast('Downloaded - open the .3mf in Anycubic Slicer Next', false, 5000);
     return;
   }
-  const btn = $(only === 'stand' ? '#btn-open-slicer-stand' : '#btn-open-slicer');
+  const btn = $(combo ? '#btn-open-slicer-combo' : only === 'stand' ? '#btn-open-slicer-stand' : '#btn-open-slicer');
   btn.disabled = true;
   try {
     const { bytes, minis } = await build3mfBytes('3mf', only);
-    const name = `${exportName(minis)}${only === 'all' ? '' : `-${only}`}`;
+    const name = `${exportName(minis)}${combo ? '-combo' : only === 'all' ? '' : `-${only}`}`;
     const res = await fetch(`api/open-in-slicer?name=${encodeURIComponent(name)}`, { method: 'POST', body: bytes, headers: { 'Content-Type': 'application/octet-stream' } });
     const j = await res.json();
-    if (j.ok) toast(only === 'stand' ? 'Opening the stand in Anycubic Slicer Next… (its own print job)'
+    if (j.ok) toast(combo ? `Opening figure + stand on one plate in Anycubic Slicer Next…${minis.some((m) => m.base?.pauseZ) ? ' it pauses for the magnet.' : ''}`
+      : only === 'stand' ? 'Opening the stand in Anycubic Slicer Next… (its own print job)'
       : only === 'figure' ? 'Opening the figure in Anycubic Slicer Next… print the stand as a second job.'
       : 'Opening in Anycubic Slicer Next… (Kobra 3 Combo, colors on ACE slots)', false, 5000);
     else toast(`${j.error || 'Could not launch the slicer.'} Saved to ${j.saved || 'exports'}`, true, 7000);
@@ -1437,6 +1454,7 @@ function bind() {
   $$('[data-export]').forEach((b) => b.addEventListener('click', () => doExport(b.dataset.export)));
   $('#btn-open-slicer').addEventListener('click', () => openInSlicer());
   $('#btn-open-slicer-stand').addEventListener('click', () => openInSlicer('stand'));
+  $('#btn-open-slicer-combo').addEventListener('click', () => openInSlicer('combo'));
   $('#btn-open-folder').addEventListener('click', () => fetch('api/open-folder', { method: 'POST' }).then(() => toast('Opened the exports folder')).catch(() => toast('Server not reachable', true)));
 
   $('#btn-share').addEventListener('click', async () => {

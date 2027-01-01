@@ -29,11 +29,13 @@ You only need [Node.js](https://nodejs.org). There's nothing to install: three.j
    - **Themes**: ready-made 4-color palettes for each mini. **My designs**: save your own and re-apply them any time. **Reset to default** always brings back the original colors.
 3. **Print**: choose the size, the stand, and how you want to print it, then either:
    - **Open in Anycubic Slicer**: saves the 3MF to `exports\` and opens it in Anycubic Slicer Next as a Kobra 3 / ACE Pro project. Filament colors and part-to-slot assignments are already set, so you can slice right away.
+   - **Open figure + stand together** (two pieces only): puts the figure and its stand side by side on one plate as a single print job. With a sealed magnet the pause is already in the 3MF: it stops at the pocket's roof, you drop the magnet in, and it carries on with both.
    - **Downloads**:
      - 3MF colored (Kobra 3 project)
      - 3MF geometry-only (any Orca/Bambu/Prusa-style slicer)
      - Per-color STL set (ZIP)
      - Single STL with no colors
+     - 3MF figure + stand on one plate (two pieces)
      - Figure-only STL
      - Stand-only STL
 
