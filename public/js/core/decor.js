@@ -1,3 +1,5 @@
+import { PIXELLAB_DECOR } from './decor-pixellab.js';
+
 // Base decorations: little sprites (mushrooms, ...) that stand on the stand around the figure.
 // They are built exactly like figures (front + back art, pixel relief) at the figure's pixel size,
 // and they print on the figure's filaments: each decoration part points at one of the loaded slots.
@@ -124,7 +126,8 @@ const PICKLE_JAR = {
   ],
 };
 
-export const DECOR = [MUSHROOM, PICKLE_JAR];
+// the rest come from tools/art/decor_build.py (PixelLab images mapped to 4 filaments each)
+export const DECOR = [MUSHROOM, PICKLE_JAR, ...PIXELLAB_DECOR];
 export const decorById = (id) => DECOR.find((d) => d.id === id) || null;
 
 // Which loaded filament each decoration part prints with, by default: the nearest colour.

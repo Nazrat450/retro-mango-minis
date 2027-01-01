@@ -57,13 +57,13 @@ You only need [Node.js](https://nodejs.org). There's nothing to install: three.j
 **Share** copies a link that rebuilds the exact mini, colors included.
 
 ### Decorate the base
-**Print → Decorate the base** (or click a decoration on the 3D mini) opens a live editor for little pieces on the stand, starting with a chunky spotted mushroom (made with PixelLab):
+**Print → Decorate the base** (or click a decoration on the 3D mini) opens a live editor for little pieces on the stand, with 22 pieces made with PixelLab (mushroom, pickle jar, rock, grass tuft, flowers, tree stump, treasure chest, candle, lantern, potion, gold coins, barrel, crate, crystals, spell book, campfire, sword in the ground, signpost, pumpkin, bones, cauldron, bush):
 - **Five places**: back left, back centre, back right, front left, front right. Pick a place, then a piece; **Fill every place** puts a mushroom on each one.
 - Pieces are **scattered** round the figure (each at its own angle, distance and slight turn) and never touch the figure or each other. **Shuffle placement** tries another scatter; **Close / Normal / Wide** sets how far they stand from the figure.
 - Each piece has front and back art and pixel relief like a figure, at 0.75x the figure's pixel size with a 3-pixel body, so it stays small (the mushroom is 8.4 mm on a medium mini) while its colours still stand proud.
-- **Every piece has its own 4 filaments** (T1-T4 in the editor; **Same as the mini** and **Use these filaments on every decoration** help). **Shuffle colours**, **Mirror** and the per-part chips change how it looks.
+- **Every piece has its own 4 filaments** and starts in its own default colours, which it keeps until you change them (T1-T4 in the editor; **Default colours** puts them back, **Same as the mini** loads the mini's 4, **Use these filaments on every decoration** copies them). **Shuffle colours**, **Mirror** and the per-part chips change how it looks.
 - They print lying flat with a peg and clip into matching (turned) slots in the stand, in one-piece and two-piece mode. The stand grows when the pieces need more room.
-- In the Print step: **Open all decorations together** (one job; colours beyond your slots merge) or **one at a time**, each piece as its own job with its own filaments (Open / download per piece). **3MF, decorations** downloads them all together.
+- In the Print step: **Open everything together** puts the figure, its stand and the decorations on one plate (colours beyond your slots merge into the nearest; use *Same as the mini* to keep it to 4), **Open all decorations together** (one job; colours beyond your slots merge) or **one at a time**, each piece as its own job with its own filaments (Open / download per piece). **3MF, decorations** downloads them all together.
 
 ### Plate
 Use **Add this mini to plate** to queue several minis (each keeps its own colors and settings), then tick **Export whole plate** to export them together on one 3MF plate.

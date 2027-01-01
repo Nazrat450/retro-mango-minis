@@ -315,7 +315,8 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 /**
  * only: 'all' (one plate), 'figure' (figures, plus one-piece minis) or 'stand' (stands of
  * separately printed minis) - so figure and stand can be sliced and printed as two jobs -
- * or 'decor': the base decorations, a job of their own on their own filaments (pass their plan).
+ * or 'decor': the base decorations, a job of their own on their own filaments (pass their plan),
+ * or 'everything': figure, stand and decorations on one plate (pass a plan that covers all of them).
  */
 export function export3mf(minis, plan, { template, thumbnailPng, colored = true, only = 'all', decorSlot = null } = {}) {
   const objects = [];
@@ -323,16 +324,14 @@ export function export3mf(minis, plan, { template, thumbnailPng, colored = true,
   for (const mini of minis) {
     const name = mini.sprite.name;
     const { figure, base, decor } = slotMeshes(mini, plan);
-    if (only === 'decor') {
-      // all of them together, or just the one at decorSlot
-      decor.forEach((d, i) => (decorSlot && d.slot !== decorSlot) || objects.push({
-        name: `${name} decoration ${i + 1} - ${d.name}`,
-        parts: colored
-          ? d.parts.map((p) => ({ name: `${d.name} - ${plan.filaments[p.slot - 1].name} (${p.names.join(', ')})`, mesh: p.mesh, slot: p.slot }))
-          : [{ name: d.name, mesh: mergeMeshes(d.parts.map((p) => p.mesh)), slot: 1 }],
-      }));
-      continue;
-    }
+    // all of the decorations, or just the one at decorSlot
+    const addDecor = () => decor.forEach((d, i) => (decorSlot && d.slot !== decorSlot) || objects.push({
+      name: `${name} decoration ${i + 1} - ${d.name}`,
+      parts: colored
+        ? d.parts.map((p) => ({ name: `${d.name} - ${plan.filaments[p.slot - 1].name} (${p.names.join(', ')})`, mesh: p.mesh, slot: p.slot }))
+        : [{ name: d.name, mesh: mergeMeshes(d.parts.map((p) => p.mesh)), slot: 1 }],
+    }));
+    if (only === 'decor') { addDecor(); continue; }
     const figParts = colored
       ? figure.map((f) => ({ name: `${name} - ${plan.filaments[f.slot - 1].name} (${f.names.join(', ')})`, mesh: f.mesh, slot: f.slot }))
       : [{ name, mesh: mini.layFlat ? layFlatOnBack(meshVoxels(mini.vox, (p) => mini.vox.used.has(p))) : meshVoxels(mini.vox, (p) => mini.vox.used.has(p)), slot: 1 }];
@@ -349,12 +348,13 @@ export function export3mf(minis, plan, { template, thumbnailPng, colored = true,
         ],
       });
     }
+    if (only === 'everything') addDecor();
   }
   const filaments = colored ? plan.filaments : [plan.filaments[0] || { hex: '#d9d0bc', name: 'Filament' }];
   // Sealed magnet pockets: pause before the first layer that roofs them over.
   if (!objects.length) throw new Error(only === 'stand' ? 'No separate stand to export' : only === 'decor' ? 'No decorations on the stand' : 'Nothing to export');
-  const pauses = only === 'figure' || only === 'decor' ? [] : [...new Set(minis.filter((m) => only === 'all' || m.separate).map((m) => m.base?.pauseZ).filter(Boolean))].sort((a, b) => a - b);
-  return build3mf(objects, filaments, { template, thumbnailPng, pauses, title: `${minis.map((m) => m.sprite.name).join(', ')}${only === 'all' ? '' : ` (${only === 'decor' ? 'decorations' : only})`}` });
+  const pauses = only === 'figure' || only === 'decor' ? [] : [...new Set(minis.filter((m) => only === 'all' || only === 'everything' || m.separate).map((m) => m.base?.pauseZ).filter(Boolean))].sort((a, b) => a - b);
+  return build3mf(objects, filaments, { template, thumbnailPng, pauses, title: `${minis.map((m) => m.sprite.name).join(', ')}${only === 'all' ? '' : ` (${only === 'decor' ? 'decorations' : only === 'everything' ? 'figure, stand and decorations' : only})`}` });
 }
 
 /** One plain STL: the whole mini (or figure/base only). */
