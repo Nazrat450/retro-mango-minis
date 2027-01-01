@@ -130,6 +130,9 @@ export class Viewer {
     this.scene.add(this.model);
     this.figure = new THREE.Group();
     this.model.add(this.figure);
+    this.decorGroup = new THREE.Group(); // base decorations: separate pieces, they lift with the figure
+    this.model.add(this.decorGroup);
+    this.decorMeshes = new Map();
     this.partMeshes = new Map();
     this.baseMesh = null;
     this.explode = 0;
@@ -223,6 +226,8 @@ export class Viewer {
   clear() {
     for (const m of this.partMeshes.values()) { m.geometry.dispose(); m.material.dispose(); this.figure.remove(m); }
     this.partMeshes.clear();
+    for (const m of this.decorMeshes.values()) { m.geometry.dispose(); m.material.dispose(); this.decorGroup.remove(m); }
+    this.decorMeshes.clear();
     if (this.baseMesh) { this.baseMesh.geometry.dispose(); this.baseMesh.material.dispose(); this.model.remove(this.baseMesh); this.baseMesh = null; }
   }
 
@@ -238,6 +243,14 @@ export class Viewer {
       this.figure.add(m);
       this.partMeshes.set(p.partId, m);
     }
+    for (const d of mini.decorParts?.() || []) {
+      const m = new THREE.Mesh(this._geometry(d.mesh), this._material(d.hex));
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.userData.partId = d.key;
+      this.decorGroup.add(m);
+      this.decorMeshes.set(d.key, m);
+    }
     if (mini.base) {
       this.baseMesh = new THREE.Mesh(this._geometry(mini.base), this._material(mini.baseColor.hex));
       this.baseMesh.castShadow = true;
@@ -249,7 +262,7 @@ export class Viewer {
     this.invalidate(true);
     this.setExplode(this.explode, false);
     // Size cues relative to the base.
-    const r = mini.hasBase ? mini.size.baseMm / 2 : mini.vox.dims.widthMm / 2;
+    const r = mini.hasBase ? (mini.baseMm || mini.size.baseMm) / 2 : mini.vox.dims.widthMm / 2;
     this.d20.position.set(r + 18, 9.6, 6);
     this.d20.rotation.set(0.4, 0.6, 0.2);
     this.glow.scale.setScalar(Math.max(0.35, r / 40));
@@ -266,23 +279,25 @@ export class Viewer {
         this.animate(380, (k) => { const e = 1 - Math.pow(1 - k, 3); b.scale.set(0.85 + 0.15 * e, 0.85 + 0.15 * e, Math.max(0.001, e)); }, 'basepop');
       }
     }
-    if (this.selected && !this.partMeshes.has(this.selected) && this.selected !== BASE_ID) this.selected = null;
+    if (this.selected && !this._meshFor(this.selected)) this.selected = null;
     this.setSelected(this.selected);
   }
 
   setExplode(mm, animate = true) {
     const from = this.figure.position.z;
     this.explode = mm;
-    if (!animate || Math.abs(from - mm) < 0.01) { this.figure.position.z = mm; return; }
+    if (!animate || Math.abs(from - mm) < 0.01) { this.figure.position.z = mm; this.decorGroup.position.z = mm; return; }
     this.animate(450, (k) => {
       const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       this.figure.position.z = from + (mm - from) * e;
+      this.decorGroup.position.z = this.figure.position.z;
     }, 'explode');
   }
 
-  setColors(partHex, baseHex) {
+  setColors(partHex, baseHex, decorHex = {}) {
     const jobs = [];
     for (const [id, m] of this.partMeshes) if (partHex[id]) jobs.push([m.material.color, new THREE.Color(partHex[id])]);
+    for (const [id, m] of this.decorMeshes) if (decorHex[id]) jobs.push([m.material.color, new THREE.Color(decorHex[id])]);
     if (this.baseMesh && baseHex) jobs.push([this.baseMesh.material.color, new THREE.Color(baseHex)]);
     const from = jobs.map(([c]) => c.clone());
     this.animate(260, (k) => {
@@ -357,7 +372,7 @@ export class Viewer {
     this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const targets = [...this.partMeshes.values()];
+    const targets = [...this.partMeshes.values(), ...this.decorMeshes.values()];
     if (this.baseMesh) targets.push(this.baseMesh);
     const hit = this.raycaster.intersectObjects(targets, false)[0];
     return hit ? hit.object.userData.partId : null;
@@ -398,7 +413,7 @@ export class Viewer {
   _meshFor(id) {
     if (!id) return null;
     if (id === 'base' || id === BASE_ID) return this.baseMesh;
-    return this.partMeshes.get(id);
+    return this.partMeshes.get(id) || this.decorMeshes.get(id);
   }
 
   setSelected(id) {
@@ -407,6 +422,12 @@ export class Viewer {
     this.selected = id === 'base' ? BASE_ID : id;
     const m = this._meshFor(this.selected);
     if (m) m.material.emissiveIntensity = 0.1;
+    this.invalidate();
+  }
+
+  /** Glow every mesh of one base decoration (the one being edited), or none. */
+  highlightDecor(slot) {
+    for (const [id, m] of this.decorMeshes) if (id !== this.selected) m.material.emissiveIntensity = slot && id.startsWith(`decor:${slot}:`) ? 0.12 : 0;
     this.invalidate();
   }
 

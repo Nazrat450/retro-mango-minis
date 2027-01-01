@@ -166,7 +166,8 @@ const snapUp = (z, step) => Math.ceil(z / step - 1e-6) * step;
  * @param diameterMm base diameter
  * @param heightMm   total base height
  * @param o          DEFAULT_BASE options
- * @param slot       null or { x0, x1, y0, y1, depth } (figure peg footprint, before clearance)
+ * @param slot       null, or { x0, x1, y0, y1, depth } (a peg footprint, before clearance), or a list of
+ *                   them: the figure's slot plus one per base decoration
  * Returns the mesh plus heightMm and, for a sealed magnet, pauseZ: the print_z of the
  * first layer that covers the pocket (pause before it, drop the magnet in, resume).
  */
@@ -174,7 +175,8 @@ export function buildBase(diameterMm, heightMm, o = DEFAULT_BASE, slot = null) {
   const step = 0.8;
   const L = o.layerMm || 0.2;
   let h = heightMm;
-  const slotDepth = slot ? snapUp(slot.depth + 0.2, L) : 0;
+  const slots = (Array.isArray(slot) ? slot : [slot]).filter(Boolean);
+  const slotDepth = slots.length ? snapUp(Math.max(...slots.map((s) => s.depth)) + 0.2, L) : 0;
   const sealed = o.magnet && o.magnetMode !== 'open';
   const magDepth = o.magnet ? snapUp(o.magnetDepth, L) : 0;
   const floor = sealed ? snapUp(o.magnetFloor ?? 0.4, L) : 0;
@@ -199,10 +201,14 @@ export function buildBase(diameterMm, heightMm, o = DEFAULT_BASE, slot = null) {
   }
   const holes = [];
   if (o.magnet) holes.push({ poly: circlePoly(o.magnetDiameter, 48), z0: floor, z1: pocketTop });
-  if (slot) {
-    const c = o.clearance;
-    holes.push({ poly: rectPoly(slot.x0 - c, slot.y0 - c, slot.x1 + c, slot.y1 + c), z0: h - slotDepth, z1: h });
-  }
+  const c = o.clearance;
+  // Slots in a row share edge lines, and the cap triangulation fills the strip between collinear hole
+  // edges with zero-area triangles (an open mesh). A few microns per slot breaks the tie; the fit is
+  // set by the 0.1 mm clearance, so this is invisible.
+  slots.forEach((s, k) => {
+    const e = k * 0.003;
+    holes.push({ poly: rectPoly(s.x0 - c + e, s.y0 - c + e, s.x1 + c + e, s.y1 + c + e), z0: h - slotDepth, z1: h });
+  });
   const mesh = prismStack(tiers, holes);
   mesh.heightMm = h;
   mesh.pauseZ = sealed ? +(pocketTop + L).toFixed(3) : null;

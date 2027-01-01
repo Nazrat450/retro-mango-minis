@@ -60,7 +60,8 @@ export function buildVoxels(sprite, opts = {}) {
     EB = Math.max(EB, extB[i]);
   }
 
-  const pixelMm = pixelMmFor(o.size, sprite.size || 'medium', o.scalePct);
+  // decorations pass the figure's pixel size so both share one pixel grid
+  const pixelMm = o.pixelMm || pixelMmFor(o.size, sprite.size || 'medium', o.scalePct);
   const depthMm = pixelMm * o.depthRatio;
   const tabRows = o.tab ? Math.max(2, Math.round(o.tabMm / pixelMm)) : 0;
 

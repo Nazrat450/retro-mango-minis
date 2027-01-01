@@ -872,3 +872,35 @@ kbd + kbd { margin-left: 3px; }
   .btn:hover, .tool:hover i, .mini-item:hover, .lib-card:hover, .photo-item:hover, .swatch:hover { transform: none; }
   .mini-item:hover canvas.drawn, .lib-card:hover canvas.drawn { transform: none; }
 }
+
+/* ---------- base decorations ---------- */
+.decor-open { margin: 2px 0 10px; }
+.decor-map { position: relative; margin: 16px auto 8px; width: 100%; max-width: 300px; aspect-ratio: 1; border-radius: 50%; padding: 18px 14px;
+  background: radial-gradient(circle at 50% 45%, #1d2d38, #121c24 70%); border: 1px solid var(--line2); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.25);
+  display: grid; grid-template-rows: auto 1fr auto; align-items: center; justify-items: center; gap: 4px; }
+.decor-row { display: flex; gap: 8px; justify-content: center; }
+.decor-row.front { gap: 56px; }
+.decor-fig canvas { display: block; image-rendering: pixelated; max-height: 96px; width: auto; opacity: 0.9; }
+.decor-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 64px; height: 64px; padding: 4px;
+  border-radius: 12px; border: 1.5px dashed var(--line2); background: rgba(12, 19, 24, 0.6); color: var(--muted); }
+.decor-slot small { font-size: 9.5px; line-height: 1.1; color: var(--faint); white-space: nowrap; }
+.decor-slot .ico { width: 18px; height: 18px; }
+.decor-slot canvas { image-rendering: pixelated; width: 34px; height: 34px; object-fit: contain; }
+.decor-slot.filled { border-style: solid; background: var(--panel2); }
+.decor-slot:hover { border-color: var(--mango); color: var(--text); }
+.decor-slot.on { border: 2px solid var(--mango); background: var(--mango-soft); color: var(--text); }
+.decor-slot.on small { color: var(--mango); }
+.decor-size { text-align: center; font-size: 12.5px; color: var(--muted); margin: 6px 0 4px; }
+.decor-size b { color: var(--text); }
+.decor-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.decor-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: var(--radius); background: var(--panel2); border: 1px solid transparent; }
+.decor-pick:hover { border-color: var(--mango); }
+.decor-pick canvas { image-rendering: pixelated; width: 56px; height: 56px; object-fit: contain; }
+.decor-pick b { font-size: 12px; }
+.decor-part { cursor: default; }
+.decor-part .chip-sw { width: 20px; height: 20px; border-radius: 6px; }
+.btn.on { border-color: var(--mango); background: var(--mango-soft); }
+@media (max-width: 760px) {
+  .decor-slot { width: 60px; height: 60px; }
+  .decor-part .chip-sw { width: 26px; height: 26px; }
+}
