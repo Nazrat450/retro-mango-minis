@@ -109,6 +109,7 @@
           <button data-v="smooth" title="A plain round base">Smooth</button>
           <button data-v="none" title="Figure only, no base">No base</button>
         </div>
+        <button class="btn block icon-text decor-open" data-open-decor title="Put little pieces like mushrooms on the stand round your mini"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"></use></svg><span id="decor-open-label">Decorate the base</span></button>
         <div class="seg" id="print-mode">
           <button data-v="one" title="Figure and stand print together">One piece</button>
           <button data-v="separate" title="The figure plugs into the stand: faster colour changes and stronger">Two pieces</button>
@@ -173,6 +174,10 @@
             <span>Open stand in Anycubic Slicer</span>
             <small id="open-stand-note">Its own print job</small>
           </button>
+          <button class="btn mango big hidden" id="btn-open-slicer-decor" title="The base decorations as their own print job, on their own filaments">
+            <span>Open decorations in Anycubic Slicer</span>
+            <small id="open-decor-note">Their own print job</small>
+          </button>
           <button class="btn mango big hidden" id="btn-open-slicer-combo" title="Figure and stand side by side on one plate, printed as one job">
             <span>Open figure + stand together</span>
             <small id="open-combo-note">One plate, one print job</small>
@@ -183,6 +188,7 @@
           <button class="btn dl" data-export="3mf" title="Best for Anycubic Slicer: a project with colours on the filament slots"><b>3MF, coloured</b><small>Kobra 3 project, colours on slots</small></button>
           <button class="btn dl hidden" data-export="3mf-figure"><b>3MF, figure</b><small>Kobra 3 project, figure job</small></button>
           <button class="btn dl hidden" data-export="3mf-stand"><b>3MF, stand</b><small id="dl-stand-note">Kobra 3 project, stand job</small></button>
+          <button class="btn dl hidden" data-export="3mf-decor" title="The base decorations on their own plate and filaments"><b>3MF, decorations</b><small>Own job, own filaments</small></button>
           <button class="btn dl hidden" data-export="3mf-combo" title="Figure and stand side by side on one plate"><b>3MF, figure + stand</b><small id="dl-combo-note">Kobra 3 project, one plate</small></button>
           <button class="btn dl" data-export="3mf-plain" title="For other slicers: each colour as its own part"><b>3MF, geometry</b><small>Colours as parts, no printer profile</small></button>
           <button class="btn dl" data-export="stl-zip" title="A ZIP with one STL per filament colour"><b>STL per colour</b><small>ZIP, one STL per filament</small></button>
@@ -191,6 +197,17 @@
           <button class="btn dl" data-export="stl-base"><b>STL, stand</b><small>With slot and magnet pocket</small></button>
         </div>
         <button class="btn link" id="btn-open-folder"><svg class="ico" aria-hidden="true"><use href="#i-folder-open"></use></svg>Open exports folder</button>
+      </section>
+      <!-- base decorations: opened from Print > Stand, or by clicking a decoration on the mini -->
+      <section class="panel" data-panel="base">
+        <div class="panel-head">
+          <div class="head-row">
+            <h2>Decorate the base</h2>
+            <button class="btn small mango icon-text" id="btn-decor-done" title="Back to printing"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg><span>Done</span></button>
+          </div>
+          <p class="muted">Up to 5 little pieces round your mini. The stand grows when they need the room.</p>
+        </div>
+        <div id="decor-body"></div>
       </section>
     </aside>
 

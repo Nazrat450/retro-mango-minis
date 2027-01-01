@@ -56,6 +56,13 @@ You only need [Node.js](https://nodejs.org). There's nothing to install: three.j
 
 **Share** copies a link that rebuilds the exact mini, colors included.
 
+### Decorate the base
+**Print → Decorate the base** (or click a decoration on the 3D mini) opens a live editor for little pieces on the stand, starting with a toadstool mushroom:
+- **Five places**: back left, back centre, back right, front left, front right. Pick a place, then pick a piece; **Fill every place** puts a mushroom on each one in different colours.
+- Each piece has front and back art and pixel relief like a figure, at the figure's pixel size. **Shuffle colours**, **Mirror** and per-part filament chips change how it looks.
+- **Decoration filaments**: decorations have their own 4 filaments (**Same as the mini** copies the mini's), because they print as **their own job**: *Open decorations in Anycubic Slicer* / *3MF, decorations*.
+- They always print lying flat with a peg and clip into matching slots in the stand, in one-piece and two-piece mode. The stand grows when the pieces need more room (the size card shows the new diameter).
+
 ### Plate
 Use **Add this mini to plate** to queue several minis (each keeps its own colors and settings), then tick **Export whole plate** to export them together on one 3MF plate.
 
@@ -117,7 +124,7 @@ If Anycubic Slicer Next isn't found automatically, create `config.json` next to 
 To change the 3MF printer profile, edit `public\templates\kobra3-project-settings.json`. It holds the settings from a Kobra 3 project (0.2 mm layers, prime tower, supports off).
 
 ## Checks
-`node tools\check-meshes.mjs` builds every sprite in every stand/print mode and verifies the meshes are watertight and manifold. It also writes sample 3MF, STL and ZIP files to `logs\check\`.
+`node tools\check-decor.mjs` checks decorated stands (0, 2 and 5 mushrooms, one and two pieces) are watertight and export. `node tools\check-meshes.mjs` builds every sprite in every stand/print mode and verifies the meshes are watertight and manifold. It also writes sample 3MF, STL and ZIP files to `logs\check\`.
 
 ## Sprite pipeline (for contributors)
 
