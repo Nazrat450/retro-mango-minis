@@ -790,7 +790,7 @@ function currentPlan(minis = mini ? [mini] : []) {
   const weights = {};
   for (const m of minis) for (const [hex, n] of Object.entries(m.colorAreas())) weights[hex] = (weights[hex] || 0) + n;
   const overrides = {};
-  if (minis.length === 1 && minis[0] === mini) state.slotColors.forEach((ref, i) => { overrides[resolveColor(ref).hex] = i + 1; });
+  if (minis.length === 1 && (minis[0] === mini || minis[0].onScreen)) state.slotColors.forEach((ref, i) => { overrides[resolveColor(ref).hex] = i + 1; });
   return planFilaments(hexes, { maxSlots: state.maxSlots, overrides, weights });
 }
 
@@ -862,12 +862,15 @@ function renderPrintPanel() {
   const standNote = sealed ? 'Its own print job · magnet pause included' : 'Its own print job';
   $('#open-stand-note').textContent = standNote;
   $('#dl-stand-note').textContent = `Kobra 3 project, ${standNote.toLowerCase()}`;
-  // combo: figure and stand side by side on one plate, one job (the magnet pause covers the whole plate)
-  const combo = twoJobs && hasStand();
+  // combo: every figure beside its own stand on one plate, one job (the magnet pause covers the whole plate)
+  const src = comboSources();
+  const combo = src.some((m) => m.base?.style !== 'none') && (state.separate || state.queue.length > 0);
+  const comboSealed = src.some((m) => m.base?.style !== 'none' && m.base?.magnet && m.base?.magnetMode !== 'open');
   $('#btn-open-slicer-combo').classList.toggle('hidden', !combo);
   $('[data-export="3mf-combo"]').classList.toggle('hidden', !combo);
-  $('#open-combo-note').textContent = sealed ? 'One plate · pauses for the magnet' : 'One plate, one print job';
-  $('#dl-combo-note').textContent = sealed ? 'Kobra 3 project, one plate, magnet pause' : 'Kobra 3 project, one plate';
+  $('#btn-open-slicer-combo span').textContent = state.queue.length ? `Open whole plate: ${src.length} figure${src.length > 1 ? 's' : ''} + stands` : 'Open figure + stand together';
+  $('#open-combo-note').textContent = comboSealed ? 'One plate · pauses for the magnets' : 'One plate, one print job';
+  $('#dl-combo-note').textContent = `${state.queue.length ? `Every mini on the plate` : 'Kobra 3 project'}, one plate${comboSealed ? ', magnet pause' : ''}`;
   $('#lay-flat-row').classList.toggle('hidden', !state.separate);
   $('#flat-tip').classList.toggle('hidden', state.separate && state.layFlat);
   $('#lay-flat').checked = state.layFlat;
@@ -1065,13 +1068,22 @@ function printsSeparately() {
   return state.exportPlate && state.queue.length ? state.queue.some((q) => q.separate) : state.separate;
 }
 
-// does anything being exported have a stand? (the combo plate needs one)
-function hasStand() {
-  return state.exportPlate && state.queue.length ? state.queue.some((q) => q.separate && q.base?.style !== 'none') : state.base.style !== 'none';
+// The combo plate: every mini on the plate (or the one on screen when the plate is empty), each as a
+// figure beside its own stand. Minis queued in one piece are split too and print lying flat.
+function comboSources() {
+  if (state.queue.length) return state.queue.map((q) => ({ ...q, sprite: state.sprites.find((x) => x.id === q.spriteId) })).filter((q) => q.sprite);
+  return [{ sprite: sprite(), colors: state.colors, build: state.build, base: state.base, separate: state.separate, layFlat: state.layFlat, onScreen: true }];
+}
+function comboMinis() {
+  return comboSources().map((q) => {
+    if (q.onScreen && q.separate) return mini;
+    const m = assembleMini({ sprite: q.sprite, colors: q.colors, build: q.build, base: q.base, separate: true, layFlat: q.separate ? q.layFlat : true });
+    if (q.onScreen) m.onScreen = true;
+    return m;
+  });
 }
 
-async function build3mfBytes(kind = '3mf', only = 'all') {
-  const minis = exportMinis();
+async function build3mfBytes(kind = '3mf', only = 'all', minis = exportMinis()) {
   const plan = currentPlan(minis);
   const thumb = await viewer.snapshot(512).catch(() => null);
   const tpl = kind === '3mf' ? await loadTemplate() : null;
@@ -1084,8 +1096,9 @@ async function doExport(kind) {
     const minis = exportMinis();
     const name = exportName(minis);
     if (kind === '3mf-combo') {
-      const { bytes } = await build3mfBytes('3mf', 'all');
-      download(bytes, `${name}-combo.3mf`, 'model/3mf');
+      const combo = comboMinis();
+      const { bytes } = await build3mfBytes('3mf', 'all', combo);
+      download(bytes, `${exportName(combo)}-combo.3mf`, 'model/3mf');
     } else if (kind === '3mf-figure' || kind === '3mf-stand') {
       const only = kind === '3mf-figure' ? 'figure' : 'stand';
       const { bytes } = await build3mfBytes('3mf', only);
@@ -1124,11 +1137,11 @@ async function openInSlicer(which = 'auto') {
   const btn = $(combo ? '#btn-open-slicer-combo' : only === 'stand' ? '#btn-open-slicer-stand' : '#btn-open-slicer');
   btn.disabled = true;
   try {
-    const { bytes, minis } = await build3mfBytes('3mf', only);
+    const { bytes, minis } = await build3mfBytes('3mf', only, combo ? comboMinis() : exportMinis());
     const name = `${exportName(minis)}${combo ? '-combo' : only === 'all' ? '' : `-${only}`}`;
     const res = await fetch(`api/open-in-slicer?name=${encodeURIComponent(name)}`, { method: 'POST', body: bytes, headers: { 'Content-Type': 'application/octet-stream' } });
     const j = await res.json();
-    if (j.ok) toast(combo ? `Opening figure + stand on one plate in Anycubic Slicer Next…${minis.some((m) => m.base?.pauseZ) ? ' it pauses for the magnet.' : ''}`
+    if (j.ok) toast(combo ? `Opening ${minis.length > 1 ? `${minis.length} figures and their stands` : 'figure + stand'} on one plate in Anycubic Slicer Next…${minis.some((m) => m.base?.pauseZ) ? ' it pauses for the magnet.' : ''}`
       : only === 'stand' ? 'Opening the stand in Anycubic Slicer Next… (its own print job)'
       : only === 'figure' ? 'Opening the figure in Anycubic Slicer Next… print the stand as a second job.'
       : 'Opening in Anycubic Slicer Next… (Kobra 3 Combo, colors on ACE slots)', false, 5000);
