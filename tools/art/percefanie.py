@@ -1,8 +1,8 @@
 """Percefanie - wood elf druid from the user's concept art. Generated with PixelLab
 (create-character-v3, south/north, seed 7108), mapped to the 4 filaments by tools/art/pixellab_import.py
 (browns pinned to leather, skin shadows and cream cloth to tan, the back view's dark hair shade to
-leather) with the eyes evened up by hand: hair-brown brows, a dark lid and an inner green iris with a
-dark outer corner on each side. Curly hair with the hood down, pointed ears, olive cloak with a bronze
+leather; the cream hem recoloured to the dress green before converting) with the eyes redrawn as a
+mirrored pair (the user's pick, style C): hair-brown brows, a dark lid line, two green pixels under it. Curly hair with the hood down, pointed ears, olive cloak with a bronze
 clasp, knee-length olive dress with a cream hem, crossbody strap and belts, satchel with a spotted
 mushroom and lavender, tall brown boots, gnarled vine-wrapped staff with a green orb.
 Source: aseprite/work/percefanie.pixels.json (frame 1 front, frame 2 back)."""
