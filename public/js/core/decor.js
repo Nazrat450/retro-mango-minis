@@ -19,18 +19,22 @@ export const DECOR_GAPS = [
   { id: 'wide', label: 'Wide', mm: 4.8 },
 ];
 export const DEFAULT_DECOR_GAP = 2.4;
-// Decorations are thinner than figures (a 2-pixel body) but their colours still stand proud.
-export const DECOR_CORE_VOXELS = 2;
+// Decorations use smaller pixels than the figure (0.6 mm on a 0.8 mm mini, like the Small setting)
+// so a 14 px mushroom stays little, and a 3-pixel body: 2.4 mm deep with a 1.8 mm peg, colours
+// still standing proud.
+export const DECOR_PIXEL_SCALE = 0.75;
+export const DECOR_CORE_VOXELS = 3;
 export const DEFAULT_DECOR_FILS = ['charcoal', 'scarlet', 'snow-white', 'bone-white'];
 
-// A toadstool: round cap with spots, pale stem, no face. Cap edges step in one pixel per row so
-// it prints standing without supports. Back art is drawn as seen from behind.
+// A chunky mushroom: big round red cap with large white spots on a short cream stem, no face.
+// Generated with PixelLab (create-image-pixen 16x16, aseprite/pixellab/mushroom-s1) and mapped to
+// 4 filaments; the back is the mirrored front (a mushroom looks the same from behind).
 const MUSHROOM = {
   id: 'mushroom',
   name: 'Mushroom',
   size: 'medium',
-  width: 10,
-  height: 10,
+  width: 14,
+  height: 14,
   parts: [
     { id: 'outline', key: '#', label: 'Outline', color: 'charcoal' },
     { id: 'cap', key: 'a', label: 'Cap', color: 'scarlet' },
@@ -38,28 +42,36 @@ const MUSHROOM = {
     { id: 'stem', key: 'c', label: 'Stem', color: 'bone-white' },
   ],
   front: [
-    '...####...',
-    '.##aabb##.',
-    '#abbaaaab#',
-    '#abbaabba#',
-    '#aaaaabba#',
-    '#abbaaaaa#',
-    '.########.',
-    '..#cccc#..',
-    '..#cccc#..',
-    '..######..',
+    '.....####.....',
+    '...##abba##...',
+    '..#aabbbaaa#..',
+    '.#baaaaaaaab#.',
+    '.#aabbaaaaaa#.',
+    '#aabbbbaabbaa#',
+    '#aabbbbaabbba#',
+    '#aaabbaaaabaa#',
+    '.#aaaaaaaaaa#.',
+    '..###cccc###..',
+    '....#cccc#....',
+    '....#cccc#....',
+    '....#cccc#....',
+    '.....####.....',
   ],
   back: [
-    '...####...',
-    '.##bbaa##.',
-    '#baaaabba#',
-    '#abbaabba#',
-    '#abbaaaaa#',
-    '#aaaabbaa#',
-    '.########.',
-    '..#cccc#..',
-    '..#cccc#..',
-    '..######..',
+    '.....####.....',
+    '...##abba##...',
+    '..#aaabbbaa#..',
+    '.#baaaaaaaab#.',
+    '.#aaaaaabbaa#.',
+    '#aabbaabbbbaa#',
+    '#abbbaabbbbaa#',
+    '#aabaaaabbaaa#',
+    '.#aaaaaaaaaa#.',
+    '..###cccc###..',
+    '....#cccc#....',
+    '....#cccc#....',
+    '....#cccc#....',
+    '.....####.....',
   ],
 };
 
