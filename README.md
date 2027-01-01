@@ -22,7 +22,7 @@ You only need [Node.js](https://nodejs.org). There's nothing to install: three.j
 
 ## Making a mini
 
-1. **Mini**: pick one of the base sprites (Human Fighter, Elf Wizard, Elf Ranger, Dwarf Cleric, Halfling Rogue, Rove-R, Inmate #45, Log) or one of your own.
+1. **Mini**: pick one of the base sprites (Human Fighter, Elf Wizard, Elf Ranger, Dwarf Cleric, Halfling Rogue, Rove-R, Inmate #45, Log, Lana, Horse Puncher, Luther, Percefanie) or one of your own.
 2. **Colors** – your printer holds **4 filaments**, so every mini is colored with exactly 4:
    - **Your filaments (T1–T4)**: click one to change its color – every part on that filament follows. These are the spools you load into the ACE Pro, in order.
    - **Parts**: click a part (in the list or on the 3D mini) and pick which of the 4 filaments it prints in; the little chips next to each part do the same in one click.
@@ -57,10 +57,10 @@ You only need [Node.js](https://nodejs.org). There's nothing to install: three.j
 **Share** copies a link that rebuilds the exact mini, colors included.
 
 ### Decorate the base
-**Print → Decorate the base** (or click a decoration on the 3D mini) opens a live editor for little pieces on the stand, starting with a toadstool mushroom:
+**Print → Decorate the base** (or click a decoration on the 3D mini) opens a live editor for little pieces on the stand, starting with a chunky spotted mushroom (made with PixelLab):
 - **Five places**: back left, back centre, back right, front left, front right. Pick a place, then a piece; **Fill every place** puts a mushroom on each one.
 - Pieces are **scattered** round the figure (each at its own angle, distance and slight turn) and never touch the figure or each other. **Shuffle placement** tries another scatter; **Close / Normal / Wide** sets how far they stand from the figure.
-- Each piece has front and back art and pixel relief like a figure, at the figure's pixel size, but with a thinner body (2 pixels) so it stays small while its colours still stand proud.
+- Each piece has front and back art and pixel relief like a figure, at 0.75x the figure's pixel size with a 3-pixel body, so it stays small (the mushroom is 8.4 mm on a medium mini) while its colours still stand proud.
 - **Every piece has its own 4 filaments** (T1-T4 in the editor; **Same as the mini** and **Use these filaments on every decoration** help). **Shuffle colours**, **Mirror** and the per-part chips change how it looks.
 - They print lying flat with a peg and clip into matching (turned) slots in the stand, in one-piece and two-piece mode. The stand grows when the pieces need more room.
 - In the Print step: **Open all decorations together** (one job; colours beyond your slots merge) or **one at a time**, each piece as its own job with its own filaments (Open / download per piece). **3MF, decorations** downloads them all together.
@@ -132,6 +132,7 @@ To change the 3MF printer profile, edit `public\templates\kobra3-project-setting
 
 1. `python tools/pixellab.py character aseprite/pixellab/<id> "<description>" --size 56 --width 40 --view side`
    generates a character with [PixelLab](https://www.pixellab.ai) (front = south view, back = north view).
+   `python tools/pixellab.py image <dir> "<description>" --size 16` makes one small image (base decorations, 1 generation).
    Put your own API token in a file named `.pixellab-token` in the project root (it is gitignored) or set
    `PIXELLAB_TOKEN`. Never commit it.
 2. `python tools/art/pixellab_import.py <id> <4 filament hexes>` maps the art to the 4 filament colours.

@@ -5,6 +5,8 @@
   python tools/pixellab.py character <out_dir> "<description>" [--size 48] [--view side] [--seed N]
       -> creates a v3 character (front generated, then rotated to 8 directions) and saves
          <out_dir>/<direction>.png for every rotation plus <out_dir>/character.json
+  python tools/pixellab.py image <out_dir> "<description>" [--size 16] [--direction south] [--seed N]
+      -> one small image (create-image-pixen, 1 generation) saved as <out_dir>/*.png - base decorations
   python tools/pixellab.py get <character_id> <out_dir>   (re-download a finished character)
 """
 import base64, json, os, sys, time, urllib.request, urllib.error
@@ -104,6 +106,20 @@ def main():
         with open(os.path.join(out_dir, 'character.json'), 'w') as f:
             json.dump(done, f, indent=1, default=lambda o: str(o)[:200])
         print('\n'.join(save_images(done, out_dir) + download(done, out_dir)))
+    elif a[0] == 'image':
+        # small single images (base decorations): create-image-pixen, square below 32 px, 1 generation
+        out_dir, desc = a[1], a[2]
+        size = int(a[a.index('--size') + 1]) if '--size' in a else 16
+        body = {'description': desc, 'image_size': {'width': size, 'height': size}, 'no_background': True,
+                'outline': 'single color black outline', 'view': 'side',
+                'direction': a[a.index('--direction') + 1] if '--direction' in a else 'south'}
+        if '--seed' in a:
+            body['seed'] = int(a[a.index('--seed') + 1])
+        os.makedirs(out_dir, exist_ok=True)
+        done = wait_job(call('POST', '/create-image-pixen', body), out_dir)
+        with open(os.path.join(out_dir, 'image.json'), 'w') as f:
+            json.dump(done, f, indent=1, default=lambda o: str(o)[:200])
+        print('\n'.join(save_images(done, out_dir)))
     elif a[0] == 'get':
         cid, out_dir = a[1], a[2]
         os.makedirs(out_dir, exist_ok=True)

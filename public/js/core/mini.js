@@ -4,7 +4,7 @@ import { buildVoxels, DEFAULT_BUILD } from './voxel.js';
 import { meshVoxels, mergeMeshes, translateMesh, layFlatOnBack } from './mesher.js';
 import { buildBase, DEFAULT_BASE } from './base.js';
 import { sizeById } from './sizes.js';
-import { decorById, layoutDecor, footprint, DECOR_CORE_VOXELS, DEFAULT_DECOR_GAP } from './decor.js';
+import { decorById, layoutDecor, footprint, DECOR_CORE_VOXELS, DECOR_PIXEL_SCALE, DEFAULT_DECOR_GAP } from './decor.js';
 import { EMPTY } from './sprite.js';
 
 // Turn a mesh about the vertical axis (decorations stand slightly turned on the stand).
@@ -125,7 +125,7 @@ export function assembleMini(config) {
   // separately and clip in), placed round the figure; the stand grows when they need the room.
   const decor = hasBase ? (baseOpts.decor || []).flatMap((d) => {
     const spr = decorById(d.id);
-    const dv = spr && buildVoxels(spr, { ...build, pixelMm: vox.pixelMm, mirror: !!d.mirror, tab: true, tabMaxHalfMm: 99, backLifts: false,
+    const dv = spr && buildVoxels(spr, { ...build, pixelMm: vox.pixelMm * DECOR_PIXEL_SCALE, mirror: !!d.mirror, tab: true, tabMaxHalfMm: 99, backLifts: false, autoSupport: false, // they always print lying flat
       coreVoxels: DECOR_CORE_VOXELS, reliefVoxels: Math.max(1, build.reliefVoxels | 0) });
     return dv ? [{ ...d, sprite: spr, vox: dv }] : [];
   }) : [];
