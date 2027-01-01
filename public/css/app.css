@@ -904,3 +904,10 @@ kbd + kbd { margin-left: 3px; }
   .decor-slot { width: 60px; height: 60px; }
   .decor-part .chip-sw { width: 26px; height: 26px; }
 }
+.decor-jobs { display: flex; flex-direction: column; gap: 5px; margin-top: -4px; }
+.decor-jobs .hint { margin: 0 0 2px; }
+.decor-job { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 10px; background: var(--panel2); }
+.decor-job canvas { width: 28px; height: 28px; image-rendering: pixelated; object-fit: contain; flex: none; }
+.decor-job .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.decor-job .info b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.decor-job .mini-sw i { width: 12px; height: 12px; }

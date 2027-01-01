@@ -4,7 +4,31 @@ import { buildVoxels, DEFAULT_BUILD } from './voxel.js';
 import { meshVoxels, mergeMeshes, translateMesh, layFlatOnBack } from './mesher.js';
 import { buildBase, DEFAULT_BASE } from './base.js';
 import { sizeById } from './sizes.js';
-import { decorById, layoutDecor } from './decor.js';
+import { decorById, layoutDecor, footprint, DECOR_CORE_VOXELS, DEFAULT_DECOR_GAP } from './decor.js';
+import { EMPTY } from './sprite.js';
+
+// Turn a mesh about the vertical axis (decorations stand slightly turned on the stand).
+function rotateMeshZ(mesh, a) {
+  if (!a) return mesh;
+  const c = Math.cos(a), s = Math.sin(a);
+  const p = mesh.positions.slice();
+  for (let i = 0; i < p.length; i += 3) { const x = p[i], y = p[i + 1]; p[i] = x * c - y * s; p[i + 1] = x * s + y * c; }
+  return { ...mesh, positions: p };
+}
+
+// The figure's footprint near the ground (the rows up to heightMm above its feet), so pieces can tuck
+// in under arms and shields without touching the legs.
+function groundFootprint(vox, heightMm) {
+  const { w, front } = vox.grids;
+  const rows = [];
+  for (let i = 0; i < front.length; i++) if (front[i] !== EMPTY) rows.push(Math.floor(i / w));
+  const bottom = Math.max(...rows);
+  const n = Math.ceil(heightMm / vox.pixelMm) + 1;
+  let minX = w, maxX = -1;
+  for (let y = bottom; y > bottom - n && y >= 0; y--) for (let x = 0; x < w; x++) if (front[y * w + x] !== EMPTY) { minX = Math.min(minX, x); maxX = Math.max(maxX, x + 1); }
+  const originX = -(w / 2) * vox.pixelMm;
+  return { minX: originX + minX * vox.pixelMm, maxX: originX + maxX * vox.pixelMm, front: vox.dims.frontMm, back: vox.dims.backMm };
+}
 import { resolveColor, colorDistance } from './palette.js';
 import { toBinaryStl } from './stl.js';
 import { build3mf } from './threemf.js';
@@ -80,9 +104,10 @@ export function colorsFromSlots(sprite, slots, assign) {
 
 /**
  * config: { sprite, colors, build: {...DEFAULT_BUILD}, base: {...DEFAULT_BASE, style, decor}, separate, slots }
- * base.decor: [{ slot: 'fl'|'fr'|'bl'|'bc'|'br', id, mirror, assign: { partId: slot index } }] - little
- * pieces standing on the stand; they print as their own job (own filaments) and clip into slots in the stand.
- * decorSlots: the decorations' own filaments (refs) their assign points into.
+ * base.decor: [{ slot: 'fl'|'fr'|'bl'|'bc'|'br', id, mirror, fils: [4 refs], assign: { partId: index into fils } }]
+ * - little pieces standing on the stand, each with its own filaments; they print as their own job(s)
+ * and clip into slots in the stand. base.decorGap: mm between the figure and the pieces.
+ * decorSlots: fallback filaments for pieces saved before they had their own.
  */
 export function assembleMini(config) {
   const { sprite } = config;
@@ -100,11 +125,15 @@ export function assembleMini(config) {
   // separately and clip in), placed round the figure; the stand grows when they need the room.
   const decor = hasBase ? (baseOpts.decor || []).flatMap((d) => {
     const spr = decorById(d.id);
-    const dv = spr && buildVoxels(spr, { ...build, pixelMm: vox.pixelMm, mirror: !!d.mirror, tab: true, tabMaxHalfMm: 99, backLifts: false });
+    const dv = spr && buildVoxels(spr, { ...build, pixelMm: vox.pixelMm, mirror: !!d.mirror, tab: true, tabMaxHalfMm: 99, backLifts: false,
+      coreVoxels: DECOR_CORE_VOXELS, reliefVoxels: Math.max(1, build.reliefVoxels | 0) });
     return dv ? [{ ...d, sprite: spr, vox: dv }] : [];
   }) : [];
-  const layout = layoutDecor(vox.dims, decor.map((x) => ({ slot: x.slot, dims: x.vox.dims })));
-  for (const x of decor) x.at = layout.pos[x.slot] || { x: 0, y: 0 };
+  const tallest = Math.max(0, ...decor.map((x) => x.vox.dims.heightMm));
+  const layout = decor.length
+    ? layoutDecor(groundFootprint(vox, tallest), decor.map((x) => ({ slot: x.slot, dims: x.vox.dims })), baseOpts.decorGap ?? DEFAULT_DECOR_GAP, baseOpts.decorSeed ?? 1)
+    : { pos: {}, diameter: 0 };
+  for (const x of decor) x.at = layout.pos[x.slot] || { x: 0, y: 0, rot: 0 };
   const baseMm = Math.max(size.baseMm, layout.diameter);
   let base = null;
   let baseTop = 0;
@@ -113,7 +142,9 @@ export function assembleMini(config) {
     if (separate && vox.tab) slots.push({ x0: vox.dims.tabX0, x1: vox.dims.tabX1, y0: vox.dims.coreFrontMm, y1: vox.dims.coreBackMm, depth: vox.dims.tabHeightMm });
     for (const x of decor) {
       const d = x.vox.dims;
-      slots.push({ x0: x.at.x + d.tabX0, x1: x.at.x + d.tabX1, y0: x.at.y + d.coreFrontMm, y1: x.at.y + d.coreBackMm, depth: d.tabHeightMm });
+      // the peg's slot, turned with the piece (clearance included)
+      const peg = { minXmm: d.tabX0, maxXmm: d.tabX1, frontMm: d.coreFrontMm, backMm: d.coreBackMm };
+      slots.push({ poly: footprint(peg, x.at.x, x.at.y, x.at.rot, baseOpts.clearance), depth: d.tabHeightMm });
     }
     base = buildBase(baseMm, baseOpts.heightMm || size.baseHeightMm, baseOpts, slots);
     baseTop = base.heightMm;
@@ -124,7 +155,8 @@ export function assembleMini(config) {
   // a decoration part's colour: the decoration filament it points at (or its own colour without any)
   const decorColor = (x, idx) => {
     const p = x.sprite.parts[idx];
-    const ref = slotRefs.length ? slotRefs[x.assign?.[p.id] ?? 0] ?? slotRefs[0] : p.color;
+    const fils = x.fils?.length ? x.fils : slotRefs;
+    const ref = fils.length ? fils[x.assign?.[p.id] ?? 0] ?? fils[0] : p.color;
     return resolveColor(ref);
   };
   const layFlat = separate && config.layFlat !== false;
@@ -142,9 +174,9 @@ export function assembleMini(config) {
       if (decorSlots) slotRefs = decorSlots;
     },
     // Colours the decorations print in (their own job, so they are not part of the mini's filaments).
-    decorHexes() {
+    decorHexes(onlySlot = null) {
       const list = [];
-      for (const x of decor) for (const idx of [...x.vox.used].sort((a, b) => a - b)) { const h = decorColor(x, idx).hex; if (!list.includes(h)) list.push(h); }
+      for (const x of decor) if (!onlySlot || x.slot === onlySlot) for (const idx of [...x.vox.used].sort((a, b) => a - b)) { const h = decorColor(x, idx).hex; if (!list.includes(h)) list.push(h); }
       return list;
     },
     // Preview meshes for the decorations, standing in their slots (pegs hidden inside the stand).
@@ -153,7 +185,7 @@ export function assembleMini(config) {
         key: `decor:${x.slot}:${x.sprite.parts[idx].id}`,
         slot: x.slot,
         hex: decorColor(x, idx).hex,
-        mesh: translateMesh(meshVoxels(x.vox, (p) => p === idx), x.at.x, x.at.y, baseTop),
+        mesh: translateMesh(rotateMeshZ(meshVoxels(x.vox, (p) => p === idx), x.at.rot), x.at.x, x.at.y, baseTop),
       })));
     },
     // Preview meshes: one per used part, figure standing on the base.
@@ -265,6 +297,7 @@ function slotMeshes(mini, plan, decorPlan = plan) {
     const slotOf = (idx) => decorPlan.map[mini.decorColor(x, idx).hex];
     const used = [...x.vox.used];
     return {
+      slot: x.slot,
       name: `${x.sprite.name}${x.mirror ? ' (mirrored)' : ''}`,
       parts: [...new Set(used.map(slotOf))].sort((a, b) => a - b).map((slot) => ({
         slot,
@@ -284,14 +317,15 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
  * separately printed minis) - so figure and stand can be sliced and printed as two jobs -
  * or 'decor': the base decorations, a job of their own on their own filaments (pass their plan).
  */
-export function export3mf(minis, plan, { template, thumbnailPng, colored = true, only = 'all' } = {}) {
+export function export3mf(minis, plan, { template, thumbnailPng, colored = true, only = 'all', decorSlot = null } = {}) {
   const objects = [];
   const wantFig = only !== 'stand' && only !== 'decor', wantStand = only !== 'figure' && only !== 'decor';
   for (const mini of minis) {
     const name = mini.sprite.name;
     const { figure, base, decor } = slotMeshes(mini, plan);
     if (only === 'decor') {
-      decor.forEach((d, i) => objects.push({
+      // all of them together, or just the one at decorSlot
+      decor.forEach((d, i) => (decorSlot && d.slot !== decorSlot) || objects.push({
         name: `${name} decoration ${i + 1} - ${d.name}`,
         parts: colored
           ? d.parts.map((p) => ({ name: `${d.name} - ${plan.filaments[p.slot - 1].name} (${p.names.join(', ')})`, mesh: p.mesh, slot: p.slot }))

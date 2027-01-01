@@ -8,7 +8,7 @@ const src = fs.readFileSync(new URL('./check-meshes.mjs', import.meta.url), 'utf
 // reuse the manifold check from check-meshes.mjs without running that whole script
 const checkManifold = new Function('return ' + src.slice(src.indexOf('function checkManifold'), src.indexOf('const dir =')))();
 const all = JSON.parse(fs.readFileSync(new URL('../public/sprites/all.json', import.meta.url)));
-const decor = ['bl', 'bc', 'br', 'fl', 'fr'].map((slot, i) => ({ slot, id: 'mushroom', mirror: i % 2 === 1, assign: { outline: 0, cap: 1 + (i % 3), spots: 1 + ((i + 1) % 3), stem: 1 + ((i + 2) % 3) } }));
+const decor = ['bl', 'bc', 'br', 'fl', 'fr'].map((slot, i) => ({ slot, id: 'mushroom', mirror: i % 2 === 1, fils: i % 2 ? ['charcoal', 'purple', 'gold', 'snow-white'] : ['charcoal', 'scarlet', 'snow-white', 'bone-white'], assign: { outline: 0, cap: 1 + (i % 3), spots: 1 + ((i + 1) % 3), stem: 1 + ((i + 2) % 3) } }));
 const decorSlots = ['charcoal', 'scarlet', 'snow-white', 'bone-white'];
 let fails = 0;
 for (const id of ['human-fighter', 'halfling-rogue', 'baby-golem', 'adult-red-dragon']) {
@@ -22,7 +22,13 @@ for (const id of ['human-fighter', 'halfling-rogue', 'baby-golem', 'adult-red-dr
     const a = export3mf([m], plan, { only: separate ? 'figure' : 'all' });
     let d = null; try { d = export3mf([m], dplan, { only: 'decor' }); } catch (e) { d = e.message; }
     exportStlZip([m], plan, dplan);
-    console.log(`${id.padEnd(17)} ${separate ? 'two' : 'one'} decor ${n}: base Ø${m.baseMm.toFixed(1)} (std ${m.size.baseMm}) h${m.baseTop.toFixed(1)} ok=${ok} main3mf=${a.length}B decor3mf=${typeof d === 'string' ? d : d.length + 'B'} decorHexes=${m.decorHexes().length}`);
+    // each decoration on its own, with its own filaments
+    for (const x of m.decor) {
+      const one = export3mf([m], planFilaments(m.decorHexes(x.slot), { maxSlots: 4 }), { only: 'decor', decorSlot: x.slot });
+      if (!one.length) { fails++; console.log('  FAIL single decoration export', x.slot); }
+    }
+    const depth = m.decor[0]?.vox.dims.depthMm;
+    console.log(`${id.padEnd(17)} ${separate ? 'two' : 'one'} decor ${n}: base Ø${m.baseMm.toFixed(1)} (std ${m.size.baseMm}) h${m.baseTop.toFixed(1)} ok=${ok} main3mf=${a.length}B decor3mf=${typeof d === 'string' ? d : d.length + 'B'} decorHexes=${m.decorHexes().length} decorDepth=${depth ?? '-'}mm`);
   }
 }
 console.log('fails', fails);
